@@ -2221,7 +2221,11 @@
 
         async _hydrateSecureSettings() {
             const secure = global.LusySecureStorage;
-            if (!secure) return;
+            const nativeApp = global.LusyIsNative === true || global.Capacitor?.isNativePlatform?.() === true;
+            if (!secure) {
+                if (nativeApp) throw new Error('Android secure storage bridge is unavailable; credentials will not be saved to browser storage.');
+                return;
+            }
             const localCopy = this._settings;
             const revisionAtStart = this._storageRevision;
             const secureCopy = await secure.get('llm_settings');
@@ -2263,7 +2267,12 @@
 
         _saveSettings() {
             const secure = global.LusySecureStorage;
+            const nativeApp = global.LusyIsNative === true || global.Capacitor?.isNativePlatform?.() === true;
             const nativeSecure = Boolean(secure);
+            if (nativeApp && !nativeSecure) {
+                this._savePromise = Promise.reject(new Error('Android secure storage bridge is unavailable.'));
+                return this._savePromise;
+            }
             if (nativeSecure) {
                 this._savePromise = Promise.resolve(this._storageReady)
                     .then(() => secure.set('llm_settings', JSON.parse(JSON.stringify(this._settings))))
