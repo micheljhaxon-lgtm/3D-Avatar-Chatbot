@@ -597,9 +597,7 @@
         const replace = (value) => {
             let out = value;
             for (const [from, to] of entries) {
-                const escaped = from.replace(/[.*+?^${}()|[\]\\]/g, '\\    // en-GB shares the en-US string pack.
-');
-                out = out.replace(new RegExp(escaped, 'gi'), to);
+                out = out.split(from).join(to);
             }
             return out;
         };
