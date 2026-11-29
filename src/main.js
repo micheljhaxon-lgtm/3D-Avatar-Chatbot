@@ -3476,6 +3476,12 @@ function updateProviderFields() {
             const saved = activeManager.getSettings()?.[provider] || {};
             if (apiKeyInput && document.activeElement !== apiKeyInput) apiKeyInput.value = saved.api_key || '';
             if (baseUrlInput && saved.base_url && document.activeElement !== baseUrlInput) baseUrlInput.value = saved.base_url;
+            const order = activeManager.getSettings()?.fallback?.providers || [];
+            [1, 2, 3, 4].forEach((rank) => {
+                const select = $(`fallback-priority-${rank}`);
+                if (select) select.value = order[rank - 1] || '';
+            });
+            if (fallbackControl) fallbackControl.checked = activeManager.getSettings()?.fallback?.enabled !== false;
         });
     }
 
