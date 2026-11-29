@@ -4134,7 +4134,7 @@ async function _handleStreamingResponse(text) {
 
         const providerStatus = document.getElementById('ai-active-provider');
         if (providerStatus && window._nexusLLM?.getLastSuccessfulProvider) {
-            providerStatus.textContent = 'Last response: ' + window._nexusLLM.getLastSuccessfulProvider();
+            providerStatus.textContent = 'Provider that answered: ' + window._nexusLLM.getLastSuccessfulProvider();
         }
         _setTyping(false);
 
@@ -4700,7 +4700,7 @@ async function callLLM(userMessage) {
         const reply = await window._nexusLLM.sendMessage(userMessage, systemPrompt, history);
         const providerStatus = document.getElementById('ai-active-provider');
         if (providerStatus && window._nexusLLM?.getLastSuccessfulProvider) {
-            providerStatus.textContent = 'Last response: ' + window._nexusLLM.getLastSuccessfulProvider();
+            providerStatus.textContent = 'Provider that answered: ' + window._nexusLLM.getLastSuccessfulProvider();
         }
         return reply;
     }
