@@ -1123,8 +1123,19 @@ export class ViewerEngine {
         // texture already in memory: no reload, no allocation, nothing to dispose.
         this.backgroundManager?.onResize(w, h);
 
-        // Only reframe on mobile orientation/viewport changes — not on desktop resize
-        if (!this.renderer.xr.isPresenting && this.mobileSupport?.isMobileOrTablet()) {
+        // A soft keyboard changes visualViewport height without changing the
+        // physical device orientation. Reframing here resets the user's zoom and
+        // camera target every time they focus the chat input. Keep the camera pose
+        // untouched while the keyboard is open; a real orientation change still
+        // receives the normal responsive reframe.
+        const vv = window.visualViewport;
+        const keyboardLikelyOpen = !!(vv && window.innerHeight > 0
+            && (vv.height / window.innerHeight) < 0.78
+            && vv.width >= window.innerWidth * 0.85);
+
+        if (!keyboardLikelyOpen
+            && !this.renderer.xr.isPresenting
+            && this.mobileSupport?.isMobileOrTablet()) {
             this._reframeAvatarPreserveAppearance();
         }
     }
