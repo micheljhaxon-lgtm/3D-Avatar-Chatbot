@@ -351,7 +351,7 @@
 
         _isTemporaryProviderError(error) {
             const message = String(error?.message || error || '');
-            return /(?:HTTP|Error|status)\s*(?:408|409|425|429|500|502|503|504)\b|rate.?limit|too many requests|overloaded|capacity|temporarily unavailable|service unavailable|server error|failed to fetch|networkerror|network request failed|timeout|timed out/i.test(message);
+            return /(?:HTTP|Error|status)\s*:?\s*(?:408|409|425|429|500|502|503|504)\b|\b(?:408|409|425|429|500|502|503|504)\b|rate.?limit|too many requests|overloaded|capacity|temporarily unavailable|service unavailable|server error|failed to fetch|load failed|networkerror|network request failed|timeout|timed out/i.test(message);
         }
 
         /**
