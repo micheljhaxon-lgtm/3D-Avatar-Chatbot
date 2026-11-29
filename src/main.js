@@ -3491,9 +3491,11 @@ function updateProviderFields() {
             option.textContent = name;
             modelSelect.appendChild(option);
         });
-        const saved = settings && settings[provider] ? settings[provider].model : '';
-        if (saved && Array.from(modelSelect.options).some((option) => option.value === saved)) modelSelect.value = saved;
-        if (currentKey && currentKey.length > 5) fetchAndPopulateModels(provider, modelSelect);
+        const providerSettings = window._nexusLLM?.getSettings?.()?.[provider] || {};
+        const saved = providerSettings.model || '';
+        modelSelect.value = saved && Array.from(modelSelect.options).some((option) => option.value === saved) ? saved : defaults[0];
+        const enteredKey = apiKeyInput ? apiKeyInput.value.trim() : '';
+        if (enteredKey && enteredKey.length > 5) fetchAndPopulateModels(provider, modelSelect);
         return;
     }
 
