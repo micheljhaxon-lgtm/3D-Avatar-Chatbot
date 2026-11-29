@@ -5,7 +5,7 @@
  * ✅ Speech Settings persisted (language, voice, preference, rate, pitch)
  * ✅ "Any / Male / Female" preference filter (heuristic based)
  * ✅ Voice dropdown filters by selected Language
- * ✅ "Auto (best match)" logic in speakText
+ * ✅ "Automático (mejor opción)" logic in speakText
  * ✅ "TEST VOICE" button support
  * ✅ Preserves ViewerEngine + Proxy + Test Connection patch logic
  */
@@ -506,7 +506,7 @@ function vendorAssertOrAbort() {
     if (missing.length === 0) return true;
 
     const el = $('loading-text');
-    if (el) el.textContent = `Initialization failed: ${missing.join(', ')} missing. Open DevTools console.`;
+    if (el) el.textContent = `No se pudo iniciar: faltan ${missing.join(', ')}. Revisa la consola de diagnóstico.`;
     console.error('[Nexus] Missing vendor globals:', missing);
     return false;
 }
@@ -1826,7 +1826,7 @@ function _refreshPiperVoiceList() {
     if (noVoicesForLang) {
         const warn = document.createElement('option');
         warn.value = '';
-        warn.textContent = '⚠ No Piper voices for ' + lang + ' — showing English';
+        warn.textContent = '⚠ No hay voces Piper para ' + lang + ' — se mostrarán voces en inglés';
         warn.disabled = true;
         piperVoiceEl.appendChild(warn);
     }
@@ -1997,7 +1997,7 @@ async function testSTT() {
 
     try {
         if (statusElement) {
-            statusElement.textContent = 'Starting STT test...';
+            statusElement.textContent = 'Iniciando prueba de reconocimiento de voz...';
             statusElement.style.color = '#3b82f6';
         }
 
@@ -2005,7 +2005,7 @@ async function testSTT() {
         const started = await window.SpeechService.startSTT({
             onStart: () => {
                 if (statusElement) {
-                    statusElement.textContent = '🎤 Listening... (speak now)';
+                    statusElement.textContent = '🎤 Escuchando... (habla ahora)';
                     statusElement.style.color = '#10b981';
                 }
             },
@@ -2026,7 +2026,7 @@ async function testSTT() {
                 // Show success message
                 setTimeout(() => {
                     if (statusElement) {
-                        statusElement.textContent = 'Test completed successfully!';
+                        statusElement.textContent = '¡Prueba completada correctamente!';
                     }
                 }, 2000);
             },
@@ -2052,7 +2052,7 @@ async function testSTT() {
             if (window.SpeechService.isRecognizing) {
                 window.SpeechService.stopSTT();
                 if (statusElement) {
-                    statusElement.textContent = 'Test timeout (10s limit)';
+                    statusElement.textContent = 'Tiempo de espera agotado (límite de 10 s)';
                     statusElement.style.color = '#f59e0b';
                 }
             }
@@ -2060,7 +2060,7 @@ async function testSTT() {
     } catch (error) {
         console.error('[STT Test] Failed:', error);
         if (statusElement) {
-            statusElement.textContent = `❌ Failed: ${error.message}`;
+            statusElement.textContent = `❌ Falló la prueba: ${error.message}`;
             statusElement.style.color = '#ef4444';
         }
     }
@@ -2089,13 +2089,13 @@ async function loadAvailableMicrophones() {
         console.log(`[Main] Found ${audioInputs.length} microphones`);
 
         // Clear existing options (except default)
-        microphoneSelect.innerHTML = '<option value="">Default (System Default)</option>';
+        microphoneSelect.innerHTML = '<option value="">Predeterminado (del sistema)</option>';
 
         // Add microphone options
         audioInputs.forEach((device, index) => {
             const option = document.createElement('option');
             option.value = device.deviceId;
-            option.textContent = device.label || `Microphone ${index + 1}`;
+            option.textContent = device.label || `Micrófono ${index + 1}`;
             microphoneSelect.appendChild(option);
         });
 
@@ -2113,7 +2113,7 @@ async function loadAvailableMicrophones() {
         // If permission denied, show a helpful message
         const option = document.createElement('option');
         option.value = '';
-        option.textContent = 'Permission denied - click to allow microphone access';
+        option.textContent = 'Permiso denegado: pulsa para permitir el acceso al micrófono';
         microphoneSelect.innerHTML = '';
         microphoneSelect.appendChild(option);
     }
@@ -3547,7 +3547,7 @@ function updateProviderFields() {
             fetchAndPopulateModels('openai', modelSelect);
         } else {
             modelSelect.innerHTML =
-                '<option value="">⚠️ Please enter a valid OpenAI API key (starts with "sk-") and save settings first</option>';
+                '<option value="">⚠️ Introduce una clave API válida de OpenAI (empieza por "sk-") y guarda los ajustes</option>';
         }
     } else if (provider === 'claude' && hasValidKey) {
         // Only fetch if key looks valid (starts with sk-ant-)
@@ -3555,7 +3555,7 @@ function updateProviderFields() {
             fetchAndPopulateModels('claude', modelSelect);
         } else {
             modelSelect.innerHTML =
-                '<option value="">⚠️ Please enter a valid Claude API key (starts with "sk-ant-") and save settings first</option>';
+                '<option value="">⚠️ Introduce una clave API válida de Claude (empieza por "sk-ant-") y guarda los ajustes</option>';
         }
     } else if (provider === 'ollabridge') {
         if (baseurlRow) baseurlRow.style.display = 'block';
@@ -3592,7 +3592,7 @@ function updateProviderFields() {
         }
     } else if (provider === 'openai' || provider === 'claude') {
         // No API key configured yet
-        modelSelect.innerHTML = '<option value="">⚠️ Please enter your API key above and save settings first</option>';
+        modelSelect.innerHTML = '<option value="">⚠️ Introduce tu clave API arriba y guarda los ajustes</option>';
     }
 }
 
@@ -3717,7 +3717,7 @@ function _updateOllaBridgeAuthUI() {
             if (pairRow) pairRow.style.display = 'none';
             if (apiKeyRow) apiKeyRow.style.display = 'block';
             if (authHint) {
-                authHint.textContent = 'Enter your OllaBridge API key.';
+                authHint.textContent = 'Introduce tu clave API de OllaBridge.';
                 authHint.style.color = '#888';
             }
         } else if (mode === 'local-trust') {
@@ -4138,7 +4138,7 @@ async function _handleStreamingResponse(text) {
 
         const providerStatus = document.getElementById('ai-active-provider');
         if (providerStatus && window._nexusLLM?.getLastSuccessfulProvider) {
-            providerStatus.textContent = 'Provider that answered: ' + window._nexusLLM.getLastSuccessfulProvider();
+            providerStatus.textContent = 'Proveedor que respondió: ' + window._nexusLLM.getLastSuccessfulProvider();
         }
         _setTyping(false);
 
@@ -4554,7 +4554,7 @@ function _addErrorWithRetry(originalText, error) {
     textDiv.className = 'message-text';
     // PG3: say which failure it was and what to do — a fixed sentence, never the raw error text.
     const why = window.NEXUS_CHAT_ERROR_TEXT?.describe?.(error) || '';
-    textDiv.textContent = 'Sorry, I encountered an error. ' + (why ? why + ' ' : '');
+    textDiv.textContent = 'Lo siento, ocurrió un error. ' + (why ? why + ' ' : '');
 
     const retryBtn = document.createElement('button');
     retryBtn.className = 'retry-btn';
@@ -5225,7 +5225,7 @@ function initSpeechRecognition() {
     recognition.onstart = () => {
         isListening = true;
         heardThisTurn = false;
-        setStatus('listening', 'LISTENING...');
+        setStatus('listening', 'ESCUCHANDO...');
 
         console.log('[Desktop STT] 🎙️ Recognition started');
         if (window.NEXUS_LOGGER) {
@@ -5246,7 +5246,7 @@ function initSpeechRecognition() {
             $('voice-btn-text').textContent = 'LISTENING...';
         }
         if ($('recognition-status')) {
-            $('recognition-status').textContent = 'Listening to your voice...';
+            $('recognition-status').textContent = 'Escuchando tu voz...';
         }
         if (btn) {
             btn.setAttribute('aria-pressed', 'true');
@@ -5430,10 +5430,10 @@ function stopVoiceInput() {
         btn.classList.remove('active');
     }
     if ($('voice-btn-text')) {
-        $('voice-btn-text').textContent = 'ACTIVATE VOICE';
+        $('voice-btn-text').textContent = 'ACTIVAR VOZ';
     }
     if ($('recognition-status')) {
-        $('recognition-status').textContent = 'Voice system standby';
+        $('recognition-status').textContent = 'Sistema de voz en espera';
     }
     if (btn) {
         btn.setAttribute('aria-pressed', 'false');
@@ -6379,7 +6379,7 @@ if (document.readyState === 'loading') {
         let pressTimer = null;
         let longPressFired = false;
         const setToggleState = (hidden) => {
-            arChatToggle.title = hidden ? 'Show conversation' : 'Hide conversation';
+            arChatToggle.title = hidden ? 'Mostrar conversación' : 'Ocultar conversación';
             arChatToggle.setAttribute('aria-label', arChatToggle.title);
             arChatToggle.setAttribute('aria-expanded', hidden ? 'false' : 'true');
         };
@@ -6833,7 +6833,7 @@ function __nexusWireTestButton() {
         } catch (_) {}
 
         btn.disabled = true;
-        btn.textContent = '⏳ TESTING…';
+        btn.textContent = '⏳ PROBANDO…';
         setStatus('Sending a one-word prompt to the provider…', null);
 
         // A provider that never answers must not leave the button dead. The
@@ -6880,7 +6880,7 @@ function __nexusWireFetchModelsButton() {
         const provider = selected ? selected.value : 'none';
 
         if (provider === 'none') {
-            alert('Please select a provider first (OpenAI, Claude, Watsonx, Ollama, or OllaBridge)');
+            alert('Primero selecciona un proveedor (OpenAI, Claude, WatsonX, Ollama u OllaBridge)');
             return;
         }
 
