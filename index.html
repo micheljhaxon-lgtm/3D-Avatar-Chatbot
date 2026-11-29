@@ -1165,8 +1165,8 @@
                         </div>
 
                         <div class="input-group" id="baseurl-row" style="display: none">
-                            <label class="input-label" for="base-url">BASE URL (root only, no /v1)</label>
-                            <input id="base-url" class="text-input" placeholder="https://app.ollabridge.com" />
+                            <label class="input-label" for="base-url">API BASE URL</label>
+                            <input id="base-url" class="text-input" placeholder="Provider API base URL" />
                         </div>
 
                         <div class="input-group">
@@ -1226,7 +1226,7 @@
                             <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-top:5px">
                                 <label style="font-size:.68rem;color:#888">Priority 1<select id="fallback-priority-1" class="select-input"><option value="gemini">Gemini</option><option value="openrouter">OpenRouter</option><option value="groq">Groq</option><option value="deepseek">DeepSeek</option><option value="custom">Custom API</option><option value="">— None —</option></select></label><label style="font-size:.68rem;color:#888">Priority 2<select id="fallback-priority-2" class="select-input"><option value="gemini">Gemini</option><option value="openrouter">OpenRouter</option><option value="groq">Groq</option><option value="deepseek">DeepSeek</option><option value="custom">Custom API</option><option value="">— None —</option></select></label><label style="font-size:.68rem;color:#888">Priority 3<select id="fallback-priority-3" class="select-input"><option value="gemini">Gemini</option><option value="openrouter">OpenRouter</option><option value="groq">Groq</option><option value="deepseek">DeepSeek</option><option value="custom">Custom API</option><option value="">— None —</option></select></label><label style="font-size:.68rem;color:#888">Priority 4<select id="fallback-priority-4" class="select-input"><option value="gemini">Gemini</option><option value="openrouter">OpenRouter</option><option value="groq">Groq</option><option value="deepseek">DeepSeek</option><option value="custom">Custom API</option><option value="">— None —</option></select></label>
                             </div>
-                            <div id="ai-active-provider" role="status" style="font-size:0.7rem;color:#22c55e;margin-top:7px">Last response: not yet available</div>
+                            <div id="ai-active-provider" role="status" style="font-size:0.7rem;color:#22c55e;margin-top:7px">Provider that answered: not yet available</div>
                         </div>
 
                         <!-- Verify the provider before leaving this section, rather than
