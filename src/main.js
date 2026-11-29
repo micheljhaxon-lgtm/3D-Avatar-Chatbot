@@ -272,7 +272,7 @@ const config = loadConfig();
                 },
                 fallback: {
                     enabled: autoFallback,
-                    providers: ['gemini', 'openrouter', 'groq', 'deepseek'],
+                    providers: fallbackProviders.length ? fallbackProviders : ['gemini', 'openrouter', 'groq', 'deepseek'],
                 },
             };
 
@@ -3463,6 +3463,13 @@ function updateProviderFields() {
     if (fallbackControl && activeManager) {
         fallbackControl.checked = activeManager.getSettings()?.fallback?.enabled !== false;
     }
+    if (activeManager) {
+        const order = activeManager.getSettings()?.fallback?.providers || ['gemini', 'openrouter', 'groq', 'deepseek'];
+        [1, 2, 3, 4].forEach((rank) => {
+            const select = $(`fallback-priority-${rank}`);
+            if (select) select.value = order[rank - 1] || '';
+        });
+    }
     if (activeManager?._storageReady) {
         activeManager._storageReady.then(() => {
             if (document.querySelector('input[name="provider"]:checked')?.value !== provider) return;
@@ -3756,6 +3763,9 @@ async function saveSettings() {
     const watsonxProjectId = ($('watsonx-project-id') && $('watsonx-project-id').value) || '';
     const baseUrl = ($('base-url') && $('base-url').value) || '';
     const autoFallback = $('auto-fallback') ? $('auto-fallback').checked : true;
+    const fallbackProviders = [1, 2, 3, 4]
+        .map((rank) => $(`fallback-priority-${rank}`)?.value || '')
+        .filter((value, index, list) => value && list.indexOf(value) === index);
 
     if (provider !== 'none' && provider !== 'ollama' && provider !== 'ollabridge' && !apiKey) {
         return showMessage('Please enter an API key', 'error');
@@ -4116,6 +4126,10 @@ async function _handleStreamingResponse(text) {
             );
         });
 
+        const providerStatus = document.getElementById('ai-active-provider');
+        if (providerStatus && window._nexusLLM?.getLastSuccessfulProvider) {
+            providerStatus.textContent = 'Last response: ' + window._nexusLLM.getLastSuccessfulProvider();
+        }
         _setTyping(false);
 
         // The user pressed CLEAR while this was streaming. This reply belongs to a conversation
@@ -4677,7 +4691,12 @@ async function callLLM(userMessage) {
             };
         }
 
-        return await window._nexusLLM.sendMessage(userMessage, systemPrompt, history);
+        const reply = await window._nexusLLM.sendMessage(userMessage, systemPrompt, history);
+        const providerStatus = document.getElementById('ai-active-provider');
+        if (providerStatus && window._nexusLLM?.getLastSuccessfulProvider) {
+            providerStatus.textContent = 'Last response: ' + window._nexusLLM.getLastSuccessfulProvider();
+        }
+        return reply;
     }
 
     // Fallback to legacy provider functions
