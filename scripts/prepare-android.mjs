@@ -1,5 +1,6 @@
 import { cpSync, existsSync, mkdirSync, readdirSync, rmSync } from 'node:fs';
 import { join } from 'node:path';
+import { spawnSync } from 'node:child_process';
 
 const root = process.cwd();
 const webDir = join(root, 'www');
@@ -25,4 +26,16 @@ for (const entry of readdirSync(root, { withFileTypes: true })) {
     });
 }
 
-console.log('Android web assets prepared in ./www');
+const bundle = spawnSync('npx', [
+    'esbuild',
+    'src/native/LusySecureStorage.js',
+    '--bundle',
+    '--format=iife',
+    '--target=es2020',
+    '--outfile=www/js/lusy-secure-storage.js',
+], { cwd: root, stdio: 'inherit' });
+if (bundle.status !== 0) {
+    throw new Error('Could not bundle the Android secure-storage bridge.');
+}
+
+console.log('Android web assets and secure-storage bridge prepared in ./www');
