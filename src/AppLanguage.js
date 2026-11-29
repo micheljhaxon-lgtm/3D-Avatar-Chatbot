@@ -160,7 +160,7 @@
             return (
                 localStorage.getItem('app_lang') ||
                 localStorage.getItem('speech_lang') || // inherit a pre-existing choice
-                (LANGS[navigator.language] ? navigator.language : 'en-US')
+                (LANGS[navigator.language] ? navigator.language : 'es-ES')
             );
         },
 
