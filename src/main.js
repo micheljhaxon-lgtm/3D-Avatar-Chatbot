@@ -270,6 +270,10 @@ const config = loadConfig();
                     enable_proxy: true,
                     proxy_url: '/api/proxy',
                 },
+                fallback: {
+                    enabled: autoFallback,
+                    providers: ['gemini', 'openrouter', 'groq', 'deepseek'],
+                },
             };
 
             if (config.provider === 'openai') {
@@ -3392,9 +3396,12 @@ function updateProviderFields() {
 
     // Load provider-specific API key from unified settings
     try {
-        const unified = localStorage.getItem('nexus_llm_settings');
+        if (!window._nexusLLM && typeof window.LLMManager === 'function') {
+            window._nexusLLM = new window.LLMManager();
+        }
+        const settings = window._nexusLLM?.getSettings?.() || JSON.parse(localStorage.getItem('nexus_llm_settings') || '{}');
+        const unified = settings && Object.keys(settings).length ? 'loaded' : localStorage.getItem('nexus_llm_settings');
         if (unified && apiKeyInput) {
-            const settings = JSON.parse(unified);
 
             // Update API key field to show the correct provider's key
             if (provider === 'openai' && settings.openai?.api_key) {
@@ -3411,12 +3418,17 @@ function updateProviderFields() {
                 if (baseUrlInput) baseUrlInput.value = settings.ollama?.base_url || 'http://localhost:11434';
             } else if (provider === 'ollabridge' && settings.ollabridge) {
                 apiKeyInput.value = settings.ollabridge.api_key || '';
-                if (baseUrlInput) {
-                    // The same default Ollama and WatsonX already had on this line. Without
-                    // it the box showed a placeholder that read as empty, and the next save
-                    // wrote that emptiness over a URL that was working.
-                    baseUrlInput.value = settings.ollabridge?.base_url || OLLABRIDGE_DEFAULT_BASE_URL;
-                }
+                if (baseUrlInput) baseUrlInput.value = settings.ollabridge?.base_url || OLLABRIDGE_DEFAULT_BASE_URL;
+            } else if (['gemini', 'openrouter', 'deepseek', 'groq', 'custom'].includes(provider)) {
+                const providerSettings = settings[provider] || {};
+                apiKeyInput.value = providerSettings.api_key || '';
+                if (baseUrlInput) baseUrlInput.value = providerSettings.base_url || ({
+                    gemini: 'https://generativelanguage.googleapis.com',
+                    openrouter: 'https://openrouter.ai/api/v1',
+                    deepseek: 'https://api.deepseek.com',
+                    groq: 'https://api.groq.com/openai/v1',
+                    custom: '',
+                }[provider]);
             } else {
                 // No key saved for this provider, clear the field — except the one provider
                 // that has a single well-known home. An empty box for OllaBridge is not a
@@ -3461,6 +3473,27 @@ function updateProviderFields() {
             opt.textContent = m;
             modelSelect.appendChild(opt);
         });
+        return;
+    }
+
+    if (['gemini', 'openrouter', 'deepseek', 'groq', 'custom'].includes(provider)) {
+        if (baseurlRow) baseurlRow.style.display = 'block';
+        const defaults = {
+            gemini: ['gemini-3.8-flash', 'gemini-3.5-flash-lite', 'gemini-3.1-pro-preview'],
+            openrouter: ['openrouter/auto', 'google/gemini-3.8-flash', 'deepseek/deepseek-chat'],
+            deepseek: ['deepseek-chat', 'deepseek-reasoner'],
+            groq: ['llama-3.3-70b-versatile', 'openai/gpt-oss-120b', 'llama-3.1-8b-instant'],
+            custom: ['gpt-4o-mini'],
+        }[provider];
+        defaults.forEach((name) => {
+            const option = document.createElement('option');
+            option.value = name;
+            option.textContent = name;
+            modelSelect.appendChild(option);
+        });
+        const saved = settings && settings[provider] ? settings[provider].model : '';
+        if (saved && Array.from(modelSelect.options).some((option) => option.value === saved)) modelSelect.value = saved;
+        if (currentKey && currentKey.length > 5) fetchAndPopulateModels(provider, modelSelect);
         return;
     }
 
@@ -3704,6 +3737,7 @@ function saveSettings() {
     const systemPrompt = ($('system-prompt') && $('system-prompt').value) || config.systemPrompt;
     const watsonxProjectId = ($('watsonx-project-id') && $('watsonx-project-id').value) || '';
     const baseUrl = ($('base-url') && $('base-url').value) || '';
+    const autoFallback = $('auto-fallback') ? $('auto-fallback').checked : true;
 
     if (provider !== 'none' && provider !== 'ollama' && provider !== 'ollabridge' && !apiKey) {
         return showMessage('Please enter an API key', 'error');
@@ -3823,7 +3857,8 @@ function saveSettings() {
 
     // ✅ Persist provider settings
     localStorage.setItem('ai_provider', provider);
-    localStorage.setItem('ai_api_key', apiKey);
+    if (!window.LusySecureStorage) localStorage.setItem('ai_api_key', apiKey);
+    else localStorage.removeItem('ai_api_key');
     localStorage.setItem('ai_model', model);
     localStorage.setItem('system_prompt', systemPrompt);
     localStorage.setItem('watsonx_project_id', watsonxProjectId);
@@ -3877,6 +3912,12 @@ function saveSettings() {
                 patch.ollama = {
                     base_url: baseUrl || 'http://localhost:11434',
                     model: model || 'llama3',
+                };
+            } else if (['gemini', 'openrouter', 'deepseek', 'groq', 'custom'].includes(provider)) {
+                patch[provider] = {
+                    api_key: apiKey,
+                    model: model,
+                    base_url: (baseUrl || '').trim(),
                 };
             } else if (provider === 'ollabridge') {
                 const authModeSelect = $('ollabridge-auth-mode');
