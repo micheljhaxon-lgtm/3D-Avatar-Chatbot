@@ -25,6 +25,11 @@
         WATSONX: 'watsonx',
         OLLAMA: 'ollama',
         OLLABRIDGE: 'ollabridge',
+        GEMINI: 'gemini',
+        OPENROUTER: 'openrouter',
+        DEEPSEEK: 'deepseek',
+        GROQ: 'groq',
+        CUSTOM: 'custom',
     };
 
     const STORAGE_KEY = 'nexus_llm_settings';
@@ -225,6 +230,12 @@
     class LLMManager {
         constructor() {
             this._settings = this._loadSettings();
+            this._storageRevision = 0;
+            this._storageReady = this._hydrateSecureSettings().catch((error) => {
+                console.warn('[LLMManager] Secure storage could not be initialized:', error);
+                this._secureStorageError = error;
+            });
+            this._lastSuccessfulProvider = this._settings.provider;
             this._watsonxTokenCache = null; // Cache for Watsonx IAM token
             this._watsonxTokenExpiry = 0;
             this._modelsStale = false; // Set true when a persona becomes unavailable
@@ -261,6 +272,7 @@
             }
 
             this._settings = merged;
+            this._storageRevision += 1;
             this._saveSettings();
             console.log('[LLMManager] Settings updated:', merged.provider);
             return this.getSettings();
@@ -283,38 +295,59 @@
          * fine and the second sat on `Understanding this place` forever.
          */
         async sendMessage(userMessage, systemPrompt, conversationHistory = [], options = {}) {
-            const cfg = this._settings;
-            const provider = cfg.provider;
+            await this._storageReady;
+            const primary = this._settings.provider;
+            if (primary === LLMProvider.NONE) return this._getSimpleResponse(userMessage);
 
-            console.log(
-                `[LLMManager] Sending message to ${provider} with ${conversationHistory.length} history messages`
-            );
-
-            if (provider === LLMProvider.NONE) {
-                return this._getSimpleResponse(userMessage);
+            const route = [primary];
+            const fallback = this._settings.fallback || {};
+            const canFallback = fallback.enabled !== false && !options.disableFallback;
+            if (canFallback) {
+                (fallback.providers || ['gemini', 'openrouter', 'groq', 'deepseek']).forEach((candidate) => {
+                    if (candidate !== primary && this._hasProviderCredentials(candidate) && !route.includes(candidate)) {
+                        route.push(candidate);
+                    }
+                });
             }
 
-            if (provider === LLMProvider.OPENAI) {
-                return await this._chatOpenAI(userMessage, systemPrompt, conversationHistory, options);
+            let lastError;
+            for (let index = 0; index < route.length; index += 1) {
+                const provider = route[index];
+                try {
+                    const result = await this._sendToProvider(provider, userMessage, systemPrompt, conversationHistory, options);
+                    this._lastSuccessfulProvider = provider;
+                    return result;
+                } catch (error) {
+                    lastError = error;
+                    const retryable = this._isTemporaryProviderError(error);
+                    if (!retryable || index === route.length - 1) throw error;
+                    console.warn(`[LLMManager] ${provider} temporarily unavailable; trying ${route[index + 1]}.`, error);
+                }
             }
+            throw lastError || new Error('No AI provider could complete the request.');
+        }
 
-            if (provider === LLMProvider.CLAUDE) {
-                return await this._chatClaude(userMessage, systemPrompt, conversationHistory, options);
+        async _sendToProvider(provider, userMessage, systemPrompt, history, options = {}) {
+            if (provider === LLMProvider.OPENAI) return this._chatOpenAI(userMessage, systemPrompt, history, options);
+            if (provider === LLMProvider.CLAUDE) return this._chatClaude(userMessage, systemPrompt, history, options);
+            if (provider === LLMProvider.WATSONX) return this._chatWatsonx(userMessage, systemPrompt, history, options);
+            if (provider === LLMProvider.OLLAMA) return this._chatOllama(userMessage, systemPrompt, history, options);
+            if (provider === LLMProvider.OLLABRIDGE) return this._chatOllaBridge(userMessage, systemPrompt, history, options);
+            if (provider === LLMProvider.GEMINI) return this._chatGemini(userMessage, systemPrompt, history, options);
+            if ([LLMProvider.OPENROUTER, LLMProvider.DEEPSEEK, LLMProvider.GROQ, LLMProvider.CUSTOM].includes(provider)) {
+                return this._chatCompatible(provider, userMessage, systemPrompt, history, options);
             }
-
-            if (provider === LLMProvider.WATSONX) {
-                return await this._chatWatsonx(userMessage, systemPrompt, conversationHistory, options);
-            }
-
-            if (provider === LLMProvider.OLLAMA) {
-                return await this._chatOllama(userMessage, systemPrompt, conversationHistory, options);
-            }
-
-            if (provider === LLMProvider.OLLABRIDGE) {
-                return await this._chatOllaBridge(userMessage, systemPrompt, conversationHistory, options);
-            }
-
             throw new Error(`Provider ${provider} is not implemented.`);
+        }
+
+        _hasProviderCredentials(provider) {
+            const cfg = this._settings[provider] || {};
+            return Boolean(String(cfg.api_key || '').trim()) && Boolean(String(cfg.model || '').trim());
+        }
+
+        _isTemporaryProviderError(error) {
+            const message = String(error?.message || error || '');
+            return /(?:HTTP|Error|status)\s*(?:408|409|425|429|500|502|503|504)\b|rate.?limit|too many requests|overloaded|capacity|temporarily unavailable|service unavailable|server error|failed to fetch|networkerror|network request failed|timeout|timed out/i.test(message);
         }
 
         /**
@@ -327,6 +360,7 @@
          * @returns {Promise<string>} Full accumulated response text
          */
         async sendMessageStream(userMessage, systemPrompt, conversationHistory = [], onToken) {
+            await this._storageReady;
             const cfg = this._settings;
             const provider = cfg.provider;
 
@@ -519,6 +553,7 @@
          * @returns {Promise<{models: string[], error: string|null}>}
          */
         async fetchAvailableModels() {
+            await this._storageReady;
             this._modelsStale = false; // Clear stale flag on explicit fetch
             const provider = this._settings.provider;
             console.log(`[LLMManager] Fetching models for ${provider}`);
@@ -539,8 +574,12 @@
                 if (provider === LLMProvider.OLLAMA) {
                     return await this._fetchOllamaModels();
                 }
-                if (provider === LLMProvider.OLLABRIDGE) {
+                    if (provider === LLMProvider.OLLABRIDGE) {
                     return await this._fetchOllaBridgeModels();
+                }
+                if (provider === LLMProvider.GEMINI) return await this._fetchGeminiModels();
+                if ([LLMProvider.OPENROUTER, LLMProvider.DEEPSEEK, LLMProvider.GROQ, LLMProvider.CUSTOM].includes(provider)) {
+                    return await this._fetchCompatibleModels(provider);
                 }
                 return { models: [], error: `Unknown provider: ${provider}` };
             } catch (e) {
@@ -2008,7 +2047,56 @@
             return defaults;
         }
 
+        async _hydrateSecureSettings() {
+            const secure = global.LusySecureStorage;
+            if (!secure || typeof global.Capacitor === 'undefined' || !global.Capacitor.isNativePlatform?.()) return;
+            const localCopy = this._settings;
+            const secureCopy = await secure.get('llm_settings');
+            if (secureCopy && typeof secureCopy === 'object') {
+                this._settings = this._deepMerge(localCopy, secureCopy);
+            } else {
+                // One-time migration: move existing browser-stored credentials into Android Keystore storage.
+                const snapshot = JSON.parse(JSON.stringify(localCopy));
+                await secure.set('llm_settings', snapshot);
+            }
+            this._persistNonSecretSettings();
+        }
+
+        _stripSecrets(settings) {
+            const copy = JSON.parse(JSON.stringify(settings || {}));
+            ['openai', 'claude', 'watsonx', 'ollabridge', 'gemini', 'openrouter', 'deepseek', 'groq', 'custom'].forEach((key) => {
+                if (copy[key]) {
+                    if ('api_key' in copy[key]) copy[key].api_key = '';
+                    if ('pair_token' in copy[key]) copy[key].pair_token = '';
+                }
+            });
+            return copy;
+        }
+
+        _persistNonSecretSettings() {
+            if (typeof localStorage === 'undefined') return;
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(this._stripSecrets(this._settings)));
+                // Remove legacy standalone API-key copies after the secure migration has succeeded.
+                ['ai_api_key'].forEach((key) => localStorage.removeItem(key));
+            } catch (error) {
+                console.warn('[LLMManager] Could not persist non-secret settings:', error);
+            }
+        }
+
         _saveSettings() {
+            const secure = global.LusySecureStorage;
+            const nativeSecure = secure && typeof global.Capacitor !== 'undefined' && global.Capacitor.isNativePlatform?.();
+            if (nativeSecure) {
+                Promise.resolve(this._storageReady)
+                    .then(() => secure.set('llm_settings', JSON.parse(JSON.stringify(this._settings))))
+                    .then(() => this._persistNonSecretSettings())
+                    .catch((error) => {
+                        this._secureStorageError = error;
+                        console.error('[LLMManager] Secure save failed. API keys remain in memory only:', error);
+                    });
+                return;
+            }
             if (typeof localStorage !== 'undefined') {
                 try {
                     localStorage.setItem(STORAGE_KEY, JSON.stringify(this._settings));
@@ -2102,6 +2190,12 @@
                     model: 'default',
                     use_remote_prompt: true,
                 },
+                gemini: { api_key: '', model: 'gemini-2.5-flash', base_url: 'https://generativelanguage.googleapis.com' },
+                openrouter: { api_key: '', model: 'openrouter/auto', base_url: 'https://openrouter.ai/api/v1' },
+                deepseek: { api_key: '', model: 'deepseek-chat', base_url: 'https://api.deepseek.com' },
+                groq: { api_key: '', model: 'llama-3.3-70b-versatile', base_url: 'https://api.groq.com/openai/v1' },
+                custom: { api_key: '', model: '', base_url: '' },
+                fallback: { enabled: true, providers: ['gemini', 'openrouter', 'groq', 'deepseek'] },
             };
         }
 
