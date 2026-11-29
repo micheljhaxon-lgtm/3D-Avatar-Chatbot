@@ -38,4 +38,17 @@ if (bundle.status !== 0) {
     throw new Error('Could not bundle the Android secure-storage bridge.');
 }
 
-console.log('Android web assets and secure-storage bridge prepared in ./www');
+
+const ttsBundle = spawnSync('npx', [
+    'esbuild',
+    'src/native/LusyNativeTTS.js',
+    '--bundle',
+    '--format=iife',
+    '--target=es2020',
+    '--outfile=www/js/lusy-native-tts.js',
+], { cwd: root, stdio: 'inherit' });
+if (ttsBundle.status !== 0) {
+    throw new Error('Could not bundle the Android native TTS bridge.');
+}
+
+console.log('Android web assets, secure-storage and native TTS bridges prepared in ./www');
