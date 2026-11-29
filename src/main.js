@@ -3456,6 +3456,18 @@ function updateProviderFields() {
         console.warn('[Main] Failed to load provider-specific API key:', e);
     }
 
+    // Android secure settings hydrate asynchronously from the Keystore-backed plugin.
+    // Refresh only the saved key field after hydration, without overwriting active typing.
+    const activeManager = window._nexusLLM;
+    if (activeManager?._storageReady) {
+        activeManager._storageReady.then(() => {
+            if (document.querySelector('input[name="provider"]:checked')?.value !== provider) return;
+            const saved = activeManager.getSettings()?.[provider] || {};
+            if (apiKeyInput && document.activeElement !== apiKeyInput) apiKeyInput.value = saved.api_key || '';
+            if (baseUrlInput && saved.base_url && document.activeElement !== baseUrlInput) baseUrlInput.value = saved.base_url;
+        });
+    }
+
     if (provider === 'watsonx') {
         if (watsonxRow) watsonxRow.style.display = 'block';
         if (baseurlRow) baseurlRow.style.display = 'block';
@@ -3553,7 +3565,7 @@ function updateProviderFields() {
         // Also check for stored pair token
         let hasPairToken = false;
         try {
-            const unified = JSON.parse(localStorage.getItem('nexus_llm_settings') || '{}');
+            const unified = window._nexusLLM?.getSettings?.() || JSON.parse(localStorage.getItem('nexus_llm_settings') || '{}');
             hasPairToken = !!(unified.ollabridge && unified.ollabridge.pair_token);
         } catch (_) {}
         if (ollaKey || hasPairToken) {
@@ -3589,7 +3601,7 @@ function _updateOllaBridgePairUI() {
     let token = '';
     let deviceId = '';
     try {
-        const unified = JSON.parse(localStorage.getItem('nexus_llm_settings') || '{}');
+        const unified = window._nexusLLM?.getSettings?.() || JSON.parse(localStorage.getItem('nexus_llm_settings') || '{}');
         token = (unified.ollabridge && unified.ollabridge.pair_token) || '';
         deviceId = (unified.ollabridge && unified.ollabridge.device_id) || '';
     } catch (_) {
@@ -3746,6 +3758,9 @@ function saveSettings() {
     }
     if (provider !== 'none' && !model) {
         return showMessage('Please select a model', 'error');
+    }
+    if (provider === 'custom' && !baseUrl.trim()) {
+        return showMessage('Enter the Base URL of your OpenAI-compatible API.', 'error');
     }
 
     // Validate API key format matches provider
