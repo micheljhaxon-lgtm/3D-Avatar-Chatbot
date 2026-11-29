@@ -28,8 +28,8 @@
     var STATE_EXPANDED = 'expanded';
 
     var HEIGHT_COLLAPSED = 88; // px — handle + input bar
-    var HEIGHT_DEFAULT = window.innerHeight * 0.5; // 50 vh
-    var HEIGHT_EXPANDED = window.innerHeight * 0.85; // 85 vh
+    var HEIGHT_DEFAULT = window.innerHeight * 0.38; // compact reading overlay
+    var HEIGHT_EXPANDED = window.innerHeight * 0.6; // expanded, avatar still partly visible
 
     var SNAP_THRESHOLD = 60; // px — minimum drag distance before snapping to next state
     var CSS_COLLAPSED = 'chat-overlay--collapsed';
@@ -47,8 +47,8 @@
 
     /* ── Helpers ── */
     function recalcHeights() {
-        HEIGHT_DEFAULT = window.innerHeight * 0.5;
-        HEIGHT_EXPANDED = window.innerHeight * 0.85;
+        HEIGHT_DEFAULT = window.innerHeight * 0.38;
+        HEIGHT_EXPANDED = window.innerHeight * 0.6;
     }
 
     function applyState(state) {
@@ -182,10 +182,9 @@
             if (stateBeforeKeyboard === null) {
                 stateBeforeKeyboard = currentState;
             }
-            // Don't override if user already collapsed
-            if (currentState !== STATE_COLLAPSED) {
-                applyState(STATE_DEFAULT);
-            }
+            // Keep only the input row visible while typing so the avatar
+            // remains visible above the Android keyboard.
+            if (currentState !== STATE_COLLAPSED) applyState(STATE_COLLAPSED);
         } else {
             // Keyboard closed — restore
             if (stateBeforeKeyboard !== null) {
@@ -223,8 +222,8 @@
 
         window.NEXUS_MOBILE_CHAT_OVERLAY = {
             expandForReading: function () {
-                if (currentState === STATE_COLLAPSED) applyState(STATE_EXPANDED);
-                else if (currentState !== STATE_EXPANDED) applyState(STATE_EXPANDED);
+                // Show the latest reply in a compact panel; do not cover the avatar.
+                if (currentState !== STATE_DEFAULT) applyState(STATE_DEFAULT);
                 var history = document.getElementById('chat-history');
                 if (history) history.scrollTop = history.scrollHeight;
                 stateBeforeKeyboard = null;
@@ -288,7 +287,12 @@
             return ['text', 'search', 'email', 'url', 'tel', 'number', 'password'].indexOf(type) !== -1;
         };
         document.addEventListener('focusin', function (e) {
-            html.classList.toggle('nexus-keyboard-open', isTextField(e.target));
+            var textFieldFocused = isTextField(e.target);
+            html.classList.toggle('nexus-keyboard-open', textFieldFocused);
+            if (textFieldFocused) {
+                if (stateBeforeKeyboard === null) stateBeforeKeyboard = currentState;
+                applyState(STATE_COLLAPSED);
+            }
         });
         document.addEventListener('focusout', function () {
             // The next focusin (if focus moves to another field) sets it again.
