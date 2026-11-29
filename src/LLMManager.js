@@ -2197,9 +2197,14 @@
             const secure = global.LusySecureStorage;
             if (!secure) return;
             const localCopy = this._settings;
+            const revisionAtStart = this._storageRevision;
             const secureCopy = await secure.get('llm_settings');
             if (secureCopy && typeof secureCopy === 'object') {
-                this._settings = this._deepMerge(localCopy, secureCopy);
+                // If the user changed settings while secure storage was opening, those
+                // newer in-memory edits win over the older saved snapshot.
+                this._settings = revisionAtStart === this._storageRevision
+                    ? this._deepMerge(localCopy, secureCopy)
+                    : this._deepMerge(secureCopy, this._settings);
             } else {
                 // One-time migration: move existing browser-stored credentials into Android Keystore storage.
                 const snapshot = JSON.parse(JSON.stringify(localCopy));
