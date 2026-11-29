@@ -31,7 +31,10 @@
     "deploy": "npm run build && npm run deploy:gh-pages",
     "deploy:gh-pages": "gh-pages -d .",
     "deploy:netlify": "netlify deploy --prod",
-    "bundle:analyze": "webpack-bundle-analyzer stats.json"
+    "bundle:analyze": "webpack-bundle-analyzer stats.json",
+    "android:prepare": "node scripts/prepare-android.mjs",
+    "android:sync": "npm run android:prepare && cap sync android",
+    "android:open": "cap open android"
   },
   "keywords": [
     "3d-avatar",
@@ -75,7 +78,8 @@
     "jsdoc": "^4.0.2",
     "lint-staged": "^15.0.0",
     "prettier": "^3.0.3",
-    "webpack-bundle-analyzer": "^4.9.1"
+    "webpack-bundle-analyzer": "^4.9.1",
+    "@capacitor/cli": "^8.0.0"
   },
   "engines": {
     "node": "24.x",
@@ -132,6 +136,9 @@
   ],
   "dependencies": {
     "cors": "^2.8.6",
-    "express": "^4.22.1"
+    "express": "^4.22.1",
+    "@capacitor/android": "^8.0.0",
+    "@capacitor/core": "^8.0.0",
+    "@aparajita/capacitor-secure-storage": "^8.0.1"
   }
 }
