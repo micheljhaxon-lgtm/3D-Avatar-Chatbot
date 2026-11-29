@@ -4216,14 +4216,19 @@ html.os-android .app-shell {
    MobileChatOverlay when a text field has focus). The height alone also matched every phone held
    sideways, and she vanished in landscape with no keyboard anywhere. */
 @media (max-height: 450px) and (max-width: 767px) {
+    /* Never hide the avatar when the Android keyboard is visible. */
     html.nexus-keyboard-open .avatar-panel {
-        display: none !important;
+        display: block !important;
     }
     html.nexus-keyboard-open .chat-panel {
-        max-height: 100% !important;
+        height: 88px !important;
+        max-height: 88px !important;
     }
-    html.nexus-keyboard-open .content-layout {
-        grid-template-rows: 1fr !important;
+    html.nexus-keyboard-open .chat-main,
+    html.nexus-keyboard-open .chat-card-header,
+    html.nexus-keyboard-open .typing-row,
+    html.nexus-keyboard-open .voice-status-inline {
+        display: none !important;
     }
 }
 
@@ -4497,7 +4502,7 @@ html.is-tablet .chat-input {
         bottom: 0;
         left: 0;
         right: 0;
-        height: 50vh;
+        height: 38vh;
         max-height: none;
         z-index: 3;
         order: unset;
@@ -4620,7 +4625,7 @@ html.is-tablet .chat-input {
 
     /* ── Expanded state: nearly full screen for reading ── */
     html.is-mobile .chat-overlay--expanded {
-        height: 85vh;
+        height: 60vh;
     }
 
     /* ── Dragging state: disable transitions for smooth drag ── */
@@ -4641,17 +4646,14 @@ html.is-tablet .chat-input {
 
 /* ── Virtual keyboard open: collapse to input only ── */
 @media (max-width: 767px) and (orientation: portrait) and (max-height: 450px) {
-    html.is-mobile .chat-panel {
-        height: auto !important;
+    html.is-mobile.nexus-keyboard-open .chat-panel,
+    html.is-mobile.nexus-keyboard-open .chat-overlay--collapsed {
+        height: 88px !important;
+        max-height: 88px !important;
     }
-
-    html.is-mobile .chat-overlay--collapsed,
-    html.is-mobile .chat-panel {
-        height: auto !important;
-    }
-
-    html.is-mobile .chat-main {
-        max-height: 30vh;
+    html.is-mobile.nexus-keyboard-open .chat-main,
+    html.is-mobile.nexus-keyboard-open .chat-card-header {
+        display: none !important;
     }
 }
 
