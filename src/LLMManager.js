@@ -1018,7 +1018,7 @@
             const key = String(cfg.api_key || '').trim();
             const model = String(cfg.model || 'gemini-2.5-flash').trim();
             if (!key) throw new Error('Gemini API key missing. Add it in Settings.');
-            const base = String(cfg.base_url || 'https://generativelanguage.googleapis.com').replace(/\\/$/, '');
+            const base = String(cfg.base_url || 'https://generativelanguage.googleapis.com').replace(/\/$/, '');
             const turns = this._withCurrentTurn(conversationHistory, userMessage);
             const contents = turns.map((message) => ({
                 role: message.role === 'assistant' ? 'model' : 'user',
@@ -1056,9 +1056,9 @@
                 deepseek: 'https://api.deepseek.com',
                 groq: 'https://api.groq.com/openai/v1',
             };
-            const base = String(cfg.base_url || defaults[provider] || '').replace(/\\/$/, '');
+            const base = String(cfg.base_url || defaults[provider] || '').replace(/\/$/, '');
             if (!base) throw new Error('Custom provider Base URL is required.');
-            const endpoint = /\\/v1$/i.test(base) ? `${base}/chat/completions` : `${base}/v1/chat/completions`;
+            const endpoint = /\/v1$/i.test(base) ? `${base}/chat/completions` : `${base}/v1/chat/completions`;
             const messages = [
                 { role: 'system', content: systemPrompt || 'You are a helpful assistant.' },
                 ...this._withCurrentTurn(conversationHistory, userMessage),
@@ -1692,14 +1692,14 @@
             const key = String(cfg.api_key || '').trim();
             const fallback = ['gemini-2.5-flash', 'gemini-2.5-pro', 'gemini-2.0-flash'];
             if (!key) return { models: fallback, error: 'Add a Gemini API key to load your available models.' };
-            const base = String(cfg.base_url || 'https://generativelanguage.googleapis.com').replace(/\\/$/, '');
+            const base = String(cfg.base_url || 'https://generativelanguage.googleapis.com').replace(/\/$/, '');
             try {
                 const response = await fetch(`${base}/v1beta/models?key=${encodeURIComponent(key)}`);
                 if (!response.ok) throw new Error(`HTTP ${response.status}: ${await response.text()}`);
                 const data = await response.json();
                 const models = (data.models || [])
                     .filter((item) => (item.supportedGenerationMethods || []).includes('generateContent'))
-                    .map((item) => String(item.name || '').replace(/^models\\//, ''))
+                    .map((item) => String(item.name || '').replace(/^models\//, ''))
                     .filter(Boolean)
                     .sort();
                 return { models: models.length ? models : fallback, error: models.length ? null : 'No Gemini chat models returned; showing suggested models.' };
@@ -1716,7 +1716,7 @@
                 deepseek: 'https://api.deepseek.com',
                 groq: 'https://api.groq.com/openai/v1',
             };
-            const base = String(cfg.base_url || defaults[provider] || '').replace(/\\/$/, '');
+            const base = String(cfg.base_url || defaults[provider] || '').replace(/\/$/, '');
             const fallback = {
                 openrouter: ['openrouter/auto', 'google/gemini-2.5-flash', 'deepseek/deepseek-chat'],
                 deepseek: ['deepseek-chat', 'deepseek-reasoner'],
@@ -1726,7 +1726,7 @@
             if (!base) return { models: fallback, error: 'Enter a Base URL for the custom provider.' };
             if (!key) return { models: fallback, error: 'Add an API key to fetch the provider model list.' };
             try {
-                const endpoint = /\\/v1$/i.test(base) ? `${base}/models` : `${base}/v1/models`;
+                const endpoint = /\/v1$/i.test(base) ? `${base}/models` : `${base}/v1/models`;
                 const response = await fetch(endpoint, { headers: { Authorization: `Bearer ${key}` } });
                 if (!response.ok) throw new Error(`HTTP ${response.status}: ${await response.text()}`);
                 const data = await response.json();
