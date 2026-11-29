@@ -997,6 +997,41 @@
                                 </div>
                             </label>
                             <label class="provider-card">
+                                <input type="radio" name="provider" value="gemini" class="provider-radio" />
+                                <div class="provider-content">
+                                    <div class="provider-icon">✨</div>
+                                    <div class="provider-name">Google Gemini</div>
+                                </div>
+                            </label>
+                            <label class="provider-card">
+                                <input type="radio" name="provider" value="openrouter" class="provider-radio" />
+                                <div class="provider-content">
+                                    <div class="provider-icon">🔀</div>
+                                    <div class="provider-name">OpenRouter</div>
+                                </div>
+                            </label>
+                            <label class="provider-card">
+                                <input type="radio" name="provider" value="deepseek" class="provider-radio" />
+                                <div class="provider-content">
+                                    <div class="provider-icon">🐋</div>
+                                    <div class="provider-name">DeepSeek</div>
+                                </div>
+                            </label>
+                            <label class="provider-card">
+                                <input type="radio" name="provider" value="groq" class="provider-radio" />
+                                <div class="provider-content">
+                                    <div class="provider-icon">⚡</div>
+                                    <div class="provider-name">Groq</div>
+                                </div>
+                            </label>
+                            <label class="provider-card">
+                                <input type="radio" name="provider" value="custom" class="provider-radio" />
+                                <div class="provider-content">
+                                    <div class="provider-icon">🧩</div>
+                                    <div class="provider-name">Custom API</div>
+                                </div>
+                            </label>
+                            <label class="provider-card">
                                 <input type="radio" name="provider" value="claude" class="provider-radio" />
                                 <div class="provider-content">
                                     <div class="provider-icon">⚡</div>
@@ -1176,6 +1211,16 @@
                             >
                                 When checked, the persona's own prompt from HomePilot is used instead of the local
                                 system prompt below. Uncheck to override with your own Nexus prompt.
+                            </div>
+                        </div>
+
+                        <div class="input-group" style="margin-top: 10px">
+                            <label style="display:flex;gap:8px;align-items:center;font-size:0.8rem;cursor:pointer">
+                                <input type="checkbox" id="auto-fallback" checked />
+                                Automatically try another configured provider if this one is temporarily unavailable
+                            </label>
+                            <div style="font-size:0.7rem;color:#888;margin-top:5px">
+                                Only temporary outages and rate limits trigger fallback. Invalid keys and configuration errors are shown without switching.
                             </div>
                         </div>
 
