@@ -73,7 +73,7 @@ const OLLABRIDGE_DEFAULT_BASE_URL = 'https://app.ollabridge.com';
    Speech Settings (persisted)
    ========================================================= */
 const SpeechSettings = {
-    lang: localStorage.getItem('speech_lang') || 'en-US',
+    lang: localStorage.getItem('speech_lang') || 'es-ES',
     voiceURI: localStorage.getItem('speech_voice_uri') || '',
     voicePref: localStorage.getItem('speech_voice_pref') || 'female', // any|female|male
     rate: parseFloat(localStorage.getItem('speech_rate') || '0.9'),
