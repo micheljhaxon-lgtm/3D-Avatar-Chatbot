@@ -3894,7 +3894,11 @@ async function saveSettings() {
 
     // ✅ Persist provider settings
     localStorage.setItem('ai_provider', provider);
-    if (!window.LusySecureStorage) localStorage.setItem('ai_api_key', apiKey);
+    const nativeApp = window.LusyIsNative === true || window.Capacitor?.isNativePlatform?.() === true;
+    if (nativeApp && !window.LusySecureStorage) {
+        return showMessage('Android secure storage is unavailable. The API key was not saved.', 'error');
+    }
+    if (!nativeApp) localStorage.setItem('ai_api_key', apiKey);
     else localStorage.removeItem('ai_api_key');
     localStorage.setItem('ai_model', model);
     localStorage.setItem('system_prompt', systemPrompt);
