@@ -75,6 +75,7 @@ if (
     Capacitor.isNativePlatform() &&
     Capacitor.getPlatform() === 'android'
 ) {
+    window.LusyIsNative = true;
     window.LusySecureStorage = LusySecureStorage;
     window.LusyNativeHttp = LusyNativeHttp;
 }
