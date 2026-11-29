@@ -4983,6 +4983,32 @@ function speakText(rawText) {
         return; // skip Web Speech API path
     }
 
+    // Native Android TTS: use the device's installed engine and voices (including
+    // offline Google TTS voices) instead of relying on WebView's speechSynthesis list.
+    if (window.LusyNativeTTS?.isAvailable?.()) {
+        const rate = Number(window.SpeechSettings?.rate) || 1;
+        const pitch = Number(window.SpeechSettings?.pitch) || 1;
+        window.LusyNativeTTS.speak(text, {
+            lang: window.SpeechSettings?.lang || window.AppLanguage?.code || 'es-ES',
+            voiceURI: window.SpeechSettings?.voiceURI || '',
+            rate,
+            pitch,
+        }).then(() => {
+            try { window.NEXUS_LIP_SYNC?.stop?.(); } catch (_) {}
+            try { window.NEXUS_BEHAVIOR?.onSpeechEnd?.(); } catch (_) {}
+            try { window.NEXUS_VIEWER?.avatarManager?.vrmLoader?.stopLipSync?.(); } catch (_) {}
+            const mode = typeof window.PersonaContextBridge !== 'undefined'
+                ? window.PersonaContextBridge.getDefaultAvatarMode() : 'waiting';
+            try { window.NEXUS_PROCEDURAL_ANIMATOR?.setMode?.(mode, mode === 'idle' || mode === 'waiting' ? 0 : 5000); } catch (_) {}
+            setStatus('idle', 'READY');
+            try { window.NEXUS_VIEWER?.playAnimationByName?.(mode === 'happy' ? 'Happy' : 'Idle'); } catch (_) {}
+        }).catch((error) => {
+            console.warn('[Speech] Native Android TTS failed; falling back to Web Speech:', error);
+            _speakWithWebSpeech(text);
+        });
+        return;
+    }
+
     _speakWithWebSpeech(text);
 }
 
