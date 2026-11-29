@@ -1085,7 +1085,11 @@
             };
             const base = String(cfg.base_url || defaults[provider] || '').replace(/\/$/, '');
             if (!base) throw new Error('Custom provider Base URL is required.');
-            const endpoint = /\/v1$/i.test(base) ? `${base}/chat/completions` : `${base}/v1/chat/completions`;
+            const endpoint = /\/chat\/completions$/i.test(base)
+                ? base
+                : /\/v1$/i.test(base)
+                  ? `${base}/chat/completions`
+                  : `${base}/v1/chat/completions`;
             const messages = [
                 { role: 'system', content: systemPrompt || 'You are a helpful assistant.' },
                 ...this._withCurrentTurn(conversationHistory, userMessage),
@@ -1753,7 +1757,11 @@
             if (!base) return { models: fallback, error: 'Enter a Base URL for the custom provider.' };
             if (!key) return { models: fallback, error: 'Add an API key to fetch the provider model list.' };
             try {
-                const endpoint = /\/v1$/i.test(base) ? `${base}/models` : `${base}/v1/models`;
+                const endpoint = /\/chat\/completions$/i.test(base)
+                    ? base.replace(/\/chat\/completions$/i, '/models')
+                    : /\/v1$/i.test(base)
+                      ? `${base}/models`
+                      : `${base}/v1/models`;
                 const response = await fetch(endpoint, { headers: { Authorization: `Bearer ${key}` } });
                 if (!response.ok) throw new Error(`HTTP ${response.status}: ${await response.text()}`);
                 const data = await response.json();
