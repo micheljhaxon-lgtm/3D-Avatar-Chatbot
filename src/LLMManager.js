@@ -1016,7 +1016,7 @@
         async _chatGemini(userMessage, systemPrompt, conversationHistory = [], options = {}) {
             const cfg = this._settings.gemini || {};
             const key = String(cfg.api_key || '').trim();
-            const model = String(cfg.model || 'gemini-2.5-flash').trim();
+            const model = String(cfg.model || 'gemini-3.8-flash').trim();
             if (!key) throw new Error('Gemini API key missing. Add it in Settings.');
             const base = String(cfg.base_url || 'https://generativelanguage.googleapis.com').replace(/\/$/, '');
             const turns = this._withCurrentTurn(conversationHistory, userMessage);
@@ -1690,7 +1690,7 @@
         async _fetchGeminiModels() {
             const cfg = this._settings.gemini || {};
             const key = String(cfg.api_key || '').trim();
-            const fallback = ['gemini-2.5-flash', 'gemini-2.5-pro', 'gemini-2.0-flash'];
+            const fallback = ['gemini-3.8-flash', 'gemini-3.1-pro-preview', 'gemini-3.5-flash-lite'];
             if (!key) return { models: fallback, error: 'Add a Gemini API key to load your available models.' };
             const base = String(cfg.base_url || 'https://generativelanguage.googleapis.com').replace(/\/$/, '');
             try {
@@ -1718,7 +1718,7 @@
             };
             const base = String(cfg.base_url || defaults[provider] || '').replace(/\/$/, '');
             const fallback = {
-                openrouter: ['openrouter/auto', 'google/gemini-2.5-flash', 'deepseek/deepseek-chat'],
+                openrouter: ['openrouter/auto', 'google/gemini-3.8-flash', 'deepseek/deepseek-chat'],
                 deepseek: ['deepseek-chat', 'deepseek-reasoner'],
                 groq: ['llama-3.3-70b-versatile', 'openai/gpt-oss-120b', 'llama-3.1-8b-instant'],
                 custom: [cfg.model || 'gpt-4o-mini'],
@@ -2313,7 +2313,7 @@
                     model: 'default',
                     use_remote_prompt: true,
                 },
-                gemini: { api_key: '', model: 'gemini-2.5-flash', base_url: 'https://generativelanguage.googleapis.com' },
+                gemini: { api_key: '', model: 'gemini-3.8-flash', base_url: 'https://generativelanguage.googleapis.com' },
                 openrouter: { api_key: '', model: 'openrouter/auto', base_url: 'https://openrouter.ai/api/v1' },
                 deepseek: { api_key: '', model: 'deepseek-chat', base_url: 'https://api.deepseek.com' },
                 groq: { api_key: '', model: 'llama-3.3-70b-versatile', base_url: 'https://api.groq.com/openai/v1' },
