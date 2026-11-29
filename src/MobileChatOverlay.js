@@ -217,8 +217,23 @@
 
         recalcHeights();
 
-        // Start collapsed — avatar fills the screen, just input bar visible
+        // Start collapsed to preserve the full avatar view. Once a reply arrives,
+        // expand automatically so the written answer is not hidden behind the collapsed sheet.
         applyState(STATE_COLLAPSED);
+
+        window.NEXUS_MOBILE_CHAT_OVERLAY = {
+            expandForReading: function () {
+                if (currentState === STATE_COLLAPSED) applyState(STATE_EXPANDED);
+                else if (currentState !== STATE_EXPANDED) applyState(STATE_EXPANDED);
+                var history = document.getElementById('chat-history');
+                if (history) history.scrollTop = history.scrollHeight;
+                stateBeforeKeyboard = null;
+                return true;
+            },
+            expand: function () { applyState(STATE_EXPANDED); return true; },
+            collapse: function () { applyState(STATE_COLLAPSED); return true; },
+            getState: function () { return currentState; }
+        };
 
         // Chevron tap
         toggle.addEventListener('click', function (e) {
