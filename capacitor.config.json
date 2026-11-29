@@ -1,0 +1,13 @@
+{
+  "appId": "com.micheljhaxon.lusy",
+  "appName": "Lusy",
+  "webDir": "www",
+  "server": {
+    "androidScheme": "https"
+  },
+  "plugins": {
+    "SecureStorage": {
+      "keyPrefix": "lusy_"
+    }
+  }
+}
