@@ -1013,6 +1013,79 @@
         // Provider API Implementations
         // ===============================================
 
+        async _chatGemini(userMessage, systemPrompt, conversationHistory = [], options = {}) {
+            const cfg = this._settings.gemini || {};
+            const key = String(cfg.api_key || '').trim();
+            const model = String(cfg.model || 'gemini-2.5-flash').trim();
+            if (!key) throw new Error('Gemini API key missing. Add it in Settings.');
+            const base = String(cfg.base_url || 'https://generativelanguage.googleapis.com').replace(/\\/$/, '');
+            const turns = this._withCurrentTurn(conversationHistory, userMessage);
+            const contents = turns.map((message) => ({
+                role: message.role === 'assistant' ? 'model' : 'user',
+                parts: [{ text: typeof message.content === 'string' ? message.content : flattenContent(message.content) }],
+            })).filter((message) => message.parts[0].text);
+            const body = {
+                contents,
+                generationConfig: { maxOutputTokens: this._tokenBudget(1200), temperature: 0.7 },
+            };
+            if (systemPrompt) body.systemInstruction = { parts: [{ text: systemPrompt }] };
+            const url = `${base}/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(key)}`;
+            const response = await fetch(url, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(body),
+                signal: options.signal,
+            });
+            if (!response.ok) {
+                const detail = await response.text();
+                throw new Error(`Gemini HTTP ${response.status}: ${detail}`);
+            }
+            const data = await response.json();
+            const text = (data.candidates?.[0]?.content?.parts || []).map((part) => part.text || '').join('');
+            return requireCompletion(text, { provider: 'Gemini', finishReason: data.candidates?.[0]?.finishReason, budget: body.generationConfig.maxOutputTokens });
+        }
+
+        async _chatCompatible(provider, userMessage, systemPrompt, conversationHistory = [], options = {}) {
+            const cfg = this._settings[provider] || {};
+            const key = String(cfg.api_key || '').trim();
+            const model = String(cfg.model || '').trim();
+            if (!key) throw new Error(`${provider} API key missing. Add it in Settings.`);
+            if (!model) throw new Error(`${provider} model missing. Choose a model in Settings.`);
+            const defaults = {
+                openrouter: 'https://openrouter.ai/api/v1',
+                deepseek: 'https://api.deepseek.com',
+                groq: 'https://api.groq.com/openai/v1',
+            };
+            const base = String(cfg.base_url || defaults[provider] || '').replace(/\\/$/, '');
+            if (!base) throw new Error('Custom provider Base URL is required.');
+            const endpoint = /\\/v1$/i.test(base) ? `${base}/chat/completions` : `${base}/v1/chat/completions`;
+            const messages = [
+                { role: 'system', content: systemPrompt || 'You are a helpful assistant.' },
+                ...this._withCurrentTurn(conversationHistory, userMessage),
+            ];
+            const headers = { 'Content-Type': 'application/json', Authorization: `Bearer ${key}` };
+            if (provider === 'openrouter') {
+                headers['HTTP-Referer'] = 'https://lusy.app';
+                headers['X-Title'] = 'Lusy Android';
+            }
+            const response = await fetch(endpoint, {
+                method: 'POST',
+                headers,
+                body: JSON.stringify({ model, messages, max_tokens: this._tokenBudget(1200), temperature: 0.7 }),
+                signal: options.signal,
+            });
+            if (!response.ok) {
+                const detail = await response.text();
+                throw new Error(`${provider} HTTP ${response.status}: ${detail}`);
+            }
+            const data = await response.json();
+            return requireCompletion(data.choices?.[0]?.message?.content, {
+                provider,
+                finishReason: data.choices?.[0]?.finish_reason,
+                budget: this._tokenBudget(1200),
+            });
+        }
+
         async _chatOpenAI(userMessage, systemPrompt, conversationHistory = [], options = {}) {
             const { api_key: rawKey, model, base_url } = this._settings.openai;
 
@@ -1614,6 +1687,56 @@
         // Model Fetchers
         // ===============================================
 
+        async _fetchGeminiModels() {
+            const cfg = this._settings.gemini || {};
+            const key = String(cfg.api_key || '').trim();
+            const fallback = ['gemini-2.5-flash', 'gemini-2.5-pro', 'gemini-2.0-flash'];
+            if (!key) return { models: fallback, error: 'Add a Gemini API key to load your available models.' };
+            const base = String(cfg.base_url || 'https://generativelanguage.googleapis.com').replace(/\\/$/, '');
+            try {
+                const response = await fetch(`${base}/v1beta/models?key=${encodeURIComponent(key)}`);
+                if (!response.ok) throw new Error(`HTTP ${response.status}: ${await response.text()}`);
+                const data = await response.json();
+                const models = (data.models || [])
+                    .filter((item) => (item.supportedGenerationMethods || []).includes('generateContent'))
+                    .map((item) => String(item.name || '').replace(/^models\\//, ''))
+                    .filter(Boolean)
+                    .sort();
+                return { models: models.length ? models : fallback, error: models.length ? null : 'No Gemini chat models returned; showing suggested models.' };
+            } catch (error) {
+                return { models: fallback, error: `Gemini model list unavailable: ${error.message}` };
+            }
+        }
+
+        async _fetchCompatibleModels(provider) {
+            const cfg = this._settings[provider] || {};
+            const key = String(cfg.api_key || '').trim();
+            const defaults = {
+                openrouter: 'https://openrouter.ai/api/v1',
+                deepseek: 'https://api.deepseek.com',
+                groq: 'https://api.groq.com/openai/v1',
+            };
+            const base = String(cfg.base_url || defaults[provider] || '').replace(/\\/$/, '');
+            const fallback = {
+                openrouter: ['openrouter/auto', 'google/gemini-2.5-flash', 'deepseek/deepseek-chat'],
+                deepseek: ['deepseek-chat', 'deepseek-reasoner'],
+                groq: ['llama-3.3-70b-versatile', 'openai/gpt-oss-120b', 'llama-3.1-8b-instant'],
+                custom: [cfg.model || 'gpt-4o-mini'],
+            }[provider] || [];
+            if (!base) return { models: fallback, error: 'Enter a Base URL for the custom provider.' };
+            if (!key) return { models: fallback, error: 'Add an API key to fetch the provider model list.' };
+            try {
+                const endpoint = /\\/v1$/i.test(base) ? `${base}/models` : `${base}/v1/models`;
+                const response = await fetch(endpoint, { headers: { Authorization: `Bearer ${key}` } });
+                if (!response.ok) throw new Error(`HTTP ${response.status}: ${await response.text()}`);
+                const data = await response.json();
+                const models = (data.data || []).map((item) => item.id).filter(Boolean).sort();
+                return { models: models.length ? models : fallback, error: models.length ? null : 'No models returned; showing suggested models.' };
+            } catch (error) {
+                return { models: fallback, error: `Could not load models: ${error.message}` };
+            }
+        }
+
         async _fetchOpenAIModels() {
             const { api_key: rawKey, base_url } = this._settings.openai;
 
@@ -2049,7 +2172,7 @@
 
         async _hydrateSecureSettings() {
             const secure = global.LusySecureStorage;
-            if (!secure || typeof global.Capacitor === 'undefined' || !global.Capacitor.isNativePlatform?.()) return;
+            if (!secure) return;
             const localCopy = this._settings;
             const secureCopy = await secure.get('llm_settings');
             if (secureCopy && typeof secureCopy === 'object') {
@@ -2086,7 +2209,7 @@
 
         _saveSettings() {
             const secure = global.LusySecureStorage;
-            const nativeSecure = secure && typeof global.Capacitor !== 'undefined' && global.Capacitor.isNativePlatform?.();
+            const nativeSecure = Boolean(secure);
             if (nativeSecure) {
                 Promise.resolve(this._storageReady)
                     .then(() => secure.set('llm_settings', JSON.parse(JSON.stringify(this._settings))))
