@@ -344,6 +344,13 @@
             throw new Error(`Provider ${provider} is not implemented.`);
         }
 
+        _providerFetch(url, options = {}) {
+            if (global.LusyNativeHttp && typeof global.LusyNativeHttp.fetch === 'function') {
+                return global.LusyNativeHttp.fetch(url, options);
+            }
+            return fetch(url, options);
+        }
+
         _hasProviderCredentials(provider) {
             const cfg = this._settings[provider] || {};
             return Boolean(String(cfg.api_key || '').trim()) && Boolean(String(cfg.model || '').trim());
@@ -1057,7 +1064,7 @@
             };
             if (systemPrompt) body.systemInstruction = { parts: [{ text: systemPrompt }] };
             const url = `${base}/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(key)}`;
-            const response = await fetch(url, {
+            const response = await this._providerFetch(url, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify(body),
@@ -1101,7 +1108,7 @@
                 headers['HTTP-Referer'] = 'https://lusy.app';
                 headers['X-Title'] = 'Lusy Android';
             }
-            const response = await fetch(endpoint, {
+            const response = await this._providerFetch(endpoint, {
                 method: 'POST',
                 headers,
                 body: JSON.stringify({ model, messages, max_tokens: this._tokenBudget(1200), temperature: 0.7 }),
@@ -1727,7 +1734,7 @@
             if (!key) return { models: fallback, error: 'Add a Gemini API key to load your available models.' };
             const base = String(cfg.base_url || 'https://generativelanguage.googleapis.com').replace(/\/$/, '');
             try {
-                const response = await fetch(`${base}/v1beta/models?key=${encodeURIComponent(key)}`);
+                const response = await this._providerFetch(`${base}/v1beta/models?key=${encodeURIComponent(key)}`);
                 if (!response.ok) throw new Error(`HTTP ${response.status}: ${await response.text()}`);
                 const data = await response.json();
                 const models = (data.models || [])
@@ -1766,7 +1773,7 @@
                       : /\/v1$/i.test(base)
                         ? `${base}/models`
                         : `${base}/v1/models`;
-                const response = await fetch(endpoint, { headers: { Authorization: `Bearer ${key}` } });
+                const response = await this._providerFetch(endpoint, { headers: { Authorization: `Bearer ${key}` } });
                 if (!response.ok) throw new Error(`HTTP ${response.status}: ${await response.text()}`);
                 const data = await response.json();
                 const models = (data.data || []).map((item) => item.id).filter(Boolean).sort();
