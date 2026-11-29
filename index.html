@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="es">
     <head>
         <meta charset="UTF-8" />
         <meta
@@ -7,15 +7,15 @@
             content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no,viewport-fit=cover"
         />
         <!-- ✅ Updated name -->
-        <title>HomePilot Avatar VR - AI-Powered 3D Interface</title>
+        <title>Lusy — Asistente virtual</title>
 
         <meta
             name="description"
-            content="Professional 3D Avatar Chatbot with AI-powered conversations, realistic animations, and multi-provider LLM support (OpenAI, Claude, WatsonX)"
+            content="Lusy, tu asistente virtual con avatar 3D, conversación por voz y varios proveedores de inteligencia artificial."
         />
         <meta
             name="keywords"
-            content="3D avatar, AI chatbot, OpenAI, Claude, WatsonX, speech recognition, text-to-speech, Three.js"
+            content="Lusy, asistente virtual, avatar 3D, inteligencia artificial, conversación por voz."
         />
         <meta name="theme-color" content="#071821" />
 
@@ -313,7 +313,7 @@
             <!-- ====== TOP BAR ====== -->
             <header class="topbar glass-panel">
                 <div class="topbar-left">
-                    <button class="icon-btn mobile-only" id="mobile-menu-btn" type="button" aria-label="Open menu">
+                    <button class="icon-btn mobile-only" id="mobile-menu-btn" type="button" aria-label="Abrir menú">
                         <svg
                             width="20"
                             height="20"
@@ -359,8 +359,8 @@
                     <button
                         class="icon-btn mobile-hide-label"
                         id="settings-btn"
-                        title="Settings"
-                        aria-label="Settings"
+                        title="Ajustes"
+                        aria-label="Ajustes"
                         type="button"
                     >
                         <svg
@@ -401,8 +401,8 @@
                     <button
                         class="icon-btn mobile-hide-label"
                         id="tracking-settings-btn"
-                        title="Tracking Settings"
-                        aria-label="Tracking Settings"
+                        title="Ajustes de seguimiento"
+                        aria-label="Ajustes de seguimiento"
                         type="button"
                     >
                         <svg
@@ -480,7 +480,7 @@
                                 <div id="loading-overlay" class="loading-overlay" role="status" aria-live="polite">
                                     <div class="loading-content">
                                         <div class="loader" aria-hidden="true"></div>
-                                        <p id="loading-text" class="loading-text">Loading 3D Avatar...</p>
+                                        <p id="loading-text" class="loading-text">Cargando avatar 3D...</p>
                                         <div class="loading-bar" aria-hidden="true">
                                             <div class="loading-progress"></div>
                                         </div>
@@ -534,7 +534,7 @@
                                 </button>
                                 <div class="avatar-footer-right">
                                     <select id="avatar-select" class="select-input avatar-select-compact">
-                                        <option value="" selected>Loading avatars...</option>
+                                        <option value="" selected>Cargando avatares...</option>
                                     </select>
                                     <input id="avatar-upload" class="hidden" type="file" accept=".glb,.gltf,.vrm" />
                                 </div>
@@ -552,7 +552,7 @@
                                 class="chat-overlay-toggle"
                                 id="chat-overlay-toggle"
                                 type="button"
-                                aria-label="Toggle chat overlay size"
+                                aria-label="Cambiar tamaño del chat"
                             >
                                 <svg
                                     width="20"
@@ -573,18 +573,18 @@
                             <div>
                                 <h2 class="section-title"><span class="title-icon">◇</span> CONVERSATION</h2>
                             </div>
-                            <button class="clear-btn" id="clear-history" type="button">CLEAR</button>
+                            <button class="clear-btn" id="clear-history" type="button">BORRAR</button>
                         </div>
 
                         <div class="chat-main">
-                            <div class="chat-history" id="chat-history" aria-live="polite" aria-label="Conversation">
+                            <div class="chat-history" id="chat-history" aria-live="polite" aria-label="Conversación">
                                 <div class="empty-state">No transmissions recorded</div>
                             </div>
                         </div>
 
                         <div id="typing-indicator" class="typing-row hidden" aria-hidden="true">
                             <div class="chat-message avatar">
-                                <div class="message-sender avatar">NEXUS</div>
+                                <div class="message-sender avatar">LUSY</div>
                                 <div class="message-text typing-bubble"><span></span><span></span><span></span></div>
                             </div>
                         </div>
@@ -596,8 +596,8 @@
                                     id="listen-btn"
                                     type="button"
                                     aria-pressed="false"
-                                    aria-label="Voice input"
-                                    title="Voice input"
+                                    aria-label="Entrada por voz"
+                                    title="Entrada por voz"
                                 >
                                     <svg
                                         class="mic-icon"
@@ -619,18 +619,18 @@
                                     type="search"
                                     id="speech-text"
                                     class="chat-input"
-                                    placeholder="Type your message..."
+                                    placeholder="Escribe tu mensaje..."
                                     autocomplete="off"
                                     autocorrect="off"
                                     autocapitalize="sentences"
                                     spellcheck="false"
                                     enterkeyhint="send"
-                                    aria-label="Type a message"
+                                    aria-label="Escribe un mensaje"
                                     value=""
                                     data-form-type="other"
                                     data-lpignore="true"
                                 />
-                                <button class="send-btn" id="speak-btn" type="button" aria-label="Send message">
+                                <button class="send-btn" id="speak-btn" type="button" aria-label="Enviar mensaje">
                                     <svg
                                         width="16"
                                         height="16"
@@ -640,11 +640,11 @@
                                     >
                                         <polygon points="5 3 19 12 5 21 5 3" />
                                     </svg>
-                                    <span class="send-btn-label">Send</span>
+                                    <span class="send-btn-label">Enviar</span>
                                 </button>
                             </div>
-                            <p class="voice-status-inline" id="recognition-status">Voice system standby</p>
-                            <span id="voice-btn-text" class="hidden">ACTIVATE VOICE</span>
+                            <p class="voice-status-inline" id="recognition-status">Sistema de voz en espera</p>
+                            <span id="voice-btn-text" class="hidden">ACTIVAR VOZ</span>
                         </footer>
                     </div>
                 </section>
@@ -658,7 +658,7 @@
                         <span class="drawer-brand-title">HomePilot</span>
                         <span class="drawer-brand-version">v2.0</span>
                     </div>
-                    <button class="icon-btn" id="mobile-drawer-close" type="button" aria-label="Close menu">
+                    <button class="icon-btn" id="mobile-drawer-close" type="button" aria-label="Cerrar menú">
                         <svg
                             width="18"
                             height="18"
@@ -722,7 +722,7 @@
                                     d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 010 2.83 2 2 0 01-2.83 0l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83-2.83l.06-.06A1.65 1.65 0 004.68 15a1.65 1.65 0 00-1.51-1H3a2 2 0 010-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 012.83-2.83l.06.06A1.65 1.65 0 009 4.68a1.65 1.65 0 001-1.51V3a2 2 0 014 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 2.83l-.06.06A1.65 1.65 0 0019.4 9a1.65 1.65 0 001.51 1H21a2 2 0 010 4h-.09a1.65 1.65 0 00-1.51 1z"
                                 />
                             </svg>
-                            <span>Settings</span>
+                            <span>Ajustes</span>
                         </button>
                         <button class="drawer-nav-item" id="drawer-voice-btn" type="button">
                             <svg
@@ -738,7 +738,7 @@
                                 <line x1="12" y1="19" x2="12" y2="23" />
                                 <line x1="8" y1="23" x2="16" y2="23" />
                             </svg>
-                            <span>Voice &amp; Speech</span>
+                            <span>Voz y habla</span>
                         </button>
                         <button class="drawer-nav-item drawer-clear-chat" id="drawer-clear-btn" type="button">
                             <svg
@@ -752,7 +752,7 @@
                                 <polyline points="3 6 5 6 21 6" />
                                 <path d="M19 6v14a2 2 0 01-2 2H7a2 2 0 01-2-2V6m3 0V4a2 2 0 012-2h4a2 2 0 012 2v2" />
                             </svg>
-                            <span>Clear Chat</span>
+                            <span>Borrar conversación</span>
                         </button>
                     </div>
                     <div class="drawer-nav-group">
@@ -850,7 +850,7 @@
                                     d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 010 2.83 2 2 0 01-2.83 0l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83-2.83l.06-.06A1.65 1.65 0 004.68 15a1.65 1.65 0 00-1.51-1H3a2 2 0 010-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 012.83-2.83l.06.06A1.65 1.65 0 009 4.68a1.65 1.65 0 001-1.51V3a2 2 0 014 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 2.83l-.06.06A1.65 1.65 0 0019.4 9a1.65 1.65 0 001.51 1H21a2 2 0 010 4h-.09a1.65 1.65 0 00-1.51 1z"
                                 />
                             </svg>
-                            <span>Tracking Settings</span>
+                            <span>Ajustes de seguimiento</span>
                         </button>
                         <!-- Trace button: hidden by default, shown only in debug mode -->
                         <button class="drawer-nav-item" id="drawer-trace-btn" type="button" style="display: none">
@@ -953,7 +953,7 @@
             <div class="modal glass-panel">
                 <div class="modal-header">
                     <h2 class="modal-title">SYSTEM CONFIGURATION</h2>
-                    <button class="close-btn" id="close-settings" type="button" aria-label="Close settings">
+                    <button class="close-btn" id="close-settings" type="button" aria-label="Cerrar ajustes">
                         <svg
                             width="16"
                             height="16"
@@ -972,7 +972,7 @@
                     <div class="config-section">
                         <h3 class="config-title">GENERAL</h3>
                         <div class="input-group">
-                            <label class="input-label" for="app-language">🌐 LANGUAGE / IDIOMA</label>
+                            <label class="input-label" for="app-language">🌐 IDIOMA</label>
                             <select id="app-language" class="select-input"></select>
                             <p style="font-size: 0.68rem; color: rgba(255, 255, 255, 0.45); margin: 6px 2px 0">
                                 One language for everything: voice recognition, the assistant's spoken voice, and its
@@ -987,7 +987,7 @@
                     </div>
 
                     <div class="config-section">
-                        <h3 class="config-title">AI PROVIDER</h3>
+                        <h3 class="config-title">PROVEEDOR DE IA</h3>
                         <div class="provider-grid">
                             <label class="provider-card">
                                 <input type="radio" name="provider" value="openai" class="provider-radio" />
@@ -1063,15 +1063,15 @@
                     </div>
 
                     <div class="config-section">
-                        <h3 class="config-title">API CONFIGURATION</h3>
+                        <h3 class="config-title">CONFIGURACIÓN DE API</h3>
 
                         <div class="input-group">
-                            <label class="input-label" for="api-key">API KEY</label>
+                            <label class="input-label" for="api-key">CLAVE DE API</label>
                             <input
                                 type="password"
                                 id="api-key"
                                 class="text-input"
-                                placeholder="Enter your API key..."
+                                placeholder="Introduce tu clave de API..."
                             />
                         </div>
 
@@ -1165,15 +1165,15 @@
                         </div>
 
                         <div class="input-group" id="baseurl-row" style="display: none">
-                            <label class="input-label" for="base-url">API BASE URL</label>
-                            <input id="base-url" class="text-input" placeholder="Provider API base URL" />
+                            <label class="input-label" for="base-url">URL BASE DE LA API</label>
+                            <input id="base-url" class="text-input" placeholder="URL base de la API del proveedor" />
                         </div>
 
                         <div class="input-group">
-                            <label class="input-label" for="model-select">MODEL</label>
+                            <label class="input-label" for="model-select">MODELO</label>
                             <div style="display: flex; gap: 8px; align-items: center">
                                 <select id="model-select" class="select-input" style="flex: 1">
-                                    <option value="">Select a model...</option>
+                                    <option value="">Selecciona un modelo...</option>
                                 </select>
                                 <button
                                     id="fetch-models-btn"
@@ -1254,7 +1254,7 @@
                         <h3 class="config-title">SPEECH</h3>
 
                         <div class="input-group">
-                            <label class="input-label" for="speech-lang">LANGUAGE</label>
+                            <label class="input-label" for="speech-lang">IDIOMA</label>
                             <select id="speech-lang" class="select-input">
                                 <option value="en-US">English (US)</option>
                                 <option value="en-GB">English (UK)</option>
@@ -1270,10 +1270,10 @@
                         </div>
 
                         <div class="input-group">
-                            <label class="input-label" for="speech-voice-pref">VOICE PREFERENCE</label>
+                            <label class="input-label" for="speech-voice-pref">PREFERENCIA DE VOZ</label>
                             <select id="speech-voice-pref" class="select-input">
                                 <option value="any">Any</option>
-                                <option value="female" selected>Prefer Female</option>
+                                <option value="female" selected>Preferir voz femenina</option>
                                 <option value="male">Prefer Male</option>
                             </select>
                         </div>
@@ -1334,7 +1334,7 @@
                         </div>
 
                         <div class="modal-footer" style="justify-content: flex-start; gap: 10px; padding: 0">
-                            <button class="secondary-btn" id="test-tts" type="button">TEST VOICE</button>
+                            <button class="secondary-btn" id="test-tts" type="button">PROBAR VOZ</button>
                             <span id="test-tts-status" style="font-size: 12px; opacity: 0.85"></span>
                         </div>
                     </div>
@@ -1343,7 +1343,7 @@
                         <h3 class="config-title">SPEECH-TO-TEXT (STT)</h3>
 
                         <div class="input-group">
-                            <label class="input-label" for="stt-provider">STT PROVIDER</label>
+                            <label class="input-label" for="stt-provider">MOTOR DE RECONOCIMIENTO DE VOZ</label>
                             <select id="stt-provider" class="select-input">
                                 <option value="webspeech">Web Speech API (Browser Native)</option>
                                 <option value="wasm">On-device Whisper (private · works on Meta Quest)</option>
@@ -1411,7 +1411,7 @@
                         </div>
 
                         <div class="input-group">
-                            <label class="input-label" for="stt-language">STT LANGUAGE</label>
+                            <label class="input-label" for="stt-language">IDIOMA DE RECONOCIMIENTO</label>
                             <select id="stt-language" class="select-input">
                                 <option value="en-US">English (US)</option>
                                 <option value="en-GB">English (UK)</option>
@@ -1427,7 +1427,7 @@
                         </div>
 
                         <div class="input-group">
-                            <label class="input-label" for="stt-microphone">MICROPHONE DEVICE</label>
+                            <label class="input-label" for="stt-microphone">DISPOSITIVO DE MICRÓFONO</label>
                             <select id="stt-microphone" class="select-input">
                                 <option value="">Default (System Default)</option>
                             </select>
