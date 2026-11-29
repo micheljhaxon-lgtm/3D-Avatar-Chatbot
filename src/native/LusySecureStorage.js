@@ -39,6 +39,10 @@ export const LusySecureStorage = Object.freeze({
     },
 });
 
-if (typeof window !== 'undefined') {
+if (
+    typeof window !== 'undefined' &&
+    Capacitor.isNativePlatform() &&
+    Capacitor.getPlatform() === 'android'
+) {
     window.LusySecureStorage = LusySecureStorage;
 }
