@@ -48,6 +48,13 @@ jobs:
       - name: Install dependencies
         run: npm install --no-audit --no-fund
 
+      - name: Validate JavaScript syntax
+        run: |
+          node --check src/LLMManager.js
+          node --check src/main.js
+          node --check src/native/LusySecureStorage.js
+          node --check scripts/prepare-android.mjs
+
       - name: Prepare web assets
         run: npm run android:prepare
 
