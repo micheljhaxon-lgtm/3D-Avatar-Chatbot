@@ -6,7 +6,7 @@
  * localStorage. The LLM settings migration must await this bridge before
  * credentials are read or written.
  */
-import { Capacitor } from '@capacitor/core';
+import { Capacitor, CapacitorHttp } from '@capacitor/core';
 import { SecureStorage } from '@aparajita/capacitor-secure-storage';
 
 const PREFIX_READY = SecureStorage.setKeyPrefix('lusy_');
@@ -39,10 +39,42 @@ export const LusySecureStorage = Object.freeze({
     },
 });
 
+const LusyNativeHttp = Object.freeze({
+    async fetch(url, options = {}) {
+        assertAndroid();
+        let data;
+        if (options.body != null) {
+            try {
+                data = JSON.parse(options.body);
+            } catch (_) {
+                data = options.body;
+            }
+        }
+        const response = await CapacitorHttp.request({
+            url,
+            method: options.method || 'GET',
+            headers: options.headers || {},
+            data,
+            connectTimeout: 30000,
+            readTimeout: 180000,
+        });
+        const payload = response.data;
+        const text = typeof payload === 'string' ? payload : JSON.stringify(payload ?? '');
+        return {
+            ok: response.status >= 200 && response.status < 300,
+            status: response.status,
+            statusText: '',
+            text: async () => text,
+            json: async () => typeof payload === 'string' ? JSON.parse(payload) : payload,
+        };
+    },
+});
+
 if (
     typeof window !== 'undefined' &&
     Capacitor.isNativePlatform() &&
     Capacitor.getPlatform() === 'android'
 ) {
     window.LusySecureStorage = LusySecureStorage;
+    window.LusyNativeHttp = LusyNativeHttp;
 }
