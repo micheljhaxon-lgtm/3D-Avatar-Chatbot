@@ -2211,14 +2211,15 @@
             const secure = global.LusySecureStorage;
             const nativeSecure = Boolean(secure);
             if (nativeSecure) {
-                Promise.resolve(this._storageReady)
+                this._savePromise = Promise.resolve(this._storageReady)
                     .then(() => secure.set('llm_settings', JSON.parse(JSON.stringify(this._settings))))
                     .then(() => this._persistNonSecretSettings())
                     .catch((error) => {
                         this._secureStorageError = error;
                         console.error('[LLMManager] Secure save failed. API keys remain in memory only:', error);
+                        throw error;
                     });
-                return;
+                return this._savePromise;
             }
             if (typeof localStorage !== 'undefined') {
                 try {
@@ -2227,6 +2228,8 @@
                     console.warn('[LLMManager] Could not save settings to localStorage:', e);
                 }
             }
+            this._savePromise = Promise.resolve();
+            return this._savePromise;
         }
 
         _getDefaults_old() {
