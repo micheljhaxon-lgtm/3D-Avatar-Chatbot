@@ -1108,7 +1108,7 @@
             ];
             const headers = { 'Content-Type': 'application/json', Authorization: `Bearer ${key}` };
             if (provider === 'openrouter') {
-                headers['HTTP-Referer'] = 'https://lusy.app';
+                headers['HTTP-Referer'] = 'https://github.com/micheljhaxon-lgtm/3D-Avatar-Chatbot';
                 headers['X-Title'] = 'Lusy Android';
             }
             const response = await this._providerFetch(endpoint, {
