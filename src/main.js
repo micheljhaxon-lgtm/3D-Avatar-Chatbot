@@ -3459,6 +3459,10 @@ function updateProviderFields() {
     // Android secure settings hydrate asynchronously from the Keystore-backed plugin.
     // Refresh only the saved key field after hydration, without overwriting active typing.
     const activeManager = window._nexusLLM;
+    const fallbackControl = $('auto-fallback');
+    if (fallbackControl && activeManager) {
+        fallbackControl.checked = activeManager.getSettings()?.fallback?.enabled !== false;
+    }
     if (activeManager?._storageReady) {
         activeManager._storageReady.then(() => {
             if (document.querySelector('input[name="provider"]:checked')?.value !== provider) return;
@@ -3742,7 +3746,7 @@ function loadConfigIntoUI() {
     }
 }
 
-function saveSettings() {
+async function saveSettings() {
     const selected = document.querySelector('input[name="provider"]:checked');
     const provider = selected ? selected.value : 'none';
 
@@ -3950,12 +3954,16 @@ function saveSettings() {
             }
 
             window._nexusLLM.updateSettings(patch);
-            console.log('[Main] ✅ Unified LLM settings saved to nexus_llm_settings for VR:', provider);
+            await window._nexusLLM._savePromise;
+            console.log('[Main] ✅ Unified LLM settings saved for:', provider);
         } else {
             console.warn('[Main] LLMManager not loaded; VR will not inherit unified settings.');
         }
     } catch (e) {
         console.warn('[Main] Failed to save unified LLM settings:', e);
+        if (window.LusySecureStorage) {
+            return showMessage('Lusy could not securely save the API key on this device. Please try again.', 'error');
+        }
     }
 
     // ✅ Persist speech settings
