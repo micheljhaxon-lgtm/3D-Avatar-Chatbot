@@ -3510,7 +3510,7 @@ function updateProviderFields() {
         const defaults = {
             gemini: ['gemini-3.8-flash', 'gemini-3.5-flash-lite', 'gemini-3.1-pro-preview'],
             openrouter: ['openrouter/auto', 'google/gemini-3.8-flash', 'deepseek/deepseek-chat'],
-            deepseek: ['deepseek-chat', 'deepseek-reasoner'],
+            deepseek: ['deepseek-flash', 'deepseek-v4-pro'],
             groq: ['llama-3.3-70b-versatile', 'openai/gpt-oss-120b', 'llama-3.1-8b-instant'],
             custom: ['gpt-4o-mini'],
         }[provider];
