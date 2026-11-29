@@ -4211,6 +4211,9 @@ async function _handleStreamingResponse(text) {
         // reported by the catch below like any other, never an empty bubble or the plan itself.
         if (!String(displayText || '').trim()) throw new Error('The reply held only the model’s reasoning.');
         stream.finish(displayText);
+        // On phones the chat sheet starts collapsed to keep the avatar prominent.
+        // Reveal the finished written reply automatically instead of leaving it hidden.
+        window.NEXUS_MOBILE_CHAT_OVERLAY?.expandForReading?.();
 
         // Mirror to AR overlay
         if (window._arAppendBubble) window._arAppendBubble('bot', displayText);
@@ -4350,6 +4353,8 @@ async function _handleNonStreamingResponse(text) {
         if (!String(displayText || '').trim()) throw new Error('The reply held only the model’s reasoning.');
 
         _surface().renderAssistant(displayText, attachments);
+        // Make the written answer visible on mobile even when the chat sheet was collapsed.
+        window.NEXUS_MOBILE_CHAT_OVERLAY?.expandForReading?.();
 
         if (window.sendBotResponseToVR) {
             window.sendBotResponseToVR({
