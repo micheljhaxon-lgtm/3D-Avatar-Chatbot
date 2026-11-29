@@ -256,6 +256,10 @@
             return JSON.parse(JSON.stringify(this._settings));
         }
 
+        getLastSuccessfulProvider() {
+            return this._lastSuccessfulProvider || this._settings.provider || LLMProvider.NONE;
+        }
+
         /**
          * Update settings and persist to localStorage
          * @param {object} updates - Settings to update
