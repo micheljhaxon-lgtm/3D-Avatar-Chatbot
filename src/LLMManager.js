@@ -2271,6 +2271,7 @@
             const nativeSecure = Boolean(secure);
             if (nativeApp && !nativeSecure) {
                 this._savePromise = Promise.reject(new Error('Android secure storage bridge is unavailable.'));
+                this._savePromise.catch(() => {});
                 return this._savePromise;
             }
             if (nativeSecure) {
@@ -2282,6 +2283,7 @@
                         console.error('[LLMManager] Secure save failed. API keys remain in memory only:', error);
                         throw error;
                     });
+                this._savePromise.catch(() => {});
                 return this._savePromise;
             }
             if (typeof localStorage !== 'undefined') {
