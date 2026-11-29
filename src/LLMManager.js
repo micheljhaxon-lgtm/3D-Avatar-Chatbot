@@ -377,11 +377,11 @@
 
             // Keep streaming for providers that support it, but route temporary failures
             // through the same configured backup providers instead of leaving the turn stuck.
-            const streamCall = provider === LLMProvider.OPENAI
+            const streamCall = !global.LusyNativeHttp && provider === LLMProvider.OPENAI
                 ? () => this._streamOpenAI(userMessage, systemPrompt, conversationHistory, onToken)
-                : provider === LLMProvider.CLAUDE
+                : !global.LusyNativeHttp && provider === LLMProvider.CLAUDE
                   ? () => this._streamClaude(userMessage, systemPrompt, conversationHistory, onToken)
-                  : provider === LLMProvider.OLLAMA
+                  : !global.LusyNativeHttp && provider === LLMProvider.OLLAMA
                     ? () => this._streamOllama(userMessage, systemPrompt, conversationHistory, onToken)
                     : null;
             if (streamCall) {
@@ -631,6 +631,9 @@
          * @returns {boolean}
          */
         _hasProxy() {
+            // Android uses Capacitor's native HTTP bridge for external API calls.
+            // A relative web proxy URL does not exist inside the packaged app.
+            if (global.LusyNativeHttp) return false;
             const { enable_proxy, proxy_url } = this._settings.proxy || {};
             return enable_proxy === true && typeof proxy_url === 'string' && proxy_url.trim().length > 0;
         }
@@ -896,7 +899,7 @@
             if (!proxyAvailable || this._ollaBridgeDirect !== false) {
                 const deadline = withDeadline();
                 try {
-                    return await fetch(url, {
+                    return await this._providerFetch(url, {
                         method: 'POST',
                         headers,
                         body: JSON.stringify(body),
@@ -982,7 +985,7 @@
 
             console.log(`[LLMManager] Proxying ${method} request to ${url} via ${proxyUrl}`);
 
-            const response = await fetch(proxyUrl, {
+            const response = await this._providerFetch(proxyUrl, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({
@@ -1165,7 +1168,7 @@
             if (this._hasProxy()) {
                 res = await this._fetchViaProxy(url, 'POST', headers, body, options);
             } else {
-                res = await fetch(url, {
+                res = await this._providerFetch(url, {
                     method: 'POST',
                     headers,
                     body: JSON.stringify(body),
@@ -1225,7 +1228,7 @@
             if (this._hasProxy()) {
                 res = await this._fetchViaProxy(url, 'POST', headers, body, options);
             } else {
-                res = await fetch(url, {
+                res = await this._providerFetch(url, {
                     method: 'POST',
                     headers,
                     body: JSON.stringify(body),
@@ -1283,7 +1286,7 @@
             if (this._hasProxy()) {
                 res = await this._fetchViaProxy(url, 'POST', headers, body, options);
             } else {
-                res = await fetch(url, {
+                res = await this._providerFetch(url, {
                     method: 'POST',
                     headers,
                     body: JSON.stringify(body),
@@ -1327,7 +1330,7 @@
             if (this._hasProxy()) {
                 res = await this._fetchViaProxy(url, 'POST', headers, body, options);
             } else {
-                res = await fetch(url, {
+                res = await this._providerFetch(url, {
                     method: 'POST',
                     headers,
                     body: JSON.stringify(body),
@@ -1819,7 +1822,7 @@
                 if (this._hasProxy()) {
                     res = await this._fetchViaProxy(url, 'GET', headers, null);
                 } else {
-                    res = await fetch(url, { headers });
+                    res = await this._providerFetch(url, { headers });
                 }
 
                 if (!res.ok) throw new Error(res.statusText);
@@ -1906,7 +1909,7 @@
                 if (this._hasProxy()) {
                     response = await this._fetchViaProxy(url, 'GET', headers, null);
                 } else {
-                    response = await fetch(url, {
+                    response = await this._providerFetch(url, {
                         method: 'GET',
                         headers: headers,
                     });
@@ -1972,7 +1975,7 @@
 
             try {
                 const url = `${(base_url || 'http://localhost:11434').replace(/\/$/, '')}/api/tags`;
-                const res = await fetch(url);
+                const res = await this._providerFetch(url);
 
                 if (!res.ok) throw new Error('Could not reach Ollama');
 
@@ -2046,7 +2049,7 @@
                 if (this._hasProxy()) {
                     res = await this._fetchViaProxy(url, 'GET', headers, null);
                 } else {
-                    res = await fetch(url, { headers });
+                    res = await this._providerFetch(url, { headers });
                 }
 
                 if (!res.ok) throw new Error('Could not reach OllaBridge gateway');
@@ -2146,7 +2149,7 @@
 
             for (const base of bases) {
                 try {
-                    const res = await fetch(`${base}${endpoint}`);
+                    const res = await this._providerFetch(`${base}${endpoint}`);
                     if (res.ok) {
                         const json = await res.json();
                         (json.resources || []).forEach((m) => {
@@ -2414,7 +2417,7 @@
                 if (this._hasProxy()) {
                     res = await this._fetchViaProxy(url, 'POST', headers, payload);
                 } else {
-                    res = await fetch(url, {
+                    res = await this._providerFetch(url, {
                         method: 'POST',
                         headers,
                         body: JSON.stringify(payload),
@@ -2485,7 +2488,7 @@
                 if (this._hasProxy()) {
                     res = await this._fetchViaProxy(url, 'GET', {}, null);
                 } else {
-                    res = await fetch(url);
+                    res = await this._providerFetch(url);
                 }
 
                 if (!res.ok) {
