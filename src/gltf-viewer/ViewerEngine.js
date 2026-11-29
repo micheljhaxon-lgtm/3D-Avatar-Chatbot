@@ -1123,21 +1123,12 @@ export class ViewerEngine {
         // texture already in memory: no reload, no allocation, nothing to dispose.
         this.backgroundManager?.onResize(w, h);
 
-        // A soft keyboard changes visualViewport height without changing the
-        // physical device orientation. Reframing here resets the user's zoom and
-        // camera target every time they focus the chat input. Keep the camera pose
-        // untouched while the keyboard is open; a real orientation change still
-        // receives the normal responsive reframe.
-        const vv = window.visualViewport;
-        const keyboardLikelyOpen = !!(vv && window.innerHeight > 0
-            && (vv.height / window.innerHeight) < 0.78
-            && vv.width >= window.innerWidth * 0.85);
-
-        if (!keyboardLikelyOpen
-            && !this.renderer.xr.isPresenting
-            && this.mobileSupport?.isMobileOrTablet()) {
-            this._reframeAvatarPreserveAppearance();
-        }
+        // Preserve the exact camera pose across every viewport resize.
+        // Android WebView can report the soft keyboard as a resize of both the
+        // layout and visual viewport, so keyboard heuristics are not reliable.
+        // Reframing here would reset a user's manual zoom/rotation/target.
+        // The avatar is framed once when loaded; resize only updates projection
+        // and renderer dimensions.
     }
 
     /**
