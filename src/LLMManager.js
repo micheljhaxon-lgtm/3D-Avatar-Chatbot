@@ -364,18 +364,41 @@
             const cfg = this._settings;
             const provider = cfg.provider;
 
-            // Providers that support streaming
-            if (provider === LLMProvider.OPENAI) {
-                return this._streamOpenAI(userMessage, systemPrompt, conversationHistory, onToken);
-            }
-            if (provider === LLMProvider.CLAUDE) {
-                return this._streamClaude(userMessage, systemPrompt, conversationHistory, onToken);
-            }
-            if (provider === LLMProvider.OLLAMA) {
-                return this._streamOllama(userMessage, systemPrompt, conversationHistory, onToken);
+            // Keep streaming for providers that support it, but route temporary failures
+            // through the same configured backup providers instead of leaving the turn stuck.
+            const streamCall = provider === LLMProvider.OPENAI
+                ? () => this._streamOpenAI(userMessage, systemPrompt, conversationHistory, onToken)
+                : provider === LLMProvider.CLAUDE
+                  ? () => this._streamClaude(userMessage, systemPrompt, conversationHistory, onToken)
+                  : provider === LLMProvider.OLLAMA
+                    ? () => this._streamOllama(userMessage, systemPrompt, conversationHistory, onToken)
+                    : null;
+            if (streamCall) {
+                try {
+                    const streamed = await streamCall();
+                    this._lastSuccessfulProvider = provider;
+                    return streamed;
+                } catch (error) {
+                    const fallback = this._settings.fallback || {};
+                    if (fallback.enabled === false || !this._isTemporaryProviderError(error)) throw error;
+                    let lastError = error;
+                    for (const candidate of fallback.providers || ['gemini', 'openrouter', 'groq', 'deepseek']) {
+                        if (candidate === provider || !this._hasProviderCredentials(candidate)) continue;
+                        try {
+                            const result = await this._sendToProvider(candidate, userMessage, systemPrompt, conversationHistory);
+                            this._lastSuccessfulProvider = candidate;
+                            if (onToken) onToken(result);
+                            return result;
+                        } catch (backupError) {
+                            lastError = backupError;
+                            if (!this._isTemporaryProviderError(backupError)) throw backupError;
+                        }
+                    }
+                    throw lastError;
+                }
             }
 
-            // Fallback: non-streaming for providers that don't support it
+            // Providers without streaming use the common router, including automatic failover.
             const result = await this.sendMessage(userMessage, systemPrompt, conversationHistory);
             if (onToken) onToken(result);
             return result;
