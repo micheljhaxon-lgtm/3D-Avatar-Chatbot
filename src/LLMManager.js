@@ -1087,9 +1087,11 @@
             if (!base) throw new Error('Custom provider Base URL is required.');
             const endpoint = /\/chat\/completions$/i.test(base)
                 ? base
-                : /\/v1$/i.test(base)
+                : provider === 'deepseek' && !/\/v1$/i.test(base)
                   ? `${base}/chat/completions`
-                  : `${base}/v1/chat/completions`;
+                  : /\/v1$/i.test(base)
+                    ? `${base}/chat/completions`
+                    : `${base}/v1/chat/completions`;
             const messages = [
                 { role: 'system', content: systemPrompt || 'You are a helpful assistant.' },
                 ...this._withCurrentTurn(conversationHistory, userMessage),
@@ -1750,7 +1752,7 @@
             const base = String(cfg.base_url || defaults[provider] || '').replace(/\/$/, '');
             const fallback = {
                 openrouter: ['openrouter/auto', 'google/gemini-3.8-flash', 'deepseek/deepseek-chat'],
-                deepseek: ['deepseek-chat', 'deepseek-reasoner'],
+                deepseek: ['deepseek-flash', 'deepseek-v4-pro'],
                 groq: ['llama-3.3-70b-versatile', 'openai/gpt-oss-120b', 'llama-3.1-8b-instant'],
                 custom: [cfg.model || 'gpt-4o-mini'],
             }[provider] || [];
@@ -1759,9 +1761,11 @@
             try {
                 const endpoint = /\/chat\/completions$/i.test(base)
                     ? base.replace(/\/chat\/completions$/i, '/models')
-                    : /\/v1$/i.test(base)
+                    : provider === 'deepseek' && !/\/v1$/i.test(base)
                       ? `${base}/models`
-                      : `${base}/v1/models`;
+                      : /\/v1$/i.test(base)
+                        ? `${base}/models`
+                        : `${base}/v1/models`;
                 const response = await fetch(endpoint, { headers: { Authorization: `Bearer ${key}` } });
                 if (!response.ok) throw new Error(`HTTP ${response.status}: ${await response.text()}`);
                 const data = await response.json();
@@ -2358,7 +2362,7 @@
                 },
                 gemini: { api_key: '', model: 'gemini-3.8-flash', base_url: 'https://generativelanguage.googleapis.com' },
                 openrouter: { api_key: '', model: 'openrouter/auto', base_url: 'https://openrouter.ai/api/v1' },
-                deepseek: { api_key: '', model: 'deepseek-chat', base_url: 'https://api.deepseek.com' },
+                deepseek: { api_key: '', model: 'deepseek-flash', base_url: 'https://api.deepseek.com' },
                 groq: { api_key: '', model: 'llama-3.3-70b-versatile', base_url: 'https://api.groq.com/openai/v1' },
                 custom: { api_key: '', model: '', base_url: '' },
                 fallback: { enabled: true, providers: ['gemini', 'openrouter', 'groq', 'deepseek'] },
