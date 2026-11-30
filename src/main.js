@@ -2213,6 +2213,39 @@ function setupEventListeners() {
     const listenBtn = $('listen-btn');
     if (listenBtn) listenBtn.addEventListener('click', toggleVoiceInput);
 
+    // Send a recorded note independently from dictation.
+    const voiceNoteSend = $('voice-note-send');
+    if (voiceNoteSend) {
+        voiceNoteSend.addEventListener('click', async () => {
+            const blob = window.LusyVoiceNotes?.getPending?.();
+            if (!blob) return;
+            if (config.provider !== 'gemini') {
+                window.LusyVoiceNotes?.setSendEnabled?.(true);
+                setStatus('idle', 'Para enviar audio selecciona Gemini en los ajustes.');
+                return;
+            }
+            voiceNoteSend.disabled = true;
+            const audioUrl = URL.createObjectURL(blob);
+            window.__lusyVoiceNoteUrls = window.__lusyVoiceNoteUrls || new Set();
+            window.__lusyVoiceNoteUrls.add(audioUrl);
+            try {
+                window.LusyVoiceNotes?.clearPreview?.();
+                await handleUserMessage('🎙️ Nota de voz', {
+                    audioBlob: blob,
+                    audioMimeType: (blob.type || 'audio/webm').split(';')[0].toLowerCase(),
+                    modelPrompt: 'Escucha esta nota de voz, comprende lo que digo y respóndeme en español.',
+                    attachments: [{ type: 'audio', url: audioUrl, name: 'Nota de voz' }],
+                });
+            } finally {
+                voiceNoteSend.disabled = false;
+            }
+        });
+    }
+    window.addEventListener('beforeunload', () => {
+        (window.__lusyVoiceNoteUrls || []).forEach((url) => URL.revokeObjectURL(url));
+        window.__lusyVoiceNoteUrls?.clear?.();
+    });
+
     document.querySelectorAll('.emotion-btn').forEach((btn) => {
         btn.addEventListener('click', () => {
             const emotion = (btn.dataset.emotion || '').toLowerCase();
@@ -4004,12 +4037,9 @@ async function saveSettings() {
 /* ============================
    Chat + LLM
    ============================ */
-async function handleUserMessage(text) {
-    // P7. Whoever owns the conversation draws it. The default owner is `addMessageToHistory`
-    // and nothing about ordinary chat changes; during a Private session the owner is the
-    // Private card, so a typed message becomes a row inside the experience rather than an
-    // ordinary blue bubble underneath it.
-    _surface().renderUser(text);
+async function handleUserMessage(text, requestOptions = {}) {
+    // Voice notes use the normal conversation surface and carry an audio attachment.
+    _surface().renderUser(text, requestOptions.attachments || []);
 
     // Living NPC: instant motion for recognized commands (LLM still replies)
     window.NEXUS_MOTION?.onUserUtterance?.(text);
@@ -4023,6 +4053,12 @@ async function handleUserMessage(text) {
     store.persist();
 
     setStatus('listening', 'THINKING...');
+
+    // Multimodal audio uses non-streaming; never send a text-only placeholder to another provider.
+    if (requestOptions.audioBlob) {
+        await _handleNonStreamingResponse(text, requestOptions);
+        return;
+    }
 
     // Try streaming first, fallback to non-streaming
     const canStream =
@@ -4279,14 +4315,16 @@ async function _handleStreamingResponse(text) {
 }
 
 // Non-streaming response (original behavior + retry button)
-async function _handleNonStreamingResponse(text) {
+async function _handleNonStreamingResponse(text, requestOptions = {}) {
     // See the note in _handleStreamingResponse: a reply that outlives a CLEAR must not write
     // itself into the conversation that replaced it.
     const turn = window.NEXUS_CONVERSATION_RESET?.currentEpoch?.();
     _setTyping(true);
 
     try {
-        const response = config.provider === 'none' ? getSimpleResponse(text) : await callLLM(text);
+        const response = config.provider === 'none'
+            ? (requestOptions.audioBlob ? (() => { throw new Error('Configura Gemini para poder enviar notas de voz.'); })() : getSimpleResponse(text))
+            : await callLLM(text, requestOptions);
 
         _setTyping(false);
 
@@ -4641,7 +4679,37 @@ function __nexusRunLookup(displayText) {
     return clean;
 }
 
-async function callLLM(userMessage) {
+async function _lusyBlobToBase64(blob) {
+    if (!(blob instanceof Blob)) throw new Error('No se encontró el archivo de audio de la nota.');
+    return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => {
+            const result = String(reader.result || '');
+            const comma = result.indexOf(',');
+            if (comma < 0) return reject(new Error('No se pudo preparar el audio para Gemini.'));
+            resolve(result.slice(comma + 1));
+        };
+        reader.onerror = () => reject(new Error('No se pudo leer el audio grabado.'));
+        reader.readAsDataURL(blob);
+    });
+}
+
+async function callLLM(userMessage, requestOptions = {}) {
+    let providerOptions = {};
+    if (requestOptions.audioBlob) {
+        if (config.provider !== 'gemini') {
+            throw new Error('Para enviar notas de voz, selecciona Gemini como proveedor de IA.');
+        }
+        providerOptions = {
+            disableFallback: true,
+            audio: {
+                mimeType: requestOptions.audioMimeType || requestOptions.audioBlob.type.split(';')[0].toLowerCase(),
+                data: await _lusyBlobToBase64(requestOptions.audioBlob),
+                prompt: requestOptions.modelPrompt || 'Escucha esta nota de voz y responde en español.',
+            },
+        };
+    }
+
     // ✅ Use LLMManager with conversation history if available
     if (window._nexusLLM && config.provider !== 'none') {
         const history = _surface().history().getHistory();
@@ -4706,7 +4774,7 @@ async function callLLM(userMessage) {
             };
         }
 
-        const reply = await window._nexusLLM.sendMessage(userMessage, systemPrompt, history);
+        const reply = await window._nexusLLM.sendMessage(userMessage, systemPrompt, history, providerOptions);
         const providerStatus = document.getElementById('ai-active-provider');
         if (providerStatus && window._nexusLLM?.getLastSuccessfulProvider) {
             providerStatus.textContent = 'Provider that answered: ' + window._nexusLLM.getLastSuccessfulProvider();
@@ -4714,6 +4782,7 @@ async function callLLM(userMessage) {
         return reply;
     }
 
+    if (requestOptions.audioBlob) throw new Error('El proveedor activo no admite el envío de audio. Selecciona Gemini.');
     // Fallback to legacy provider functions
     if (config.provider === 'openai') return callOpenAI(userMessage);
     if (config.provider === 'claude') return callClaude(userMessage);
@@ -5481,10 +5550,27 @@ function addMessageToHistory(sender, text, attachments) {
     messageDiv.appendChild(senderDiv);
     messageDiv.appendChild(textDiv);
 
-    // Render image attachments inline
+    // Render image and audio attachments. Audio object URLs are session-only and are not persisted.
     if (Array.isArray(attachments) && attachments.length > 0) {
         attachments.forEach((att) => {
-            if (att.type === 'image' && att.url) {
+            if (att.type === 'audio' && att.url) {
+                const audioContainer = document.createElement('div');
+                audioContainer.style.cssText = 'margin-top: 8px; max-width: 320px;';
+                const audio = document.createElement('audio');
+                audio.controls = true;
+                audio.preload = 'metadata';
+                audio.src = att.url;
+                audio.setAttribute('aria-label', att.name || 'Nota de voz');
+                audio.style.cssText = 'display:block;width:100%;min-width:220px;';
+                audioContainer.appendChild(audio);
+                if (att.name) {
+                    const label = document.createElement('div');
+                    label.textContent = att.name;
+                    label.style.cssText = 'font-size:11px;color:rgba(255,255,255,.62);margin-top:4px;';
+                    audioContainer.appendChild(label);
+                }
+                messageDiv.appendChild(audioContainer);
+            } else if (att.type === 'image' && att.url) {
                 const imgContainer = document.createElement('div');
                 imgContainer.style.cssText = 'margin-top: 8px; max-width: 300px;';
 
