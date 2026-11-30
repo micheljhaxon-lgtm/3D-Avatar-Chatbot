@@ -154,3 +154,25 @@ body { background: #100d1d; }
 @media (prefers-reduced-motion: reduce) {
   .chat-panel, .chat-card, .avatar-footer, .emotion-trigger { transition: none !important; }
 }
+
+
+/* Voice-note recorder: independent from dictation and Lusy's speech output. */
+.chat-input-bar { grid-template-columns: 44px 44px minmax(0, 1fr) auto; }
+.voice-note-btn {
+  width:44px;height:44px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;
+  border:1px solid rgba(220,204,255,.2);background:rgba(244,114,182,.14);color:#f9a8d4;
+  cursor:pointer;padding:0;transition:background .2s ease,transform .2s ease;
+}
+.voice-note-btn:active { transform:scale(.94); }
+.voice-note-btn.is-recording { color:#fff;background:rgba(225,29,72,.82);border-color:rgba(255,180,195,.65);animation:lusyRecordPulse 1.2s ease-in-out infinite; }
+.voice-note-btn:disabled { opacity:.45;cursor:not-allowed; }
+.voice-note-preview { margin-top:10px;padding:12px;border:1px solid rgba(220,204,255,.18);border-radius:16px;background:rgba(255,255,255,.06); }
+.voice-note-preview-heading { display:flex;justify-content:space-between;gap:12px;margin-bottom:8px;color:#f2ebff;font-size:.85rem; }
+.voice-note-preview audio { display:block;width:100%;height:38px; }
+.voice-note-discard { margin-top:8px;border:0;border-radius:999px;padding:7px 12px;background:rgba(255,255,255,.1);color:#f2ebff;cursor:pointer; }
+@keyframes lusyRecordPulse { 50% { box-shadow:0 0 0 6px rgba(225,29,72,.16); } }
+@media (max-width:767px) {
+  html.is-mobile .chat-input-bar { grid-template-columns:42px 42px minmax(0,1fr) 44px;gap:6px; }
+  html.is-mobile .voice-note-btn { width:42px;height:42px; }
+}
+@media (prefers-reduced-motion:reduce) { .voice-note-btn.is-recording { animation:none; } }
