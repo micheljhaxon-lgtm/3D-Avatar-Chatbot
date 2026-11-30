@@ -616,6 +616,11 @@
                                         <line x1="8" y1="23" x2="16" y2="23" />
                                     </svg>
                                 </button>
+                                <button class="voice-note-btn" id="voice-note-record" type="button" aria-label="Grabar nota de voz" title="Grabar nota de voz">
+                                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                                        <circle cx="12" cy="12" r="8" /><circle cx="12" cy="12" r="3" fill="currentColor" />
+                                    </svg>
+                                </button>
                                 <input
                                     type="search"
                                     id="speech-text"
@@ -643,6 +648,11 @@
                                     </svg>
                                     <span class="send-btn-label">Enviar</span>
                                 </button>
+                            </div>
+                            <div class="voice-note-preview hidden" id="voice-note-preview" aria-live="polite">
+                                <div class="voice-note-preview-heading"><span id="voice-note-label">Nota de voz lista</span><span id="voice-note-duration">00:00</span></div>
+                                <audio id="voice-note-audio" controls preload="metadata"></audio>
+                                <button class="voice-note-discard" id="voice-note-discard" type="button">Descartar nota</button>
                             </div>
                             <p class="voice-status-inline" id="recognition-status">Sistema de voz en espera</p>
                             <span id="voice-btn-text" class="hidden">ACTIVAR VOZ</span>
@@ -3830,6 +3840,7 @@ You are a helpful AI assistant named Nexus. You are friendly, professional, and 
         <!-- Q6: its toggle under Settings ▸ TTS ENGINE (drawn only in a Quest browser) -->
         <script defer src="src/tts/QuestVoiceSettings.js"></script>
 
+        <script defer src="src/audio/VoiceNoteRecorder.js"></script>
         <script defer src="src/main.js"></script>
 
         <!-- Companion Mode (additive): pop the live avatar into a small always-on-top
