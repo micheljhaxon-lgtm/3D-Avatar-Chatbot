@@ -12,6 +12,7 @@
         const preview = document.getElementById('voice-note-preview');
         const player = document.getElementById('voice-note-audio');
         const discard = document.getElementById('voice-note-discard');
+        const send = document.getElementById('voice-note-send');
         const label = document.getElementById('voice-note-label');
         const durationLabel = document.getElementById('voice-note-duration');
         const status = document.getElementById('recognition-status');
@@ -59,9 +60,11 @@
                     if (!blob.size) { setStatus('La grabación quedó vacía. Inténtalo de nuevo.'); return; }
                     if (blob.size > MAX_BYTES) { setStatus('La nota supera el límite de 15 MB. Graba un audio más corto.'); return; }
                     pendingBlob = blob; objectUrl = URL.createObjectURL(blob); player.src = objectUrl;
-                    preview.classList.remove('hidden'); durationLabel.textContent = formatTime(elapsed);
+                    preview.classList.remove('hidden');
+                    if (send) send.disabled = false;
+                    durationLabel.textContent = formatTime(elapsed);
                     label.textContent = 'Nota de voz lista para revisar';
-                    setStatus('Puedes escuchar la nota o descartarla. Aún falta conectarla al envío a Lusy.');
+                    setStatus('Escucha la nota y pulsa “Enviar a Lusy” cuando esté lista.');
                     global.dispatchEvent(new CustomEvent('lusy-voice-note-ready', { detail: { blob, mimeType: blob.type, size: blob.size, durationMs: elapsed } }));
                 };
                 startedAt = global.performance.now(); recorder.start(250); button.disabled = false;
@@ -78,13 +81,23 @@
             if (recorder && recorder.state === 'recording') stopRecording();
             else startRecording();
         });
-        discard.addEventListener('click', () => { clearPreview(); setStatus('Nota de voz descartada.'); });
+        discard.addEventListener('click', () => {
+            if (send) send.disabled = false;
+            clearPreview();
+            setStatus('Nota de voz descartada.');
+        });
         global.addEventListener('beforeunload', () => {
             if (limitTimer) global.clearTimeout(limitTimer);
             if (recorder && recorder.state !== 'inactive') recorder.stop();
             releaseStream(); if (objectUrl) URL.revokeObjectURL(objectUrl);
         });
-        global.LusyVoiceNotes = Object.freeze({ getPending: () => pendingBlob, discard: clearPreview, isRecording: () => Boolean(recorder && recorder.state === 'recording') });
+        global.LusyVoiceNotes = Object.freeze({
+            getPending: () => pendingBlob,
+            clearPreview,
+            discard: clearPreview,
+            setSendEnabled: (enabled) => { if (send) send.disabled = !enabled; },
+            isRecording: () => Boolean(recorder && recorder.state === 'recording')
+        });
     }
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init, { once: true });
     else init();
