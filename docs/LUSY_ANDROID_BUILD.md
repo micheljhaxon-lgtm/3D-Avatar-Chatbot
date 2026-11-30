@@ -14,6 +14,7 @@
 - Fondo ilustrado local `assets/ambient/lusy-bedroom.svg`, usado como ambientación visual predeterminada mediante CSS.
 - Corrección en `src/gltf-viewer/MobileSupport.js`: cuando el teclado Android reduce el viewport, la orientación se consulta desde la orientación física de la pantalla cuando el navegador la expone, evitando tratar la apertura del teclado como un giro del teléfono.
 - Se conserva la selección de VRM y los módulos existentes de voz, animación y proveedores de IA.
+- Nuevo módulo independiente `src/audio/VoiceNoteRecorder.js`: captura notas con MediaRecorder, vista previa reproducible, descarte, límite de 2 minutos/15 MB y limpieza del micrófono/URL temporal. Se carga antes de `src/main.js` y no sustituye el dictado ni el TTS.
 
 ## Diseño objetivo
 - Avatar 3D existente como protagonista, con encuadre frontal de rostro y busto.
@@ -23,7 +24,7 @@
 - Mantener fondos personalizados y ajustes del usuario.
 
 ## Funciones que aún deben completarse o verificarse
-1. Notas de voz: la aplicación ya dispone de entrada de voz/transcripción y salida TTS, pero no se encontró un flujo completo de grabación, adjunto, envío y reproducción de notas de audio. No se debe presentar el botón de micrófono actual como si ya hiciera eso.
+1. Notas de voz: ya está añadido el módulo independiente de grabación y vista previa. Sigue pendiente conectar el Blob al historial/chat, enviarlo a un proveedor de IA que admita audio y mostrar/reproducir la nota en la conversación. El botón de dictado actual permanece separado. No se debe afirmar que el audio ya llega a Lusy.
 2. Cámara: la protección de orientación está implementada, pero falta probar en Android que zoom, posición y objetivo se mantengan al abrir teclado, escribir, abrir/cerrar el chat y girar el teléfono.
 3. Fondo: confirmar en dispositivo que el fondo SVG se ve detrás del canvas y que los fondos personalizados siguen teniendo prioridad al seleccionarlos.
 4. Traducción: falta una revisión completa de todas las pantallas y mensajes para confirmar que toda la interfaz está en español.
