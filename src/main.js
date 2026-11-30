@@ -4429,8 +4429,8 @@ async function _handleNonStreamingResponse(text, requestOptions = {}) {
             showMessage('Persona unavailable \u2014 open Settings to choose another model', 'warning');
             setStatus('idle', 'READY');
         } else {
-            // Show error with retry button
-            _addErrorWithRetry(text, error);
+            // Show error with retry button; retain the original Blob for an audio retry.
+            _addErrorWithRetry(text, error, requestOptions);
             setStatus('idle', 'ERROR');
             setTimeout(() => setStatus('idle', 'READY'), 2000);
         }
@@ -4543,7 +4543,7 @@ function _createStreamingBotMessage() {
 }
 
 // Show error message with a retry button
-function _addErrorWithRetry(originalText, error) {
+function _addErrorWithRetry(originalText, error, requestOptions = {}) {
     // The one error path that still built its own row, and the reported Private session was
     // full of `OllaBridge returned 504; retrying` — so a NEXUS bubble with a Retry button
     // appeared *underneath* the Private card, which is precisely the two-presentation-systems
@@ -4601,7 +4601,7 @@ function _addErrorWithRetry(originalText, error) {
         // Remove this error message
         if (row.parentElement) row.parentElement.removeChild(row);
         // Retry the message (don't re-add to user history)
-        _handleNonStreamingResponse(originalText);
+        _handleNonStreamingResponse(originalText, requestOptions);
     });
 
     textDiv.appendChild(retryBtn);
