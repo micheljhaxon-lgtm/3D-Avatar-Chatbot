@@ -95,6 +95,27 @@ export class MobileSupport {
     // DEVICE DETECTION
     // =========================================================================
 
+    // Android may shrink the visual/layout viewport when its keyboard opens.
+    // Derive device orientation from the physical screen when possible, not the
+    // temporarily shortened window height; otherwise typing can switch the camera
+    // between portrait and landscape FOV and make the avatar appear to jump.
+    _readPortraitOrientation() {
+        const orientationType = window.screen?.orientation?.type;
+        if (orientationType) return orientationType.startsWith('portrait');
+
+        if (typeof window.orientation === 'number') {
+            return Math.abs(window.orientation) !== 90;
+        }
+
+        const screenWidth = window.screen?.width;
+        const screenHeight = window.screen?.height;
+        if (screenWidth > 0 && screenHeight > 0) {
+            return screenHeight >= screenWidth;
+        }
+
+        return window.innerHeight >= window.innerWidth;
+    }
+
     _detect() {
         const ua = navigator.userAgent || '';
         const hasTouchScreen =
@@ -118,7 +139,7 @@ export class MobileSupport {
             (/iPad|Tablet|PlayBook/i.test(ua) ||
                 (window.innerWidth > 768 && window.innerWidth <= 1200 && hasTouchScreen));
 
-        this._isPortrait = window.innerHeight > window.innerWidth;
+        this._isPortrait = this._readPortraitOrientation();
     }
 
     /** @returns {boolean} True if phone-sized mobile device */
@@ -184,7 +205,7 @@ export class MobileSupport {
     _handleOrientationChange() {
         // Delay to let browser settle the new dimensions
         setTimeout(() => {
-            this._isPortrait = window.innerHeight > window.innerWidth;
+            this._isPortrait = this._readPortraitOrientation();
             document.body.classList.toggle('nexus-portrait', this._isPortrait);
             this._updateFOV();
             this._resizeRenderer();
