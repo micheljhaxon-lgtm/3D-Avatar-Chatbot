@@ -19,10 +19,13 @@ body { background: #100d1d; }
   box-shadow: none;
 }
 .avatar-preview-wrap {
-  background:
-    radial-gradient(ellipse at 78% 22%, rgba(186, 151, 255, .28), transparent 34%),
-    radial-gradient(ellipse at 18% 78%, rgba(115, 86, 166, .32), transparent 45%),
-    linear-gradient(155deg, #33264b 0%, #211b36 48%, #151326 100%);
+  background-color: #211b36;
+  background-image:
+    linear-gradient(180deg, rgba(24, 17, 42, .16), rgba(18, 13, 32, .48)),
+    url("../assets/ambient/lusy-bedroom.svg");
+  background-position: center;
+  background-size: cover;
+  background-repeat: no-repeat;
 }
 .avatar-preview-wrap::before {
   content: "";
