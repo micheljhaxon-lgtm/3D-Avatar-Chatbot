@@ -176,3 +176,8 @@ body { background: #100d1d; }
   html.is-mobile .voice-note-btn { width:42px;height:42px; }
 }
 @media (prefers-reduced-motion:reduce) { .voice-note-btn.is-recording { animation:none; } }
+
+.voice-note-actions { display:flex; gap:8px; margin-top:8px; }
+.voice-note-send { border:0; border-radius:999px; padding:8px 14px; background:linear-gradient(135deg,#9b7be8,#7660c9); color:#fff; font-weight:600; cursor:pointer; }
+.voice-note-send:disabled { opacity:.5; cursor:wait; }
+.voice-note-actions .voice-note-discard { margin-top:0; }
