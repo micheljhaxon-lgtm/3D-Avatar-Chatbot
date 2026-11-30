@@ -14,7 +14,7 @@
 - Fondo ilustrado local `assets/ambient/lusy-bedroom.svg`, usado como ambientación visual predeterminada mediante CSS.
 - Corrección en `src/gltf-viewer/MobileSupport.js`: cuando el teclado Android reduce el viewport, la orientación se consulta desde la orientación física de la pantalla cuando el navegador la expone, evitando tratar la apertura del teclado como un giro del teléfono.
 - Se conserva la selección de VRM y los módulos existentes de voz, animación y proveedores de IA.
-- Nuevo módulo independiente `src/audio/VoiceNoteRecorder.js`: captura notas con MediaRecorder, vista previa reproducible, descarte, límite de 2 minutos/15 MB y limpieza del micrófono/URL temporal. Se carga antes de `src/main.js` y no sustituye el dictado ni el TTS.
+- Módulo `src/audio/VoiceNoteRecorder.js` conectado al chat: captura notas con MediaRecorder, vista previa, descarte y envío explícito a Lusy. `src/main.js` muestra el reproductor de audio en el mensaje y manda el Blob codificado como `inlineData` al proveedor Gemini mediante `src/LLMManager.js`. Se limita a Gemini para evitar enviar el marcador de texto a proveedores que no reciban audio. El audio no se guarda en localStorage y el reproductor vive durante la sesión. Se conserva el dictado y el TTS existentes.
 
 ## Diseño objetivo
 - Avatar 3D existente como protagonista, con encuadre frontal de rostro y busto.
@@ -24,7 +24,7 @@
 - Mantener fondos personalizados y ajustes del usuario.
 
 ## Funciones que aún deben completarse o verificarse
-1. Notas de voz: ya está añadido el módulo independiente de grabación y vista previa. Sigue pendiente conectar el Blob al historial/chat, enviarlo a un proveedor de IA que admita audio y mostrar/reproducir la nota en la conversación. El botón de dictado actual permanece separado. No se debe afirmar que el audio ya llega a Lusy.
+1. Notas de voz: la conexión de código a Gemini y el reproductor en el chat están añadidos. Falta probar en Android real la captura, el MIME real que entregue MediaRecorder, la recepción por el modelo configurado y la reproducción del historial. El envío de audio requiere Gemini; dictado y TTS permanecen separados. El audio no persiste después de cerrar la sesión.
 2. Cámara: la protección de orientación está implementada, pero falta probar en Android que zoom, posición y objetivo se mantengan al abrir teclado, escribir, abrir/cerrar el chat y girar el teléfono.
 3. Fondo: confirmar en dispositivo que el fondo SVG se ve detrás del canvas y que los fondos personalizados siguen teniendo prioridad al seleccionarlos.
 4. Traducción: falta una revisión completa de todas las pantallas y mensajes para confirmar que toda la interfaz está en español.
