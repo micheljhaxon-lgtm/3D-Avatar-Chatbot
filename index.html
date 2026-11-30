@@ -652,7 +652,10 @@
                             <div class="voice-note-preview hidden" id="voice-note-preview" aria-live="polite">
                                 <div class="voice-note-preview-heading"><span id="voice-note-label">Nota de voz lista</span><span id="voice-note-duration">00:00</span></div>
                                 <audio id="voice-note-audio" controls preload="metadata"></audio>
-                                <button class="voice-note-discard" id="voice-note-discard" type="button">Descartar nota</button>
+                                <div class="voice-note-actions">
+                                    <button class="voice-note-send" id="voice-note-send" type="button">Enviar a Lusy</button>
+                                    <button class="voice-note-discard" id="voice-note-discard" type="button">Descartar</button>
+                                </div>
                             </div>
                             <p class="voice-status-inline" id="recognition-status">Sistema de voz en espera</p>
                             <span id="voice-btn-text" class="hidden">ACTIVAR VOZ</span>
