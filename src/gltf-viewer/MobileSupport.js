@@ -228,7 +228,7 @@ export class MobileSupport {
             this._lastW = w;
             this._lastH = h;
 
-            this._isPortrait = window.innerHeight > window.innerWidth;
+            this._isPortrait = this._readPortraitOrientation();
             document.body.classList.toggle('nexus-portrait', this._isPortrait);
             this._updateFOV();
             this._resizeRenderer();
