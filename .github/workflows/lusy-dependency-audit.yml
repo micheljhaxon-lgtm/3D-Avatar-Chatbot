@@ -6,10 +6,10 @@ on:
       - feature/lusy-visual-refresh
   pull_request:
     branches:
-      - feature/lusy-visual-refresh
+      - feature/lusy-multimodel-android
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   npm-audit:
@@ -17,6 +17,9 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+        with:
+          ref: ${{ github.head_ref || github.ref_name }}
+          persist-credentials: true
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
@@ -24,27 +27,24 @@ jobs:
           cache: npm
       - name: Install locked dependencies
         run: npm ci
-      - name: Report dependency vulnerabilities
-        shell: bash
+      - name: Apply non-breaking security fixes
+        run: npm audit fix
+      - name: Ensure manifest remains unchanged
+        run: git diff --exit-code -- package.json
+      - name: Reinstall and verify audit
         run: |
-          npm audit --json > npm-audit.json || true
-          node --input-type=commonjs -e '
-            const fs = require("node:fs");
-            const report = JSON.parse(fs.readFileSync("npm-audit.json", "utf8"));
-            const rows = Object.entries(report.vulnerabilities || {}).map(([name, item]) => ({
-              package: name,
-              severity: item.severity,
-              vulnerableRange: item.range,
-              direct: item.isDirect,
-              fixAvailable: item.fixAvailable,
-              advisories: (item.via || []).map(v => typeof v === "string" ? v : ({
-                title: v.title,
-                url: v.url,
-                range: v.range
-              }))
-            }));
-            console.log(JSON.stringify({
-              totals: report.metadata?.vulnerabilities || null,
-              packages: rows
-            }, null, 2));
-          '
+          npm ci
+          npm audit
+      - name: Run project validation
+        run: npm run validate
+      - name: Commit lockfile-only security updates
+        run: |
+          if git diff --quiet -- package-lock.json; then
+            echo "No lockfile changes were required."
+          else
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add package-lock.json
+            git commit -m "security: update vulnerable transitive dependencies"
+            git push
+          fi
