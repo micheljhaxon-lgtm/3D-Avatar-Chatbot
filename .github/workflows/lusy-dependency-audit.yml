@@ -1,0 +1,50 @@
+name: Lusy dependency security audit
+
+on:
+  push:
+    branches:
+      - feature/lusy-visual-refresh
+  pull_request:
+    branches:
+      - feature/lusy-visual-refresh
+
+permissions:
+  contents: read
+
+jobs:
+  npm-audit:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - name: Install locked dependencies
+        run: npm ci
+      - name: Report dependency vulnerabilities
+        shell: bash
+        run: |
+          npm audit --json > npm-audit.json || true
+          node --input-type=commonjs -e '
+            const fs = require("node:fs");
+            const report = JSON.parse(fs.readFileSync("npm-audit.json", "utf8"));
+            const rows = Object.entries(report.vulnerabilities || {}).map(([name, item]) => ({
+              package: name,
+              severity: item.severity,
+              vulnerableRange: item.range,
+              direct: item.isDirect,
+              fixAvailable: item.fixAvailable,
+              advisories: (item.via || []).map(v => typeof v === "string" ? v : ({
+                title: v.title,
+                url: v.url,
+                range: v.range
+              }))
+            }));
+            console.log(JSON.stringify({
+              totals: report.metadata?.vulnerabilities || null,
+              packages: rows
+            }, null, 2));
+          '
