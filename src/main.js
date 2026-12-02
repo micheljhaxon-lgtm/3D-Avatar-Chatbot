@@ -790,7 +790,7 @@ function populateAvatarSelect(items) {
     if (!items || items.length === 0) {
         const opt = document.createElement('option');
         opt.value = '';
-        opt.textContent = 'No avatars found (check avatars.json)';
+        opt.textContent = (window.AppLanguage?.code || 'es-ES').startsWith('es') ? 'No se encontraron avatares (revisa avatars.json)' : 'No avatars found (check avatars.json)';
         select.appendChild(opt);
         return;
     }
@@ -3701,11 +3701,16 @@ function __nexusWireOllaBridgeUnpairButton() {
             pairBtn.textContent = '🔗 Pair';
         }
         if (statusDiv) {
-            statusDiv.textContent = 'Unpaired on this browser. Enter a new code to pair again.';
+            statusDiv.textContent = (window.AppLanguage?.code || 'es-ES').startsWith('es') ? 'Este navegador no está vinculado. Introduce un código nuevo para volver a vincularlo.' : 'Unpaired on this browser. Enter a new code to pair again.';
             statusDiv.style.color = '#888';
         }
         const modelSelect = document.getElementById('model-select');
-        if (modelSelect) modelSelect.innerHTML = '<option value="default">default</option>';
+        if (modelSelect) {
+            const defaultOption = document.createElement('option');
+            defaultOption.value = 'default';
+            defaultOption.textContent = (window.AppLanguage?.code || 'es-ES').startsWith('es') ? 'Predeterminado' : 'default';
+            modelSelect.replaceChildren(defaultOption);
+        }
         console.log('[Main] OllaBridge unpaired (local token cleared)');
     });
 }
@@ -4524,7 +4529,7 @@ function _createStreamingBotMessage() {
 
     const senderDiv = document.createElement('div');
     senderDiv.className = 'message-sender avatar';
-    senderDiv.textContent = 'NEXUS';
+    senderDiv.textContent = (window.AppLanguage?.code || 'es-ES').startsWith('es') ? 'LUSY' : 'NEXUS';
 
     const textDiv = document.createElement('div');
     textDiv.className = 'message-text';
@@ -4596,7 +4601,7 @@ function _addErrorWithRetry(originalText, error, requestOptions = {}) {
 
     const retryBtn = document.createElement('button');
     retryBtn.className = 'retry-btn';
-    retryBtn.textContent = 'Retry';
+    retryBtn.textContent = (window.AppLanguage?.code || 'es-ES').startsWith('es') ? 'Reintentar' : 'Retry';
     retryBtn.addEventListener('click', () => {
         // Remove this error message
         if (row.parentElement) row.parentElement.removeChild(row);
@@ -4787,7 +4792,7 @@ async function callLLM(userMessage, requestOptions = {}) {
     if (config.provider === 'openai') return callOpenAI(userMessage);
     if (config.provider === 'claude') return callClaude(userMessage);
     if (config.provider === 'watsonx') return callWatsonX(userMessage);
-    return 'Provider not configured.';
+    return (window.AppLanguage?.code || 'es-ES').startsWith('es') ? 'El proveedor no está configurado.' : 'Provider not configured.';
 }
 
 /* ============================
@@ -5541,7 +5546,9 @@ function addMessageToHistory(sender, text, attachments) {
     const senderDiv = document.createElement('div');
     messageDiv.className = `chat-message ${sender}`;
     senderDiv.className = `message-sender ${sender}`;
-    senderDiv.textContent = sender === 'user' ? 'YOU' : 'NEXUS';
+    senderDiv.textContent = sender === 'user'
+        ? (window.AppLanguage?.code || 'es-ES').startsWith('es') ? 'TÚ' : 'YOU'
+        : (window.AppLanguage?.code || 'es-ES').startsWith('es') ? 'LUSY' : 'NEXUS';
 
     const textDiv = document.createElement('div');
     textDiv.className = 'message-text';
