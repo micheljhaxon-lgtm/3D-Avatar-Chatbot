@@ -29,10 +29,10 @@ const INDEX = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
 const DEFAULT_URL = 'https://app.ollabridge.com';
 
 describe('the box that looks filled and reads empty', () => {
-    test('it really is only a placeholder — that is the trap', () => {
+    test('the empty field uses a Spanish hint, not a fake prefilled URL', () => {
         const field = /<input id="base-url"[^>]*>/.exec(INDEX);
         expect(field).not.toBeNull();
-        expect(field[0]).toMatch(/placeholder="https:\/\/app\.ollabridge\.com"/);
+        expect(field[0]).toMatch(/placeholder="URL base de la API del proveedor"/);
         expect(field[0]).not.toMatch(/\svalue=/);
     });
 });
