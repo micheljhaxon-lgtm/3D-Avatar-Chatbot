@@ -1,52 +1,56 @@
-# Lusy — resumen de interfaz y preparación Android
+# Lusy — estado del proyecto y preparación Android
 
-> Documento de revisión previo a la compilación. No representa una APK ya generada ni una validación en dispositivo.
+> Documento de seguimiento. La APK aún no se ha generado y las pruebas en un teléfono Android real siguen pendientes.
 
-## Identidad y configuración Android
-- Nombre de la aplicación: Lusy.
+## Identidad y configuración
+- Nombre: Lusy.
 - Application ID: `com.micheljhaxon.lusy`.
 - Base Android: Capacitor 8.
-- El proyecto conserva el sistema actual de selección y carga de avatares VRM. No se reemplaza el avatar elegido por el usuario.
+- Se conserva el sistema actual de selección y carga de avatares VRM; el usuario mantiene el control sobre el avatar elegido.
 
-## Cambios incluidos en la rama `feature/lusy-visual-refresh`
-- Nueva hoja de estilos móvil `styles/lusy-visual-refresh.css`: interfaz violeta, superficies translúcidas, chat flotante y controles compactos.
-- Varias etiquetas visibles traducidas al español.
-- Fondo ilustrado local `assets/ambient/lusy-bedroom.svg`, usado como ambientación visual predeterminada mediante CSS.
-- Corrección en `src/gltf-viewer/MobileSupport.js`: cuando el teclado Android reduce el viewport, la orientación se consulta desde la orientación física de la pantalla cuando el navegador la expone, evitando tratar la apertura del teclado como un giro del teléfono.
-- Se conserva la selección de VRM y los módulos existentes de voz, animación y proveedores de IA.
-- Módulo `src/audio/VoiceNoteRecorder.js` conectado al chat: captura notas con MediaRecorder, vista previa, descarte y envío explícito a Lusy. `src/main.js` muestra el reproductor de audio en el mensaje y manda el Blob codificado como `inlineData` al proveedor Gemini mediante `src/LLMManager.js`. Se limita a Gemini para evitar enviar el marcador de texto a proveedores que no reciban audio. El audio no se guarda en localStorage y el reproductor vive durante la sesión. Se conserva el dictado y el TTS existentes.
+## Cambios implementados en la rama `feature/lusy-visual-refresh`
+- Interfaz móvil violeta con superficies translúcidas, chat flotante y controles compactos.
+- Traducción de varias etiquetas visibles al español. La traducción completa de todas las pantallas aún necesita revisión.
+- Fondo local `assets/ambient/lusy-bedroom.svg` como ambientación predeterminada, manteniendo el selector de fondos personalizados.
+- Ajuste en `src/gltf-viewer/MobileSupport.js` para no interpretar la reducción temporal del viewport al abrir el teclado Android como un giro físico del teléfono.
+- Módulo independiente `src/audio/VoiceNoteRecorder.js` conectado al chat: grabación, vista previa, reproducción, descarte y envío explícito de notas de voz.
+- El audio se codifica y se envía a Gemini como `inlineData`; el mensaje del chat incluye un reproductor durante la sesión. Dictado y TTS siguen siendo funciones separadas.
+- Se conservan los motores existentes de voz, animación y proveedores de IA.
+- La persistencia segura de ajustes/API keys está preparada mediante el plugin nativo de almacenamiento seguro; falta comprobar el flujo final dentro de la APK instalada.
 
-## Diseño objetivo
-- Avatar 3D existente como protagonista, con encuadre frontal de rostro y busto.
-- Habitación anime violeta y cálida como ambiente.
-- Chat desplegable/translúcido que no tape todo el avatar.
-- Campo de texto y controles de voz compactos.
-- Mantener fondos personalizados y ajustes del usuario.
+## Validación técnica completada
+- `npm ci`: correcto.
+- `npm audit`: 0 vulnerabilidades después de actualizar dependencias indirectas en `package-lock.json`. No fue necesario cambiar `package.json`.
+- `npm run lint:check`: correcto.
+- `npm run test:ci`: 290 suites y 6.316 pruebas aprobadas.
+- GitHub Actions — Behavior Director: aprobado.
+- GitHub Actions — Wardrobe visual audit: aprobado.
 
-## Funciones que aún deben completarse o verificarse
-1. Notas de voz: la conexión de código a Gemini y el reproductor en el chat están añadidos. Falta probar en Android real la captura, el MIME real que entregue MediaRecorder, la recepción por el modelo configurado y la reproducción del historial. El envío de audio requiere Gemini; dictado y TTS permanecen separados. El audio no persiste después de cerrar la sesión.
-2. Cámara: la protección de orientación está implementada, pero falta probar en Android que zoom, posición y objetivo se mantengan al abrir teclado, escribir, abrir/cerrar el chat y girar el teléfono.
-3. Fondo: confirmar en dispositivo que el fondo SVG se ve detrás del canvas y que los fondos personalizados siguen teniendo prioridad al seleccionarlos.
-4. Traducción: falta una revisión completa de todas las pantallas y mensajes para confirmar que toda la interfaz está en español.
-5. Compilación: sincronizar dependencias y ejecutar validación antes de generar APK.
+La comprobación de formato global de Prettier señala nueve archivos con formato pendiente. No se reformatearon en bloque para evitar introducir cambios de estilo masivos ajenos a la funcionalidad.
 
-## Bloqueo conocido de dependencias
-- `package.json` declara Capacitor 8 y el plugin de almacenamiento seguro.
-- La sección raíz de `package-lock.json` consultada no refleja todas esas dependencias declaradas.
-- GitHub Actions se detuvo en `npm ci`; por tanto, lint, pruebas y build no llegaron a ejecutarse.
-- Se debe regenerar el lockfile con npm en un entorno Node/npm compatible y volver a ejecutar las comprobaciones.
+## Pendiente antes de compilar la APK
+1. **Notas de voz:** probar en Android real la grabación, vista previa, descarte, reproducción y envío; confirmar el MIME real de MediaRecorder y la respuesta del modelo Gemini configurado. Las notas no se conservan al cerrar la sesión.
+2. **Cámara y avatar:** validar que cámara, zoom, posición y encuadre se mantienen al abrir/cerrar el teclado y el chat, y al girar el teléfono.
+3. **Fondo:** confirmar que el SVG aparece detrás del canvas y que un fondo personalizado seleccionado sigue teniendo prioridad.
+4. **Idioma:** revisar todas las pantallas, ajustes, estados, errores y mensajes para completar la traducción al español.
+5. **Android nativo:** comprobar almacenamiento seguro de claves, TTS del sistema y permisos de micrófono desde una instalación real.
+6. **Compilación:** cuando se completen las comprobaciones anteriores, sincronizar Capacitor y generar una APK de prueba; después instalarla y repetir las pruebas de aceptación.
 
-## Pasos previstos de compilación (cuando el bloqueo esté resuelto)
+## Secuencia técnica prevista para la compilación
 1. `npm ci`
-2. `npm run validate`
-3. `npm run android:prepare`
-4. `npx cap sync android`
-5. Compilar el proyecto Android con Gradle en modo debug/release según el destino.
-6. Instalar y probar la APK en el teléfono: arranque, avatar, zoom/cámara, chat/teclado, TTS, entrada de voz, fondos y persistencia.
+2. `npm audit`
+3. `npm run lint:check`
+4. `npm run test:ci`
+5. `npm run android:prepare`
+6. `npx cap sync android`
+7. Compilar con Gradle en modo debug para la primera APK de prueba.
+8. Instalar en el teléfono y ejecutar las pruebas de aceptación de avatar, chat, teclado, audio, almacenamiento y fondos.
 
-## Estado
-- Rama de trabajo: `feature/lusy-visual-refresh`.
-- Revisión: PR #1, borrador, sin fusionar.
+## Estado actual
+- Rama: `feature/lusy-visual-refresh`.
+- PR #1: borrador, abierto y sin fusionar.
+- Dependencias: auditadas; cero vulnerabilidades conocidas en la comprobación ejecutada.
+- Pruebas automatizadas: aprobadas en el último commit verificado.
+- Pruebas en Android real: pendientes.
 - APK: no generada.
-- Pruebas Android reales: pendientes.
-- No fusionar ni desplegar hasta revisar el resumen, completar los pendientes y aprobar la compilación.
+- No fusionar ni desplegar hasta completar la revisión funcional y aprobar la prueba en dispositivo.
