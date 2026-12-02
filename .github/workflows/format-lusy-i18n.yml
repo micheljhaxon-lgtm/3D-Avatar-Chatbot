@@ -1,0 +1,44 @@
+name: One-time Lusy i18n formatting
+
+on:
+  push:
+    branches: [feature/lusy-visual-refresh]
+    paths:
+      - '.github/workflows/format-lusy-i18n.yml'
+
+permissions:
+  contents: write
+
+jobs:
+  format:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout feature branch
+        uses: actions/checkout@v4
+        with:
+          ref: feature/lusy-visual-refresh
+          token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Format the two changed settings modules
+        run: npx prettier --write src/features/discovery/DiscoverySettings.js src/features/research/WebSearchSettings.js
+
+      - name: Commit formatting
+        run: |
+          if git diff --quiet; then
+            echo "No formatting changes required."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add src/features/discovery/DiscoverySettings.js src/features/research/WebSearchSettings.js
+          git commit -m "style: format localized discovery settings"
+          git push origin HEAD:feature/lusy-visual-refresh
