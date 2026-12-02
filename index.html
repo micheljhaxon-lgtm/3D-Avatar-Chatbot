@@ -302,7 +302,7 @@
                     text-align: center;
                 }
             </style>
-            <div class="noscript-banner">JavaScript is required to run Nexus Avatar.</div>
+            <div class="noscript-banner">Se necesita JavaScript para ejecutar el avatar de Lusy.</div>
         </noscript>
     </head>
 
@@ -333,7 +333,7 @@
                         <div class="brand-inline-title">HomePilot Avatar</div>
                         <div class="brand-inline-sub">
                             <div class="status-indicator" id="status-indicator"></div>
-                            <span class="status-text" id="status-text">BOOTING...</span>
+                            <span class="status-text" id="status-text">INICIANDO...</span>
                         </div>
                     </div>
                 </div>
@@ -425,8 +425,8 @@
                     <button
                         class="icon-btn mobile-hide-label"
                         id="trace-btn"
-                        title="Toggle Trace Recording"
-                        aria-label="Toggle Trace Recording"
+                        title="Alternar grabación de seguimiento"
+                        aria-label="Alternar grabación de seguimiento"
                         type="button"
                         style="display: none"
                     >
@@ -701,7 +701,7 @@
                                 <path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2" />
                                 <circle cx="12" cy="7" r="4" />
                             </svg>
-                            <span>Avatar Manager</span>
+                            <span>Administrador de avatares</span>
                             <span class="drawer-nav-badge" id="drawer-avatar-count"></span>
                         </a>
                         <button class="drawer-nav-item" id="drawer-upload-btn" type="button">
@@ -717,7 +717,7 @@
                                 <polyline points="17 8 12 3 7 8" />
                                 <line x1="12" y1="3" x2="12" y2="15" />
                             </svg>
-                            <span>Upload Custom Avatar</span>
+                            <span>Subir avatar personalizado</span>
                         </button>
                     </div>
                     <div class="drawer-nav-group">
@@ -785,7 +785,7 @@
                                 <circle cx="16" cy="12" r="2" />
                                 <path d="M10 12h4" />
                             </svg>
-                            <span>VR / AR Mode</span>
+                            <span>Modo VR / RA</span>
                         </button>
                         <button class="drawer-nav-item" id="drawer-reset-view-btn" type="button">
                             <svg
@@ -803,7 +803,7 @@
                                 <line x1="1" y1="12" x2="5" y2="12" />
                                 <line x1="19" y1="12" x2="23" y2="12" />
                             </svg>
-                            <span>Reset View</span>
+                            <span>Restablecer vista</span>
                         </button>
                         <button class="drawer-nav-item" id="drawer-companion-btn" type="button">
                             <svg
@@ -883,7 +883,7 @@
                                 <line x1="1" y1="12" x2="3" y2="12" />
                                 <line x1="21" y1="12" x2="23" y2="12" />
                             </svg>
-                            <span>Trace Recording</span>
+                            <span>Grabación de seguimiento</span>
                         </button>
                         <button class="drawer-nav-item" id="drawer-fullscreen-btn" type="button">
                             <svg
@@ -899,11 +899,11 @@
                                 <line x1="21" y1="3" x2="14" y2="10" />
                                 <line x1="3" y1="21" x2="10" y2="14" />
                             </svg>
-                            <span>Fullscreen</span>
+                            <span>Pantalla completa</span>
                         </button>
                     </div>
                     <div class="drawer-nav-group">
-                        <span class="drawer-nav-label">HELP</span>
+                        <span class="drawer-nav-label">AYUDA</span>
                         <button class="drawer-nav-item" id="drawer-info-btn" type="button">
                             <svg
                                 width="18"
@@ -917,7 +917,7 @@
                                 <line x1="12" y1="16" x2="12" y2="12" />
                                 <line x1="12" y1="8" x2="12.01" y2="8" />
                             </svg>
-                            <span>About</span>
+                            <span>Acerca de</span>
                         </button>
                         <a
                             class="drawer-nav-item"
@@ -957,7 +957,7 @@
                 <div class="drawer-footer">
                     <div class="drawer-footer-status">
                         <div class="status-indicator" id="drawer-status-dot"></div>
-                        <span id="drawer-status-label">System Online</span>
+                        <span id="drawer-status-label">Sistema en línea</span>
                     </div>
                 </div>
             </aside>
@@ -966,7 +966,7 @@
         <div class="modal-overlay" id="settings-modal">
             <div class="modal glass-panel">
                 <div class="modal-header">
-                    <h2 class="modal-title">SYSTEM CONFIGURATION</h2>
+                    <h2 class="modal-title">CONFIGURACIÓN DEL SISTEMA</h2>
                     <button class="close-btn" id="close-settings" type="button" aria-label="Cerrar ajustes">
                         <svg
                             width="16"
@@ -1070,7 +1070,7 @@
                                 <input type="radio" name="provider" value="none" class="provider-radio" checked />
                                 <div class="provider-content">
                                     <div class="provider-icon">○</div>
-                                    <div class="provider-name">None</div>
+                                    <div class="provider-name">Ninguno</div>
                                 </div>
                             </label>
                         </div>
@@ -1090,11 +1090,11 @@
                         </div>
 
                         <div class="input-group" id="ollabridge-auth-row" style="display: none">
-                            <label class="input-label" for="ollabridge-auth-mode">AUTHENTICATION MODE</label>
+                            <label class="input-label" for="ollabridge-auth-mode">MODO DE AUTENTICACIÓN</label>
                             <select id="ollabridge-auth-mode" class="select-input">
-                                <option value="pairing">📱 Device Pairing</option>
-                                <option value="apikey">🔑 API Key</option>
-                                <option value="local-trust">🏠 Local Trust</option>
+                                <option value="pairing">📱 Vinculación del dispositivo</option>
+                                <option value="apikey">🔑 Clave API</option>
+                                <option value="local-trust">🏠 Confianza local</option>
                             </select>
                             <div
                                 id="ollabridge-auth-hint"
@@ -1103,7 +1103,7 @@
                         </div>
 
                         <div class="input-group" id="ollabridge-pair-row" style="display: none">
-                            <label class="input-label">DEVICE PAIRING</label>
+                            <label class="input-label">VINCULACIÓN DEL DISPOSITIVO</label>
 
                             <!-- Shown when a pairing token is already stored. The token
                                  persists across reloads, so this is the normal state on
@@ -1122,7 +1122,7 @@
                                     "
                                 >
                                     <div style="min-width: 0">
-                                        <div style="font-size: 0.82rem; color: #22c55e">✅ Paired — no code needed</div>
+                                        <div style="font-size: 0.82rem; color: #22c55e">✅ Vinculado — no se necesita código</div>
                                         <div
                                             id="ollabridge-paired-device"
                                             style="
@@ -1138,7 +1138,7 @@
                                         id="ollabridge-unpair-btn"
                                         class="btn-secondary"
                                         style="white-space: nowrap; font-size: 0.8rem"
-                                        title="Forget this device token and pair again with a new code"
+                                        title="Olvida el token de este dispositivo y vuelve a vincularlo con un código nuevo"
                                     >
                                         🔓 Unpair
                                     </button>
@@ -1152,7 +1152,7 @@
                                         type="text"
                                         id="ollabridge-pair-code"
                                         class="text-input"
-                                        placeholder="Enter pairing code..."
+                                        placeholder="Introduce el código de vinculación..."
                                         maxlength="32"
                                         style="flex: 1; letter-spacing: 0.3em; text-align: center; font-size: 1.1rem"
                                     />
@@ -1160,7 +1160,7 @@
                                         id="ollabridge-pair-btn"
                                         class="btn-primary"
                                         style="white-space: nowrap; font-size: 0.875rem"
-                                        title="Exchange pairing code for a persistent token"
+                                        title="Canjear el código de vinculación por un token persistente"
                                     >
                                         🔗 Pair
                                     </button>
@@ -1174,8 +1174,8 @@
                         </div>
 
                         <div class="input-group" id="watsonx-project-row" style="display: none">
-                            <label class="input-label" for="watsonx-project-id">WATSONX PROJECT ID</label>
-                            <input id="watsonx-project-id" class="text-input" placeholder="Project ID..." />
+                            <label class="input-label" for="watsonx-project-id">ID DEL PROYECTO WATSONX</label>
+                            <input id="watsonx-project-id" class="text-input" placeholder="ID del proyecto..." />
                         </div>
 
                         <div class="input-group" id="baseurl-row" style="display: none">
@@ -1193,7 +1193,7 @@
                                     id="fetch-models-btn"
                                     class="btn-primary"
                                     style="white-space: nowrap; font-size: 0.875rem"
-                                    title="Fetch latest available models from the API"
+                                    title="Consultar los modelos disponibles en la API"
                                 >
                                     🔄 Fetch Models
                                 </button>
@@ -1236,11 +1236,11 @@
                             <div style="font-size:0.7rem;color:#888;margin-top:5px">
                                 Only temporary outages and rate limits trigger fallback. Invalid keys and configuration errors are shown without switching. A backup provider may have different pricing, so review its billing before enabling it.
                             </div>
-                            <div style="font-size:0.75rem;margin-top:8px;color:rgba(255,255,255,.8)">Backup order (highest priority first)</div>
+                            <div style="font-size:0.75rem;margin-top:8px;color:rgba(255,255,255,.8)">Orden de respaldo (primero, mayor prioridad)</div>
                             <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-top:5px">
-                                <label style="font-size:.68rem;color:#888">Priority 1<select id="fallback-priority-1" class="select-input"><option value="gemini">Gemini</option><option value="openrouter">OpenRouter</option><option value="groq">Groq</option><option value="deepseek">DeepSeek</option><option value="custom">Custom API</option><option value="">— None —</option></select></label><label style="font-size:.68rem;color:#888">Priority 2<select id="fallback-priority-2" class="select-input"><option value="gemini">Gemini</option><option value="openrouter">OpenRouter</option><option value="groq">Groq</option><option value="deepseek">DeepSeek</option><option value="custom">Custom API</option><option value="">— None —</option></select></label><label style="font-size:.68rem;color:#888">Priority 3<select id="fallback-priority-3" class="select-input"><option value="gemini">Gemini</option><option value="openrouter">OpenRouter</option><option value="groq">Groq</option><option value="deepseek">DeepSeek</option><option value="custom">Custom API</option><option value="">— None —</option></select></label><label style="font-size:.68rem;color:#888">Priority 4<select id="fallback-priority-4" class="select-input"><option value="gemini">Gemini</option><option value="openrouter">OpenRouter</option><option value="groq">Groq</option><option value="deepseek">DeepSeek</option><option value="custom">Custom API</option><option value="">— None —</option></select></label>
+                                <label style="font-size:.68rem;color:#888">Prioridad 1<select id="fallback-priority-1" class="select-input"><option value="gemini">Gemini</option><option value="openrouter">OpenRouter</option><option value="groq">Groq</option><option value="deepseek">DeepSeek</option><option value="custom">Custom API</option><option value="">— None —</option></select></label><label style="font-size:.68rem;color:#888">Priority 2<select id="fallback-priority-2" class="select-input"><option value="gemini">Gemini</option><option value="openrouter">OpenRouter</option><option value="groq">Groq</option><option value="deepseek">DeepSeek</option><option value="custom">Custom API</option><option value="">— None —</option></select></label><label style="font-size:.68rem;color:#888">Priority 3<select id="fallback-priority-3" class="select-input"><option value="gemini">Gemini</option><option value="openrouter">OpenRouter</option><option value="groq">Groq</option><option value="deepseek">DeepSeek</option><option value="custom">Custom API</option><option value="">— None —</option></select></label><label style="font-size:.68rem;color:#888">Priority 4<select id="fallback-priority-4" class="select-input"><option value="gemini">Gemini</option><option value="openrouter">OpenRouter</option><option value="groq">Groq</option><option value="deepseek">DeepSeek</option><option value="custom">Custom API</option><option value="">— None —</option></select></label>
                             </div>
-                            <div id="ai-active-provider" role="status" style="font-size:0.7rem;color:#22c55e;margin-top:7px">Provider that answered: not yet available</div>
+                            <div id="ai-active-provider" role="status" style="font-size:0.7rem;color:#22c55e;margin-top:7px">Proveedor que respondió: aún no disponible</div>
                         </div>
 
                         <!-- Verify the provider before leaving this section, rather than
@@ -1251,7 +1251,7 @@
                                 id="test-connection-btn"
                                 type="button"
                                 style="width: 100%"
-                                title="Send one short prompt to the selected provider and show the reply"
+                                title="Envía una instrucción breve al proveedor seleccionado y muestra la respuesta"
                             >
                                 🔌 TEST CONNECTION
                             </button>
@@ -1265,7 +1265,7 @@
                     </div>
 
                     <div class="config-section">
-                        <h3 class="config-title">SPEECH</h3>
+                        <h3 class="config-title">VOZ</h3>
 
                         <div class="input-group">
                             <label class="input-label" for="speech-lang">IDIOMA</label>
@@ -1286,17 +1286,17 @@
                         <div class="input-group">
                             <label class="input-label" for="speech-voice-pref">PREFERENCIA DE VOZ</label>
                             <select id="speech-voice-pref" class="select-input">
-                                <option value="any">Any</option>
+                                <option value="any">Cualquiera</option>
                                 <option value="female" selected>Preferir voz femenina</option>
-                                <option value="male">Prefer Male</option>
+                                <option value="male">Preferir voz masculina</option>
                             </select>
                         </div>
 
                         <div class="input-group">
-                            <label class="input-label" for="tts-engine">TTS ENGINE</label>
+                            <label class="input-label" for="tts-engine">MOTOR TTS</label>
                             <select id="tts-engine" class="select-input">
-                                <option value="web-speech-api" selected>Web Speech API (built-in)</option>
-                                <option value="piper-wasm">Piper (offline, no API key)</option>
+                                <option value="web-speech-api" selected>API de voz web (integrada)</option>
+                                <option value="piper-wasm">Piper (sin conexión, sin clave API)</option>
                             </select>
                             <p class="voice-status" style="margin-top: 8px; opacity: 0.8">
                                 Built-in = your device's own voices (free, instant, varies by phone/PC). Piper runs
@@ -1308,21 +1308,21 @@
                         </div>
 
                         <div id="piper-voice-group" class="input-group" style="display: none">
-                            <label class="input-label" for="piper-voice">PIPER VOICE</label>
+                            <label class="input-label" for="piper-voice">VOZ DE PIPER</label>
                             <select id="piper-voice" class="select-input">
                                 <!-- Populated dynamically by _refreshPiperVoiceList() -->
                             </select>
                         </div>
 
                         <div class="input-group">
-                            <label class="input-label" for="speech-voice">VOICE</label>
+                            <label class="input-label" for="speech-voice">VOZ</label>
                             <select id="speech-voice" class="select-input">
-                                <option value="">Auto (best match)</option>
+                                <option value="">Automática (mejor coincidencia)</option>
                             </select>
                         </div>
 
                         <div class="input-group">
-                            <label class="input-label" for="speech-rate">RATE</label>
+                            <label class="input-label" for="speech-rate">VELOCIDAD</label>
                             <input
                                 id="speech-rate"
                                 class="text-input"
@@ -1335,7 +1335,7 @@
                         </div>
 
                         <div class="input-group">
-                            <label class="input-label" for="speech-pitch">PITCH</label>
+                            <label class="input-label" for="speech-pitch">TONO</label>
                             <input
                                 id="speech-pitch"
                                 class="text-input"
@@ -1354,15 +1354,15 @@
                     </div>
 
                     <div class="config-section">
-                        <h3 class="config-title">SPEECH-TO-TEXT (STT)</h3>
+                        <h3 class="config-title">VOZ A TEXTO (STT)</h3>
 
                         <div class="input-group">
                             <label class="input-label" for="stt-provider">MOTOR DE RECONOCIMIENTO DE VOZ</label>
                             <select id="stt-provider" class="select-input">
-                                <option value="webspeech">Web Speech API (Browser Native)</option>
-                                <option value="wasm">On-device Whisper (private · works on Meta Quest)</option>
-                                <option value="openai">OpenAI Whisper API (Server-side)</option>
-                                <option value="google">Google Cloud STT (Server-side)</option>
+                                <option value="webspeech">API de voz web (nativa del navegador)</option>
+                                <option value="wasm">Whisper en el dispositivo (privado · compatible con Meta Quest)</option>
+                                <option value="openai">API Whisper de OpenAI (servidor)</option>
+                                <option value="google">STT de Google Cloud (servidor)</option>
                             </select>
                             <p class="voice-status" style="margin-top: 8px; opacity: 0.8">
                                 On-device Whisper runs on this device and never falls back to a cloud service.
@@ -1372,11 +1372,11 @@
                         <!-- WASM Whisper Settings -->
                         <div id="wasm-stt-settings" style="display: none">
                             <div class="input-group">
-                                <label class="input-label" for="wasm-model-size">WASM MODEL SIZE</label>
+                                <label class="input-label" for="wasm-model-size">TAMAÑO DEL MODELO WASM</label>
                                 <select id="wasm-model-size" class="select-input">
-                                    <option value="tiny" selected>Tiny — fastest (~41 MB download)</option>
-                                    <option value="base">Base — more accurate, best for Italian (~77 MB)</option>
-                                    <option value="small">Small — desktop only (~250 MB)</option>
+                                    <option value="tiny" selected>Tiny — más rápido (~41 MB de descarga)</option>
+                                    <option value="base">Base — más preciso, recomendado para italiano (~77 MB)</option>
+                                    <option value="small">Small — solo escritorio (~250 MB)</option>
                                 </select>
                             </div>
                         </div>
@@ -1384,18 +1384,18 @@
                         <!-- OpenAI Whisper Settings -->
                         <div id="openai-stt-settings" style="display: none">
                             <div class="input-group">
-                                <label class="input-label" for="openai-whisper-model">OPENAI WHISPER MODEL</label>
+                                <label class="input-label" for="openai-whisper-model">MODELO WHISPER DE OPENAI</label>
                                 <select id="openai-whisper-model" class="select-input">
                                     <option value="whisper-1" selected>whisper-1</option>
                                 </select>
                             </div>
                             <div class="input-group">
-                                <label class="input-label" for="openai-stt-key">OPENAI API KEY (Optional)</label>
+                                <label class="input-label" for="openai-stt-key">CLAVE API DE OPENAI (OPCIONAL)</label>
                                 <input
                                     id="openai-stt-key"
                                     class="text-input"
                                     type="password"
-                                    placeholder="Uses main API key if empty"
+                                    placeholder="Si se deja vacío, se usa la clave API principal"
                                 />
                                 <p class="voice-status" style="margin-top: 8px; opacity: 0.8">
                                     Leave empty to use the main OpenAI API key above
@@ -1406,20 +1406,20 @@
                         <!-- Google Cloud STT Settings -->
                         <div id="google-stt-settings" style="display: none">
                             <div class="input-group">
-                                <label class="input-label" for="google-stt-key">GOOGLE CLOUD API KEY</label>
+                                <label class="input-label" for="google-stt-key">CLAVE API DE GOOGLE CLOUD</label>
                                 <input
                                     id="google-stt-key"
                                     class="text-input"
                                     type="password"
-                                    placeholder="Your Google Cloud API key"
+                                    placeholder="Tu clave API de Google Cloud"
                                 />
                             </div>
                             <div class="input-group">
                                 <label class="input-label" for="google-stt-model">MODEL</label>
                                 <select id="google-stt-model" class="select-input">
-                                    <option value="default">Default</option>
-                                    <option value="latest_long">Latest Long (Best Quality)</option>
-                                    <option value="latest_short">Latest Short (Low Latency)</option>
+                                    <option value="default">Predeterminado</option>
+                                    <option value="latest_long">Último largo (mejor calidad)</option>
+                                    <option value="latest_short">Último corto (baja latencia)</option>
                                 </select>
                             </div>
                         </div>
@@ -1443,7 +1443,7 @@
                         <div class="input-group">
                             <label class="input-label" for="stt-microphone">DISPOSITIVO DE MICRÓFONO</label>
                             <select id="stt-microphone" class="select-input">
-                                <option value="">Default (System Default)</option>
+                                <option value="">Predeterminado (del sistema)</option>
                             </select>
                             <button
                                 class="secondary-btn"
@@ -1461,14 +1461,14 @@
                         <div class="input-group">
                             <label class="input-label">
                                 <input type="checkbox" id="stt-interim-results" checked />
-                                <span style="margin-left: 8px">Show interim results (real-time)</span>
+                                <span style="margin-left: 8px">Mostrar resultados parciales (en tiempo real)</span>
                             </label>
                         </div>
 
                         <div class="input-group">
                             <label class="input-label">
                                 <input type="checkbox" id="stt-auto-send" />
-                                <span style="margin-left: 8px">Auto-send when confidence &gt; 80%</span>
+                                <span style="margin-left: 8px">Enviar automáticamente con confianza &gt; 80 %</span>
                             </label>
                             <p class="voice-status" style="margin-top: 8px; opacity: 0.8">
                                 Automatically sends the transcribed message without clicking SEND
@@ -1478,7 +1478,7 @@
                         <div class="input-group">
                             <label class="input-label">
                                 <input type="checkbox" id="stt-show-confidence" />
-                                <span style="margin-left: 8px">Show confidence notifications</span>
+                                <span style="margin-left: 8px">Mostrar avisos de confianza</span>
                             </label>
                             <p class="voice-status" style="margin-top: 8px; opacity: 0.8">
                                 Display transcription confidence messages after each voice input
@@ -1500,7 +1500,7 @@
                                 id="spicy-status-label"
                                 class="spicy-status-label spicy-status-off"
                                 style="float: right; font-size: 0.7rem"
-                                >OFF</span
+                                >DESACTIVADO</span
                             >
                         </h3>
                         <p style="font-size: 0.72rem; color: rgba(255, 255, 255, 0.5); margin-bottom: 12px">
@@ -1508,7 +1508,7 @@
                         </p>
                         <div class="input-group">
                             <label class="spicy-toggle-label">
-                                <span>Enable Spicy Mode</span>
+                                <span>Activar modo atrevido</span>
                                 <div class="spicy-toggle-switch">
                                     <input type="checkbox" id="spicy-mode-toggle" />
                                     <span class="spicy-toggle-slider"></span>
@@ -1530,7 +1530,7 @@
                         </p>
                         <div class="input-group">
                             <label class="spicy-toggle-label">
-                                <span>Enable Behavior Director</span>
+                                <span>Activar el director de comportamiento</span>
                                 <div class="spicy-toggle-switch">
                                     <input type="checkbox" id="behavior-engine-toggle" />
                                     <span class="spicy-toggle-slider"></span>
@@ -1544,7 +1544,7 @@
                              is why there is one row here and not seven. -->
                         <div class="input-group">
                             <label class="spicy-toggle-label">
-                                <span>Together — watch, listen and focus with her</span>
+                                <span>Juntos — miren, escuchen y concéntrense</span>
                                 <div class="spicy-toggle-switch">
                                     <input type="checkbox" id="together-enabled-toggle" />
                                     <span class="spicy-toggle-slider"></span>
@@ -1566,7 +1566,7 @@
                              box is the only thing that ever writes the setting. -->
                         <div class="input-group">
                             <label class="spicy-toggle-label">
-                                <span>Calm mode — dim the interface while something is playing</span>
+                                <span>Modo tranquilo — atenúa la interfaz mientras se reproduce algo</span>
                                 <div class="spicy-toggle-switch">
                                     <input type="checkbox" id="ambient-enabled-toggle" />
                                     <span class="spicy-toggle-slider"></span>
@@ -1593,7 +1593,7 @@
                              be the wrong lesson. -->
                         <div class="input-group">
                             <label class="spicy-toggle-label">
-                                <span>Scene ambience — let her change where you both are</span>
+                                <span>Ambiente de escena — cambia el lugar donde están</span>
                                 <div class="spicy-toggle-switch">
                                     <input type="checkbox" id="scene-ambience-toggle" />
                                     <span class="spicy-toggle-slider"></span>
@@ -1607,18 +1607,18 @@
                             <label
                                 for="scene-ambience-preference"
                                 style="display: block; font-size: 0.7rem; color: #888; margin: 10px 0 4px"
-                                >What she should lean towards</label
+                                >Ambiente que debería priorizar</label
                             >
                             <select id="scene-ambience-preference" class="config-input" disabled>
-                                <option value="auto">Auto — read it from what I ask for</option>
-                                <option value="relax">Calm and restful</option>
-                                <option value="nature">Outdoors and natural</option>
-                                <option value="ocean">Water and coast</option>
-                                <option value="forest">Woodland</option>
-                                <option value="study">Quiet and focused</option>
-                                <option value="cozy">Warm and enclosed</option>
-                                <option value="night">After dark</option>
-                                <option value="fantasy">Somewhere unreal</option>
+                                <option value="auto">Automático — según lo que le pida</option>
+                                <option value="relax">Tranquilo y relajante</option>
+                                <option value="nature">Exterior y naturaleza</option>
+                                <option value="ocean">Agua y costa</option>
+                                <option value="forest">Bosque</option>
+                                <option value="study">Silencioso y concentrado</option>
+                                <option value="cozy">Cálido e íntimo</option>
+                                <option value="night">De noche</option>
+                                <option value="fantasy">Un lugar fantástico</option>
                             </select>
                             <p style="font-size: 0.7rem; color: #888; margin: 6px 0 0">
                                 A nudge, never a filter — it breaks ties, and it never outranks what you just asked for.
@@ -1662,7 +1662,7 @@
                             </p>
                             <div class="input-group">
                                 <label class="spicy-toggle-label">
-                                    <span>Connect HomePilot session</span>
+                                    <span>Conectar sesión de HomePilot</span>
                                     <div class="spicy-toggle-switch">
                                         <input type="checkbox" id="behavior-session-toggle" />
                                         <span class="spicy-toggle-slider"></span>
@@ -1670,7 +1670,7 @@
                                 </label>
                             </div>
                             <div class="input-group">
-                                <label class="input-label" for="behavior-session-url">HOMEPILOT SESSION URL</label>
+                                <label class="input-label" for="behavior-session-url">URL DE SESIÓN DE HOMEPILOT</label>
                                 <input
                                     type="text"
                                     id="behavior-session-url"
@@ -1938,7 +1938,7 @@
                     </script>
 
                     <div class="config-section">
-                        <h3 class="config-title">RENDER MODE</h3>
+                        <h3 class="config-title">MODO DE RENDERIZADO</h3>
                         <p style="font-size: 0.72rem; color: rgba(255, 255, 255, 0.5); margin-bottom: 12px">
                             Anime renders VRM avatars exactly as authored (VRoid Hub parity). Cinematic FX is the
                             previous stylised look. The toggles below fine-tune the selected mode.
@@ -1947,13 +1947,13 @@
                             <label class="provider-card">
                                 <input type="radio" name="render-mode" value="anime" class="provider-radio" checked />
                                 <div class="provider-content">
-                                    <div class="provider-name">Anime (VRM-accurate)</div>
+                                    <div class="provider-name">Anime (fiel al VRM)</div>
                                 </div>
                             </label>
                             <label class="provider-card">
                                 <input type="radio" name="render-mode" value="cinematic" class="provider-radio" />
                                 <div class="provider-content">
-                                    <div class="provider-name">Cinematic FX (legacy)</div>
+                                    <div class="provider-name">Efectos cinematográficos (clásicos)</div>
                                 </div>
                             </label>
                         </div>
@@ -1972,7 +1972,7 @@
                          load. So the scenes come first under their own heading, and the colours
                          keep their grid under a name that says what they are for. -->
                     <div class="config-section">
-                        <h3 class="config-title" id="bg-scene-heading">SCENES</h3>
+                        <h3 class="config-title" id="bg-scene-heading">ESCENAS</h3>
                         <p style="font-size: 0.72rem; color: rgba(255, 255, 255, 0.5); margin-bottom: 12px">
                             Where the two of you are. Pick one yourself at any time — this is also the library she
                             chooses from when scene ambience is on.
@@ -1996,7 +1996,7 @@
                              The project ships centred; this is here for anyone who would rather
                              have the ground under her feet. -->
                         <label class="spicy-toggle-label" style="margin-top: 12px">
-                            <span>Keep the ground under her feet</span>
+                            <span>Mantener el suelo bajo sus pies</span>
                             <div class="spicy-toggle-switch">
                                 <input type="checkbox" id="scene-grounded-toggle" />
                                 <span class="spicy-toggle-slider"></span>
@@ -2017,7 +2017,7 @@
                     </div>
 
                     <div class="config-section">
-                        <h3 class="config-title">FALLBACK BACKGROUND</h3>
+                        <h3 class="config-title">FONDO ALTERNATIVO</h3>
                         <p style="font-size: 0.72rem; color: rgba(255, 255, 255, 0.5); margin-bottom: 12px">
                             Shown when no scene is selected, or when a scene's picture cannot be loaded. Companion and
                             passthrough modes override both.
@@ -2037,7 +2037,7 @@
                                             margin: 0 auto;
                                         "
                                     ></div>
-                                    <div class="provider-name">Black</div>
+                                    <div class="provider-name">Negro</div>
                                 </div>
                             </label>
                             <label class="provider-card">
@@ -2054,7 +2054,7 @@
                                             margin: 0 auto;
                                         "
                                     ></div>
-                                    <div class="provider-name">Dark Blue</div>
+                                    <div class="provider-name">Azul oscuro</div>
                                 </div>
                             </label>
                             <label class="provider-card">
@@ -2071,7 +2071,7 @@
                                             margin: 0 auto;
                                         "
                                     ></div>
-                                    <div class="provider-name">Gray</div>
+                                    <div class="provider-name">Gris</div>
                                 </div>
                             </label>
                             <label class="provider-card">
@@ -2088,7 +2088,7 @@
                                             margin: 0 auto;
                                         "
                                     ></div>
-                                    <div class="provider-name">Light</div>
+                                    <div class="provider-name">Claro</div>
                                 </div>
                             </label>
                             <label class="provider-card">
@@ -2105,19 +2105,19 @@
                                             margin: 0 auto;
                                         "
                                     ></div>
-                                    <div class="provider-name">White</div>
+                                    <div class="provider-name">Blanco</div>
                                 </div>
                             </label>
                         </div>
                     </div>
 
                     <div class="config-section">
-                        <h3 class="config-title">SHADOWS</h3>
+                        <h3 class="config-title">SOMBRAS</h3>
                         <div class="provider-grid" id="shadow-selector">
                             <label class="provider-card">
                                 <input type="radio" name="desktop-shadow" value="off" class="provider-radio" checked />
                                 <div class="provider-content">
-                                    <div class="provider-name">Off</div>
+                                    <div class="provider-name">Desactivado</div>
                                 </div>
                             </label>
                             <label class="provider-card">
@@ -2130,7 +2130,7 @@
                     </div>
 
                     <div class="config-section">
-                        <h3 class="config-title">VISUAL EFFECTS</h3>
+                        <h3 class="config-title">EFECTOS VISUALES</h3>
                         <p style="font-size: 0.72rem; color: rgba(255, 255, 255, 0.5); margin-bottom: 12px">
                             Toggle rendering effects. All effects are additive and non-destructive.
                         </p>
@@ -2147,7 +2147,7 @@
                             >
                                 <input type="checkbox" id="fx-envmap" checked />
                                 <div>
-                                    <div class="provider-name" style="font-size: 0.82rem">Environment Map</div>
+                                    <div class="provider-name" style="font-size: 0.82rem">Mapa de entorno</div>
                                     <div style="font-size: 0.68rem; color: rgba(255, 255, 255, 0.45)">
                                         PMREM probe reflections (adds subtle material reflections)
                                     </div>
@@ -2165,7 +2165,7 @@
                             >
                                 <input type="checkbox" id="fx-bloom" checked />
                                 <div>
-                                    <div class="provider-name" style="font-size: 0.82rem">Bloom</div>
+                                    <div class="provider-name" style="font-size: 0.82rem">Resplandor</div>
                                     <div style="font-size: 0.68rem; color: rgba(255, 255, 255, 0.45)">
                                         Emissive glow on bright areas
                                     </div>
@@ -2201,7 +2201,7 @@
                             >
                                 <input type="checkbox" id="fx-tonemapping" checked />
                                 <div>
-                                    <div class="provider-name" style="font-size: 0.82rem">ACES Tone Mapping</div>
+                                    <div class="provider-name" style="font-size: 0.82rem">Mapeo de tonos ACES</div>
                                     <div style="font-size: 0.68rem; color: rgba(255, 255, 255, 0.45)">
                                         Cinematic contrast curve (off = flat Linear for VRoid-style)
                                     </div>
@@ -2270,7 +2270,7 @@
                             >
                                 <input type="checkbox" id="npc-bvh-anims" checked />
                                 <div>
-                                    <div class="provider-name" style="font-size: 0.82rem">BVH animations</div>
+                                    <div class="provider-name" style="font-size: 0.82rem">Animaciones BVH</div>
                                     <div style="font-size: 0.68rem; color: rgba(255, 255, 255, 0.45)">
                                         On by default — adds the ~110 motion-capture clips (dance, emotion, action) to
                                         the ~30 VRM Animation clips. Turn off to play VRMA only, which is a quick way to
@@ -2280,7 +2280,7 @@
                                 </div>
                             </label>
                             <div class="provider-card" style="padding: 8px 12px">
-                                <div class="provider-name" style="font-size: 0.82rem; margin-bottom: 4px">Movement</div>
+                                <div class="provider-name" style="font-size: 0.82rem; margin-bottom: 4px">Movimiento</div>
                                 <div
                                     style="font-size: 0.68rem; color: rgba(255, 255, 255, 0.45); margin-bottom: 8px"
                                     id="npc-movement-hint"
@@ -2289,9 +2289,9 @@
                                     is recommended.
                                 </div>
                                 <select id="npc-movement" class="select-input" disabled>
-                                    <option value="off" selected>Off — gestures only</option>
-                                    <option value="vr">VR only (recommended)</option>
-                                    <option value="all">Everywhere</option>
+                                    <option value="off" selected>Desactivado — solo gestos</option>
+                                    <option value="vr">Solo VR (recomendado)</option>
+                                    <option value="all">En todas partes</option>
                                 </select>
                             </div>
                             <button
@@ -2314,7 +2314,7 @@
                             >
                                 <input type="checkbox" id="npc-debug" />
                                 <div>
-                                    <div class="provider-name" style="font-size: 0.82rem">Verbose motion logs</div>
+                                    <div class="provider-name" style="font-size: 0.82rem">Registros detallados de movimiento</div>
                                     <div style="font-size: 0.68rem; color: rgba(255, 255, 255, 0.45)">
                                         Trace every command, clip pick and load attempt in the console ([Motion],
                                         [MotionClipMap]).
@@ -2325,7 +2325,7 @@
                     </div>
 
                     <div class="config-section">
-                        <h3 class="config-title">OVERLAY / COMPANION</h3>
+                        <h3 class="config-title">SUPERPOSICIÓN / COMPAÑERA</h3>
                         <p style="font-size: 0.72rem; color: rgba(255, 255, 255, 0.5); margin-bottom: 12px">
                             Pop the live avatar into a small floating companion you can talk or type to. On desktop it's
                             an always-on-top window over your other apps; on mobile it's a transparent widget in the
@@ -2345,7 +2345,7 @@
                             >
                                 <input type="checkbox" id="overlay-controls" checked />
                                 <div>
-                                    <div class="provider-name" style="font-size: 0.82rem">Voice &amp; text chat</div>
+                                    <div class="provider-name" style="font-size: 0.82rem">Chat de voz y texto</div>
                                     <div style="font-size: 0.68rem; color: rgba(255, 255, 255, 0.45)">
                                         Show a mic + text bar in the companion window so you can talk to the avatar
                                     </div>
@@ -2363,7 +2363,7 @@
                             >
                                 <input type="checkbox" id="overlay-chatwindow" />
                                 <div>
-                                    <div class="provider-name" style="font-size: 0.82rem">Conversation window</div>
+                                    <div class="provider-name" style="font-size: 0.82rem">Ventana de conversación</div>
                                     <div style="font-size: 0.68rem; color: rgba(255, 255, 255, 0.45)">
                                         Show the full conversation transcript inside the companion window (default off)
                                     </div>
@@ -2381,7 +2381,7 @@
                             >
                                 <input type="checkbox" id="overlay-subtitle" checked />
                                 <div>
-                                    <div class="provider-name" style="font-size: 0.82rem">Reply subtitles</div>
+                                    <div class="provider-name" style="font-size: 0.82rem">Subtítulos de respuestas</div>
                                     <div style="font-size: 0.68rem; color: rgba(255, 255, 255, 0.45)">
                                         Caption the avatar's latest reply over the floating window
                                     </div>
@@ -2420,7 +2420,7 @@
                             >
                                 <input type="checkbox" id="overlay-transparent" checked />
                                 <div>
-                                    <div class="provider-name" style="font-size: 0.82rem">Transparent background</div>
+                                    <div class="provider-name" style="font-size: 0.82rem">Fondo transparente</div>
                                     <div style="font-size: 0.68rem; color: rgba(255, 255, 255, 0.45)">
                                         Float the avatar with no window background (shows what's behind it)
                                     </div>
@@ -2502,7 +2502,7 @@
                             >
                                 <input type="checkbox" id="ar-followme" checked />
                                 <div style="flex: 1">
-                                    <div class="provider-name" style="font-size: 0.82rem">Follow me in AR (mobile)</div>
+                                    <div class="provider-name" style="font-size: 0.82rem">Seguirme en RA (móvil)</div>
                                     <div style="font-size: 0.68rem; color: rgba(255, 255, 255, 0.45)">
                                         When placed in your room, the character keeps eye contact with you and turns to
                                         face you as you walk around — like a game NPC. Off = she stays exactly as placed
@@ -2557,19 +2557,19 @@
                     </div>
 
                     <div class="config-section">
-                        <h3 class="config-title">FACE TRACKING</h3>
+                        <h3 class="config-title">SEGUIMIENTO FACIAL</h3>
                         <p style="font-size: 0.72rem; color: rgba(255, 255, 255, 0.5); margin-bottom: 12px">
                             Choose how the avatar reacts to your webcam feed.
                         </p>
 
                         <!-- Mode selector: Imitate vs Follow -->
                         <div class="input-group" style="margin-bottom: 14px">
-                            <label class="input-label">TRACKING MODE</label>
+                            <label class="input-label">MODO DE SEGUIMIENTO</label>
                             <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px">
                                 <label class="provider-card" style="cursor: pointer">
                                     <input type="radio" name="ft-mode" value="imitate" class="provider-radio" checked />
                                     <div class="provider-content" style="text-align: center">
-                                        <div class="provider-name" style="font-size: 0.82rem">Imitate</div>
+                                        <div class="provider-name" style="font-size: 0.82rem">Imitar</div>
                                         <div style="font-size: 0.62rem; color: rgba(255, 255, 255, 0.4)">
                                             Avatar mirrors your expressions
                                         </div>
@@ -2578,7 +2578,7 @@
                                 <label class="provider-card" style="cursor: pointer">
                                     <input type="radio" name="ft-mode" value="follow" class="provider-radio" />
                                     <div class="provider-content" style="text-align: center">
-                                        <div class="provider-name" style="font-size: 0.82rem">Follow</div>
+                                        <div class="provider-name" style="font-size: 0.82rem">Seguir</div>
                                         <div style="font-size: 0.62rem; color: rgba(255, 255, 255, 0.4)">
                                             Avatar watches &amp; follows you
                                         </div>
@@ -2601,7 +2601,7 @@
                             >
                                 <input type="checkbox" id="ft-independent-eyes" />
                                 <div>
-                                    <div class="provider-name" style="font-size: 0.82rem">Independent Eye Blink</div>
+                                    <div class="provider-name" style="font-size: 0.82rem">Parpadeo independiente</div>
                                     <div style="font-size: 0.68rem; color: rgba(255, 255, 255, 0.45)">
                                         Track left/right eyes separately (winking). Off = synced blink like VRoid Hub.
                                     </div>
@@ -2611,54 +2611,54 @@
                     </div>
 
                     <div class="config-section" id="pose-normalizer-section">
-                        <h3 class="config-title">AVATAR POSE &amp; ANIMATION</h3>
+                        <h3 class="config-title">POSTURA Y ANIMACIÓN DEL AVATAR</h3>
                         <p style="font-size: 0.72rem; color: rgba(255, 255, 255, 0.5); margin-bottom: 12px">
                             Fine-tune how T-pose correction is applied to your avatar. Adjust intensity per bone to get
                             the best result for each model.
                         </p>
 
                         <div class="input-group">
-                            <label class="input-label" for="pose-preset">POSE PRESET</label>
+                            <label class="input-label" for="pose-preset">PREAJUSTE DE POSTURA</label>
                             <select id="pose-preset" class="select-input">
-                                <option value="relaxedStanding">Relaxed Standing</option>
-                                <option value="naturalIdle">Natural Idle</option>
-                                <option value="portrait">Portrait / Thumbnail</option>
-                                <option value="presentation">Presentation</option>
+                                <option value="relaxedStanding">De pie (relajada)</option>
+                                <option value="naturalIdle">Reposo natural</option>
+                                <option value="portrait">Retrato / miniatura</option>
+                                <option value="presentation">Presentación</option>
                             </select>
                         </div>
 
                         <div class="input-group">
-                            <label class="input-label" for="vr-pose-preset">AVATAR POSE (VR Sync)</label>
+                            <label class="input-label" for="vr-pose-preset">POSTURA DEL AVATAR (SINCRONIZACIÓN VR)</label>
                             <select id="vr-pose-preset" class="select-input">
                                 <optgroup label="Chat / Everyday">
-                                    <option value="standingRelaxed" selected>Standing (Relaxed)</option>
-                                    <option value="standingFriendly">Standing (Friendly)</option>
-                                    <option value="standingHandsClasped">Standing (Hands Clasped)</option>
+                                    <option value="standingRelaxed" selected>De pie (relajada)</option>
+                                    <option value="standingFriendly">De pie (amigable)</option>
+                                    <option value="standingHandsClasped">De pie (manos juntas)</option>
                                     <option value="sitting">Sitting</option>
-                                    <option value="sittingCrossed">Sitting (Crossed)</option>
-                                    <option value="sittingDesk">Sitting (Desk)</option>
-                                    <option value="sittingLegsUp">Sitting (Lounging)</option>
-                                    <option value="kneelingUp">Kneeling (Up)</option>
+                                    <option value="sittingCrossed">Sentada (piernas cruzadas)</option>
+                                    <option value="sittingDesk">Sentada (en el escritorio)</option>
+                                    <option value="sittingLegsUp">Sentada (descansando)</option>
+                                    <option value="kneelingUp">De rodillas (erguida)</option>
                                 </optgroup>
                                 <optgroup label="Rest / Lounge">
-                                    <option value="lyingBackRelaxed">Lying (Relaxed)</option>
-                                    <option value="lyingBack">Lying (Back)</option>
-                                    <option value="lyingSide">Lying (Side)</option>
-                                    <option value="lyingFront">Lying (Front)</option>
-                                    <option value="kneeling">Kneeling</option>
+                                    <option value="lyingBackRelaxed">Acostada (relajada)</option>
+                                    <option value="lyingBack">Acostada (boca arriba)</option>
+                                    <option value="lyingSide">Acostada (de lado)</option>
+                                    <option value="lyingFront">Acostada (boca abajo)</option>
+                                    <option value="kneeling">De rodillas</option>
                                 </optgroup>
                                 <optgroup label="Adult (18+)" class="spicy-gated" id="vr-pose-adult-group">
-                                    <option value="lyingBackOpen">Lying (Open)</option>
-                                    <option value="lyingFrontArched">Lying (Arched)</option>
-                                    <option value="kneelingPresent">Kneeling (Present)</option>
-                                    <option value="allFoursArched">All Fours (Arched)</option>
-                                    <option value="doggyStyle">Doggy Style</option>
-                                    <option value="standingBendForward">Standing (Bent Over)</option>
-                                    <option value="lyingSideSeductive">Lying (Side Pose)</option>
-                                    <option value="lyingKiss">Lying (Kiss Me)</option>
+                                    <option value="lyingBackOpen">Acostada (abierta)</option>
+                                    <option value="lyingFrontArched">Acostada (arqueada)</option>
+                                    <option value="kneelingPresent">De rodillas (presentación)</option>
+                                    <option value="allFoursArched">A cuatro apoyos (arqueada)</option>
+                                    <option value="doggyStyle">A cuatro apoyos</option>
+                                    <option value="standingBendForward">De pie (inclinada)</option>
+                                    <option value="lyingSideSeductive">Acostada (pose lateral)</option>
+                                    <option value="lyingKiss">Acostada (bésame)</option>
                                 </optgroup>
                                 <optgroup label="Technical">
-                                    <option value="standing">Standing (Rest / T-Pose)</option>
+                                    <option value="standing">De pie (reposo / pose T)</option>
                                 </optgroup>
                             </select>
                             <p style="font-size: 0.65rem; color: rgba(255, 255, 255, 0.4); margin-top: 4px">
@@ -2895,17 +2895,17 @@
                          src/features/youtube/YouTubeSettings.js — main.js's saveSettings()
                          does not know about this field, so the feature stays deletable. -->
                     <div class="config-section">
-                        <h3 class="config-title">DISCOVERY &amp; MEDIA</h3>
+                        <h3 class="config-title">DESCUBRIMIENTO Y CONTENIDO</h3>
                         <div class="input-group">
                             <label class="input-label" for="yt-api-key"
-                                >🔎 VIDEO SEARCH — YOUR OWN YOUTUBE KEY (OPTIONAL)</label
+                                >🔎 BÚSQUEDA DE VÍDEOS — TU CLAVE DE YOUTUBE (OPCIONAL)</label
                             >
                             <input
                                 type="password"
                                 id="yt-api-key"
                                 class="text-input"
                                 autocomplete="off"
-                                placeholder="Leave empty unless you want to use your own quota"
+                                placeholder="Déjalo vacío salvo que quieras usar tu propia cuota"
                             />
                             <p style="font-size: 0.68rem; color: rgba(255, 255, 255, 0.45); margin: 6px 2px 0">
                                 Search works without this wherever the site has been set up with a key of its own — the
@@ -2921,19 +2921,19 @@
                              feature stays deletable in one move. -->
                         <div class="input-group">
                             <label class="input-label" for="web-search-provider"
-                                >🌐 WEB SEARCH — NEWS, TODAY, WEATHER</label
+                                >🌐 BÚSQUEDA WEB — NOTICIAS, ACTUALIDAD Y CLIMA</label
                             >
                             <select id="web-search-provider" class="select-input">
-                                <option value="">Use this site's setup (default)</option>
-                                <option value="brave">Brave Search — my own key</option>
-                                <option value="serper">Serper (Google) — my own key</option>
+                                <option value="">Usar la configuración de este sitio (predeterminado)</option>
+                                <option value="brave">Brave Search — mi propia clave</option>
+                                <option value="serper">Serper (Google) — mi propia clave</option>
                             </select>
                             <input
                                 type="password"
                                 id="web-search-key"
                                 class="text-input"
                                 autocomplete="off"
-                                placeholder="Your search API key"
+                                placeholder="Tu clave API de búsqueda"
                                 style="margin-top: 8px; display: none"
                             />
                             <p
@@ -2955,7 +2955,7 @@
                     </div>
 
                     <div class="config-section">
-                        <h3 class="config-title">DEVELOPER</h3>
+                        <h3 class="config-title">DESARROLLADOR</h3>
                         <div class="input-group">
                             <label
                                 style="
@@ -2985,7 +2985,7 @@
                     </div>
 
                     <div class="config-section">
-                        <h3 class="config-title">SYSTEM PROMPT</h3>
+                        <h3 class="config-title">INSTRUCCIONES DEL SISTEMA</h3>
                         <textarea
                             id="system-prompt"
                             class="textarea-input"
@@ -2997,8 +2997,8 @@ You are a helpful AI assistant named Nexus. You are friendly, professional, and 
                     </div>
 
                     <div class="modal-footer">
-                        <button class="secondary-btn" id="cancel-settings" type="button">CANCEL</button>
-                        <button class="primary-btn" id="save-settings" type="button">SAVE</button>
+                        <button class="secondary-btn" id="cancel-settings" type="button">CANCELAR</button>
+                        <button class="primary-btn" id="save-settings" type="button">GUARDAR</button>
                     </div>
                 </div>
             </div>
@@ -3007,8 +3007,8 @@ You are a helpful AI assistant named Nexus. You are friendly, professional, and 
         <div class="modal-overlay" id="info-modal">
             <div class="modal glass-panel" style="max-width: 480px">
                 <div class="modal-header">
-                    <h2 class="modal-title">ABOUT</h2>
-                    <button class="close-btn" id="close-info" type="button" aria-label="Close info">
+                    <h2 class="modal-title">ACERCA DE</h2>
+                    <button class="close-btn" id="close-info" type="button" aria-label="Cerrar información">
                         <svg
                             width="16"
                             height="16"
@@ -3241,7 +3241,7 @@ You are a helpful AI assistant named Nexus. You are friendly, professional, and 
                                 <path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2" />
                                 <circle cx="12" cy="7" r="4" />
                             </svg>
-                            Avatar Manager
+                            Administrador de avatares
                         </a>
                     </div>
                 </div>
@@ -3711,8 +3711,8 @@ You are a helpful AI assistant named Nexus. You are friendly, professional, and 
         <div id="ar-dom-overlay">
             <!-- Top bar: exit + status -->
             <div class="ar-overlay-top">
-                <button id="ar-exit-btn" class="ar-pill-btn" type="button">EXIT AR</button>
-                <span class="ar-status" id="ar-status">Point at a surface</span>
+                <button id="ar-exit-btn" class="ar-pill-btn" type="button">SALIR DE RA</button>
+                <span class="ar-status" id="ar-status">Apunta a una superficie</span>
                 <span style="flex: 1"></span>
                 <button
                     id="ar-chat-toggle"
@@ -3738,11 +3738,11 @@ You are a helpful AI assistant named Nexus. You are friendly, professional, and 
             <!-- Bottom bar: placement + voice/chat controls -->
             <div class="ar-overlay-bottom">
                 <div class="ar-controls">
-                    <button id="ar-place-btn" class="ar-pill-btn" type="button">TAP TO PLACE</button>
-                    <button id="ar-scale-btn" class="ar-pill-btn ar-pill-btn--secondary" type="button">RESIZE</button>
+                    <button id="ar-place-btn" class="ar-pill-btn" type="button">TOCA PARA COLOCAR</button>
+                    <button id="ar-scale-btn" class="ar-pill-btn ar-pill-btn--secondary" type="button">CAMBIAR TAMAÑO</button>
                 </div>
                 <div class="ar-chat-bar">
-                    <button id="ar-voice-btn" class="ar-voice-btn" type="button" aria-label="Voice input">
+                    <button id="ar-voice-btn" class="ar-voice-btn" type="button" aria-label="Entrada por voz">
                         <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
                             <path d="M12 14c1.66 0 3-1.34 3-3V5c0-1.66-1.34-3-3-3S9 3.34 9 5v6c0 1.66 1.34 3 3 3z" />
                             <path
@@ -3754,7 +3754,7 @@ You are a helpful AI assistant named Nexus. You are friendly, professional, and 
                         type="search"
                         id="ar-chat-input"
                         class="ar-chat-input"
-                        placeholder="Ask something..."
+                        placeholder="Pregunta algo..."
                         autocomplete="off"
                         autocorrect="off"
                         autocapitalize="sentences"
@@ -3763,7 +3763,7 @@ You are a helpful AI assistant named Nexus. You are friendly, professional, and 
                         data-form-type="other"
                         data-lpignore="true"
                     />
-                    <button id="ar-send-btn" class="ar-pill-btn" type="button">SEND</button>
+                    <button id="ar-send-btn" class="ar-pill-btn" type="button">ENVIAR</button>
                 </div>
             </div>
         </div>
