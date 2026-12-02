@@ -585,7 +585,7 @@
         'Send one short prompt to the selected provider and show the reply': 'Enviar una consulta breve al proveedor seleccionado y mostrar la respuesta',
         'Uses main API key if empty': 'Si está vacío, se usa la clave API principal',
         'Your Google Cloud API key': 'Tu clave API de Google Cloud',
-        'Ask something...': 'Pregúntame algo...'
+        'Ask something...': 'Pregúntame algo...',
         'JavaScript is required to run Nexus Avatar.': 'Se necesita JavaScript para ejecutar el avatar de Lusy.',
         'EXPERIENCE': 'EXPERIENCIA',
         'Companion': 'Compañera',
