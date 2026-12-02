@@ -10,7 +10,8 @@
 
 ## Cambios implementados en la rama `feature/lusy-visual-refresh`
 - Interfaz móvil violeta con superficies translúcidas, chat flotante y controles compactos.
-- Traducción de varias etiquetas visibles al español. La traducción completa de todas las pantallas aún necesita revisión.
+- Español como idioma inicial en instalaciones nuevas, conservando la preferencia de idioma maestro guardada por el usuario.
+- Traducción estática y dinámica ampliada para navegación, configuración, voz, opciones del avatar, posturas, fondos y controles de RA/VR. La revisión final de todas las pantallas todavía está pendiente.
 - Fondo local `assets/ambient/lusy-bedroom.svg` como ambientación predeterminada, manteniendo el selector de fondos personalizados.
 - Ajuste en `src/gltf-viewer/MobileSupport.js` para no interpretar la reducción temporal del viewport al abrir el teclado Android como un giro físico del teléfono.
 - Módulo independiente `src/audio/VoiceNoteRecorder.js` conectado al chat: grabación, vista previa, reproducción, descarte y envío explícito de notas de voz.
@@ -22,11 +23,12 @@
 - `npm ci`: correcto.
 - `npm audit`: 0 vulnerabilidades después de actualizar dependencias indirectas en `package-lock.json`. No fue necesario cambiar `package.json`.
 - `npm run lint:check`: correcto.
-- `npm run test:ci`: 290 suites y 6.316 pruebas aprobadas.
-- GitHub Actions — Behavior Director: aprobado.
+- `npm run test:ci`: 291 suites y 6.321 pruebas aprobadas.
+- GitHub Actions — Behavior Director: 83 suites y 1.945 pruebas aprobadas.
+- Pruebas de notas de voz: 4 aprobadas.
 - GitHub Actions — Wardrobe visual audit: aprobado.
 
-La comprobación de formato global de Prettier señala nueve archivos con formato pendiente. No se reformatearon en bloque para evitar introducir cambios de estilo masivos ajenos a la funcionalidad.
+La comprobación global de formato de Prettier todavía señala archivos con formato pendiente. No se reformatearon en bloque para evitar introducir cambios de estilo masivos ajenos a la funcionalidad.
 
 ## Pendiente antes de compilar la APK
 1. **Notas de voz:** probar en Android real la grabación, vista previa, descarte, reproducción y envío; confirmar el MIME real de MediaRecorder y la respuesta del modelo Gemini configurado. Las notas no se conservan al cerrar la sesión.
