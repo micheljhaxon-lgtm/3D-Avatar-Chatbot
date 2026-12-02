@@ -768,7 +768,6 @@
         'Built-in voices are installed in your operating system, not in this app.': 'Las voces integradas se instalan en tu sistema operativo, no en esta aplicación.',
         'Install a speech/TTS voice for your language in your system settings ': 'Instala una voz de texto a voz para tu idioma desde la configuración del sistema ',
         '(on Linux this is usually the ': '(en Linux suele ser el paquete ',
-        ' or ': ' o ',
         ' package).': ' ).',
         'iOS doesn’t let a web page open Settings — ': 'iOS no permite que una página web abra Ajustes: ',
         'use the steps below.': 'sigue los pasos de abajo.',
