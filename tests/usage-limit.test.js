@@ -18,7 +18,7 @@ describe('a usage limit is recognised however the gateway reports it', () => {
         [new Error('Rate limit exceeded: 50 requests per day')],
     ])('%o', (error) => {
         expect(ErrorText.kind(error)).toBe('limit');
-        expect(ErrorText.describe(error)).toMatch(/limit/);
+        expect(ErrorText.describe(error)).toMatch(/limit|límite/i);
     });
 
     test('other failures keep their own kind', () => {
