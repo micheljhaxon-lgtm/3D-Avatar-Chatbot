@@ -389,6 +389,7 @@ const DiscoverySettings = (() => {
         if (!settings || !provider || !settings.PROVIDERS) return false;
 
         const group = { id: 'web', label: META.web.label, capability: 'topic.search' };
+        const isSpanishUI = (window.AppLanguage?.code || 'es-ES').startsWith('es');
         const row = el(doc, 'div', 'nexus-discovery-row');
         const select = doc.createElement('select');
         select.className = 'select-input nexus-discovery-select';
@@ -397,17 +398,17 @@ const DiscoverySettings = (() => {
 
         const auto = doc.createElement('option');
         auto.value = 'auto';
-        auto.textContent = 'Auto — recommended';
+        auto.textContent = isSpanishUI ? 'Automático — recomendado' : 'Auto — recommended';
         select.appendChild(auto);
         for (const [id, spec] of Object.entries(settings.PROVIDERS)) {
             const option = doc.createElement('option');
             option.value = id;
-            option.textContent = `${(spec && spec.label) || providerLabel(id)} — my own key`;
+            option.textContent = `${(spec && spec.label) || providerLabel(id)} — ${isSpanishUI ? 'mi propia clave' : 'my own key'}`;
             select.appendChild(option);
         }
         const disabled = doc.createElement('option');
         disabled.value = 'disabled';
-        disabled.textContent = 'Disabled';
+        disabled.textContent = isSpanishUI ? 'Desactivado' : 'Disabled';
         select.appendChild(disabled);
 
         const stored = typeof settings.provider === 'function' ? settings.provider() : '';
