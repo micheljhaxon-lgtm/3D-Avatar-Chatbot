@@ -40,8 +40,10 @@ jobs:
         run: |
           npm ci
           npm audit
-      - name: Run project validation
-        run: npm run validate
+      - name: Run lint and complete test suite
+        run: |
+          npm run lint:check
+          npm run test:ci
       - name: Commit lockfile-only security updates
         run: |
           if git diff --quiet -- package-lock.json; then
