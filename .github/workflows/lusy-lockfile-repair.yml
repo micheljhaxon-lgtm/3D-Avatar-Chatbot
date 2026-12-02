@@ -36,17 +36,35 @@ jobs:
       - name: Prepare Android web assets and native bridges
         run: npm run android:prepare
 
+      - name: Generate the missing Capacitor Android platform
+        run: npx cap add android
+
+      - name: Synchronize Capacitor Android
+        run: npx cap sync android
+
       - name: Run project validation
         run: npm run validate
 
-      - name: Commit regenerated lockfile if changed
+      - name: Record successful validation and commit generated lockfile
         run: |
-          if git diff --quiet -- package-lock.json; then
-            echo "package-lock.json is already synchronized."
-            exit 0
-          fi
+          mkdir -p validation
+          cat > validation/ci-status.txt <<'EOF'
+          Passed in GitHub Actions:
+          - npm install --package-lock-only
+          - npm ci --ignore-scripts
+          - npm ls --depth=0
+          - npm run android:prepare
+          - npx cap add android
+          - npx cap sync android
+          - npm run validate
+          The Android platform directory is generated in CI and is not committed.
+          EOF
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add package-lock.json
-          git commit -m "chore: regenerate Lusy npm lockfile"
+          git add package-lock.json validation/ci-status.txt
+          if git diff --cached --quiet; then
+            echo "No generated changes to commit."
+            exit 0
+          fi
+          git commit -m "chore: validate Lusy dependencies and Android setup"
           git push origin HEAD:automation/lusy-lockfile-repair
