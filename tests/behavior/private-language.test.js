@@ -195,6 +195,19 @@ describe('the language directive, on the path most replies actually take', () =>
         return window.AppLanguage;
     }
 
+    test('defaults to Spanish on a fresh install even when the browser locale is English', () => {
+        const originalLanguage = Object.getOwnPropertyDescriptor(window.navigator, 'language');
+        Object.defineProperty(window.navigator, 'language', { configurable: true, value: 'en-US' });
+        localStorage.getItem.mockReturnValue(null);
+        try {
+            const app = load();
+            expect(app.code).toBe('es-ES');
+        } finally {
+            localStorage.getItem.mockReset();
+            if (originalLanguage) Object.defineProperty(window.navigator, 'language', originalLanguage);
+        }
+    });
+
     test('reaches sendMessageStream, which is how OpenAI, Claude and Ollama are called', () => {
         // The defect: only `sendMessage` and `sendMessageStructured` were wrapped, and `main.js`
         // routes three of the five providers through streaming. Those three received no language
