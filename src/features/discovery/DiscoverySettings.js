@@ -248,6 +248,7 @@ const DiscoverySettings = (() => {
         const adapter = credentialAdapter(row.id, doc);
         if (!adapter) return;
 
+        const isSpanishUI = (window.AppLanguage?.code || 'es-ES').startsWith('es');
         const panel = el(doc, 'div', 'nexus-capability-key');
         const label = el(doc, 'label', 'nexus-capability-key-label', adapter.label);
         const inputId = `discovery-${select.id.replace('discovery-', '')}-${row.id}-key`;
@@ -258,15 +259,17 @@ const DiscoverySettings = (() => {
         input.className = 'text-input';
         input.type = 'password';
         input.autocomplete = 'off';
-        input.placeholder = `Your ${providerLabel(row.id)} API key`;
+        input.placeholder = isSpanishUI
+            ? `Tu clave API de ${providerLabel(row.id)}`
+            : `Your ${providerLabel(row.id)} API key`;
         input.value = adapter.value();
-        const eye = el(doc, 'button', 'nexus-capability-eye', 'Show');
+        const eye = el(doc, 'button', 'nexus-capability-eye', isSpanishUI ? 'Mostrar' : 'Show');
         eye.type = 'button';
-        eye.setAttribute('aria-label', `Show or hide ${adapter.label}`);
+        eye.setAttribute('aria-label', isSpanishUI ? `Mostrar u ocultar ${adapter.label}` : `Show or hide ${adapter.label}`);
         eye.addEventListener('click', () => {
             const showing = input.type === 'text';
             input.type = showing ? 'password' : 'text';
-            eye.textContent = showing ? 'Show' : 'Hide';
+            eye.textContent = isSpanishUI ? (showing ? 'Mostrar' : 'Ocultar') : showing ? 'Show' : 'Hide';
         });
         input.addEventListener('change', () => {
             adapter.save(input.value);
@@ -286,7 +289,7 @@ const DiscoverySettings = (() => {
         panel.appendChild(inputRow);
         panel.appendChild(el(doc, 'p', 'nexus-capability-key-note', adapter.help));
         if (String(adapter.value() || '').trim()) {
-            panel.appendChild(el(doc, 'p', 'nexus-capability-key-saved', '✓ Key saved in this browser'));
+            panel.appendChild(el(doc, 'p', 'nexus-capability-key-saved', isSpanishUI ? '✓ Clave guardada en este navegador' : '✓ Key saved in this browser'));
         }
         container.appendChild(panel);
     }
@@ -321,16 +324,19 @@ const DiscoverySettings = (() => {
         select.id = `discovery-${group.id}`;
         row.appendChild(cardHeading(doc, group, select));
 
+        const isSpanishUI = (window.AppLanguage?.code || 'es-ES').startsWith('es');
         const auto = doc.createElement('option');
         auto.value = 'auto';
-        auto.textContent = 'Auto — recommended';
+        auto.textContent = isSpanishUI ? 'Automático — recomendado' : 'Auto — recommended';
         select.appendChild(auto);
 
         for (const p of able) {
             const option = doc.createElement('option');
             option.value = p.id;
             const credential = credentialAdapter(p.id, doc);
-            option.textContent = credential ? `${providerLabel(p.id)} — my own key` : providerLabel(p.id);
+            option.textContent = credential
+                ? `${providerLabel(p.id)} — ${isSpanishUI ? 'mi propia clave' : 'my own key'}`
+                : providerLabel(p.id);
             // A personal-key provider must remain selectable while it is unconfigured — that
             // is exactly how the user reveals the key field. HomePilot likewise stays visible
             // for actionable bridge states. Truly broken/unloaded providers stay unselectable.
@@ -343,7 +349,7 @@ const DiscoverySettings = (() => {
 
         const disabled = doc.createElement('option');
         disabled.value = 'disabled';
-        disabled.textContent = 'Disabled';
+        disabled.textContent = isSpanishUI ? 'Desactivado' : 'Disabled';
         select.appendChild(disabled);
 
         const wanted = prefs[group.id] || 'auto';
