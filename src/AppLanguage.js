@@ -607,7 +607,7 @@
         'WASM MODEL SIZE': 'TAMAÑO DEL MODELO WASM',
         'Tiny — fastest (~41 MB download)': 'Tiny — más rápido (~41 MB de descarga)',
         'Base — more accurate, best for Italian (~77 MB)': 'Base — más preciso, recomendado para italiano (~77 MB)',
-        'Small — desktop only (~250 MB)': 'Small — solo escritorio (~250 MB)',
+        'Small — desktop only (~250 MB)': 'Pequeño — solo escritorio (~250 MB)',
         'Default (System Default)': 'Predeterminado (del sistema)',
         'Auto-send when confidence &gt; 80%': 'Enviar automáticamente con confianza &gt; 80 %',
         'OFF': 'DESACTIVADO',
@@ -702,6 +702,15 @@
         'Tap to place — then just talk': 'Toca para colocar y luego habla',
         'Paired!': '¡Vinculado!',
         'Failed': 'Falló',
+        'VRM Avatar Manager': 'Administrador de avatares VRM',
+        'Info': 'Información',
+        '3D Avatar Viewport': 'Vista 3D del avatar',
+        'Define the avatar\'s personality and behavior...': 'Define la personalidad y el comportamiento del avatar...',
+        'Show conversation': 'Mostrar conversación',
+        'Français': 'Francés',
+        'Deutsch': 'Alemán',
+        'Português (BR)': 'Portugués (Brasil)',
+        'Small — solo escritorio (~250 MB)': 'Pequeño — solo escritorio (~250 MB)',
     };
 
     function applySpanishUI() {
