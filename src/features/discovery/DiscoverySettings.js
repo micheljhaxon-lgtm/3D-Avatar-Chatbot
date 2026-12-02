@@ -265,7 +265,10 @@ const DiscoverySettings = (() => {
         input.value = adapter.value();
         const eye = el(doc, 'button', 'nexus-capability-eye', isSpanishUI ? 'Mostrar' : 'Show');
         eye.type = 'button';
-        eye.setAttribute('aria-label', isSpanishUI ? `Mostrar u ocultar ${adapter.label}` : `Show or hide ${adapter.label}`);
+        eye.setAttribute(
+            'aria-label',
+            isSpanishUI ? `Mostrar u ocultar ${adapter.label}` : `Show or hide ${adapter.label}`
+        );
         eye.addEventListener('click', () => {
             const showing = input.type === 'text';
             input.type = showing ? 'password' : 'text';
@@ -289,7 +292,14 @@ const DiscoverySettings = (() => {
         panel.appendChild(inputRow);
         panel.appendChild(el(doc, 'p', 'nexus-capability-key-note', adapter.help));
         if (String(adapter.value() || '').trim()) {
-            panel.appendChild(el(doc, 'p', 'nexus-capability-key-saved', isSpanishUI ? '✓ Clave guardada en este navegador' : '✓ Key saved in this browser'));
+            panel.appendChild(
+                el(
+                    doc,
+                    'p',
+                    'nexus-capability-key-saved',
+                    isSpanishUI ? '✓ Clave guardada en este navegador' : '✓ Key saved in this browser'
+                )
+            );
         }
         container.appendChild(panel);
     }
