@@ -158,9 +158,7 @@
     const AppLanguage = {
         get code() {
             return (
-                localStorage.getItem('app_lang') ||
-                localStorage.getItem('speech_lang') || // preserve an explicit saved choice
-                'es-ES'
+                localStorage.getItem('app_lang') || 'es-ES'
             );
         },
 
