@@ -886,6 +886,10 @@
         'Hide': 'Ocultar',
         'Loading discovery & media settings…': 'Cargando ajustes de descubrimiento y contenido…',
         'Wikipedia is still used first and needs no key.': 'Wikipedia se consulta primero y no necesita clave.',
+        'Get a key at brave.com/search/api — the free tier covers ordinary use.': 'Obtén una clave en brave.com/search/api; el plan gratuito cubre el uso habitual.',
+        'Get a key at serper.dev.': 'Obtén una clave en serper.dev.',
+        'Key saved in this browser': 'Clave guardada en este navegador',
+        'CREATION': 'CREACIÓN',
     };
 
     function applySpanishUI() {
