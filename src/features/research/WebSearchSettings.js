@@ -131,7 +131,10 @@
         const reflect = () => {
             const spec = PROVIDERS[select.value];
             input.style.display = spec ? '' : 'none';
-            input.placeholder = spec ? `Your ${spec.label} API key` : 'Your search API key';
+            const isSpanishUI = (global.AppLanguage?.code || 'es-ES').startsWith('es');
+            input.placeholder = spec
+                ? isSpanishUI ? `Tu clave API de ${spec.label}` : `Your ${spec.label} API key`
+                : isSpanishUI ? 'Tu clave API de búsqueda' : 'Your search API key';
             if (hint && spec) {
                 hint.textContent = `${spec.help} Wikipedia is still used first and needs no key.`;
             }
