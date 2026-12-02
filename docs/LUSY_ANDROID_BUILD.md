@@ -10,8 +10,8 @@
 
 ## Cambios implementados en la rama `feature/lusy-visual-refresh`
 - Interfaz móvil violeta con superficies translúcidas, chat flotante y controles compactos.
-- Español como idioma inicial en instalaciones nuevas, conservando la preferencia de idioma maestro guardada por el usuario.
-- Traducción estática y dinámica ampliada para navegación, configuración, voz, opciones del avatar, posturas, fondos y controles de RA/VR. La revisión final de todas las pantallas todavía está pendiente.
+- Español como idioma inicial en instalaciones nuevas y migración única a español para instalaciones anteriores; después se respeta la elección manual del usuario.
+- Traducción estática y dinámica ampliada para navegación, configuración, voz y ayuda de TTS, mensajes de error, opciones del avatar, paneles de compañera, recuerdos, tareas, fondos, descubrimiento y controles de RA/VR. La revisión final de todas las pantallas todavía está pendiente.
 - Fondo local `assets/ambient/lusy-bedroom.svg` como ambientación predeterminada, manteniendo el selector de fondos personalizados.
 - Ajuste en `src/gltf-viewer/MobileSupport.js` para no interpretar la reducción temporal del viewport al abrir el teclado Android como un giro físico del teléfono.
 - Módulo independiente `src/audio/VoiceNoteRecorder.js` conectado al chat: grabación, vista previa, reproducción, descarte y envío explícito de notas de voz.
@@ -23,7 +23,7 @@
 - `npm ci`: correcto.
 - `npm audit`: 0 vulnerabilidades después de actualizar dependencias indirectas en `package-lock.json`. No fue necesario cambiar `package.json`.
 - `npm run lint:check`: correcto.
-- `npm run test:ci`: 291 suites y 6.321 pruebas aprobadas.
+- `npm run test:ci`: 291 suites y 6.322 pruebas aprobadas.
 - GitHub Actions — Behavior Director: 83 suites y 1.945 pruebas aprobadas.
 - Pruebas de notas de voz: 4 aprobadas.
 - GitHub Actions — Wardrobe visual audit: aprobado.
