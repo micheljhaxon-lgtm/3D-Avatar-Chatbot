@@ -32,6 +32,9 @@ jobs:
       - name: Lint JavaScript
         run: npm run lint:check
 
+      - name: Check Android preparation script syntax
+        run: node --check scripts/prepare-android.mjs
+
       # The claim in spec v1.1 §7, proven by a script rather than by eyeball: with
       # behaviorEngine.enabled false, nothing in the engine's namespace is loaded,
       # imported or referenced outside the amended §7 allowlist.
