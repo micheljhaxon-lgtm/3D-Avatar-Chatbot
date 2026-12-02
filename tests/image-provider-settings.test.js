@@ -180,7 +180,7 @@ test('image settings use capability-first choices and reveal credentials only fo
     Settings.render(document, { warm: false });
     const rerendered = document.getElementById('discovery-image').closest('.nexus-discovery-row');
     expect(rerendered.textContent).toContain('Ready · Pexels · using your key');
-    expect(rerendered.textContent).toContain('✓ Key saved in this browser');
+    expect(rerendered.textContent).toContain('✓ Clave guardada en este navegador');
 });
 
 test('Auto keeps credentials hidden and reports the resolved site provider separately from the preference', async () => {
