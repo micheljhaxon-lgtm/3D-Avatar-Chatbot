@@ -7,6 +7,7 @@ const T = require('../src/features/chat/ChatErrorText.js');
 describe('ChatErrorText', () => {
     afterEach(() => {
         delete window.NEXUS_CONNECTION_CHECK;
+        delete window.AppLanguage;
     });
 
     test('classifies the failures the chat actually sees', () => {
