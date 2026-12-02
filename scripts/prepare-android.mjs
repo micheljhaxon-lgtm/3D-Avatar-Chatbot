@@ -51,4 +51,17 @@ if (ttsBundle.status !== 0) {
     throw new Error('Could not bundle the Android native TTS bridge.');
 }
 
-console.log('Android web assets, secure-storage and native TTS bridges prepared in ./www');
+// Create the Capacitor Android platform on first preparation. The generated
+// android/ directory is intentionally not copied into www/.
+const androidDir = join(root, 'android');
+if (!existsSync(androidDir)) {
+    const addPlatform = spawnSync('npx', ['cap', 'add', 'android'], {
+        cwd: root,
+        stdio: 'inherit',
+    });
+    if (addPlatform.status !== 0) {
+        throw new Error('Could not create the Capacitor Android platform.');
+    }
+}
+
+console.log('Android platform and web, secure-storage and native TTS assets prepared.');
