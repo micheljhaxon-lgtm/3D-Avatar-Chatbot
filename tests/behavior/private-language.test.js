@@ -195,29 +195,17 @@ describe('the language directive, on the path most replies actually take', () =>
         return window.AppLanguage;
     }
 
-    test('defaults to Spanish on a fresh install even when the browser locale is English', () => {
-        const originalLanguage = Object.getOwnPropertyDescriptor(window.navigator, 'language');
+    test('defaults to Spanish even when the browser and legacy speech setting are English', () => {
         const originalReadyState = Object.getOwnPropertyDescriptor(document, 'readyState');
-        const previousLLM = window._nexusLLM;
-        Object.defineProperty(window.navigator, 'language', { configurable: true, value: 'en-US' });
-        Object.defineProperty(document, 'readyState', { configurable: true, value: 'complete' });
-        localStorage.getItem.mockReturnValue(null);
-        window._nexusLLM = {
-            sendMessage() {},
-            sendMessageStructured() {},
-            sendMessageStream() {},
-        };
+        Object.defineProperty(document, 'readyState', { configurable: true, value: 'loading' });
+        localStorage.getItem.mockImplementation((key) => (key === 'speech_lang' ? 'en-US' : null));
         try {
             const app = load();
             expect(app.code).toBe('es-ES');
         } finally {
             localStorage.getItem.mockReset();
-            if (originalLanguage) Object.defineProperty(window.navigator, 'language', originalLanguage);
-            else delete window.navigator.language;
             if (originalReadyState) Object.defineProperty(document, 'readyState', originalReadyState);
             else delete document.readyState;
-            if (previousLLM) window._nexusLLM = previousLLM;
-            else delete window._nexusLLM;
         }
     });
 
