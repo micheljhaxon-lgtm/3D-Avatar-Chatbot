@@ -195,24 +195,42 @@ describe('the language directive, on the path most replies actually take', () =>
         return window.AppLanguage;
     }
 
-    test('defaults to Spanish even when the browser and legacy speech setting are English', () => {
+    test('migrates existing English defaults to Spanish once, then preserves later choices', () => {
         const originalReadyState = Object.getOwnPropertyDescriptor(document, 'readyState');
         const originalLanguage = Object.getOwnPropertyDescriptor(window.navigator, 'language');
         const originalWindowStorage = Object.getOwnPropertyDescriptor(window, 'localStorage');
         const originalGlobalStorage = global.localStorage;
+        const previousLLM = window._nexusLLM;
+        const values = new Map([
+            ['app_lang', 'en-US'],
+            ['speech_lang', 'en-US'],
+        ]);
         const fakeStorage = {
-            getItem: (key) => (key === 'speech_lang' ? 'en-US' : null),
-            setItem: jest.fn(),
-            removeItem: jest.fn(),
-            clear: jest.fn(),
+            getItem: (key) => values.get(key) ?? null,
+            setItem: (key, value) => values.set(key, String(value)),
+            removeItem: (key) => values.delete(key),
+            clear: () => values.clear(),
         };
-        Object.defineProperty(document, 'readyState', { configurable: true, value: 'loading' });
+        Object.defineProperty(document, 'readyState', { configurable: true, value: 'complete' });
         Object.defineProperty(window.navigator, 'language', { configurable: true, value: 'en-US' });
         Object.defineProperty(window, 'localStorage', { configurable: true, value: fakeStorage });
         global.localStorage = fakeStorage;
+        window._nexusLLM = {
+            sendMessage() {},
+            sendMessageStructured() {},
+            sendMessageStream() {},
+        };
         try {
             const app = load();
             expect(app.code).toBe('es-ES');
+            expect(values.get('app_lang')).toBe('es-ES');
+            expect(values.get('speech_lang')).toBe('es-ES');
+            expect(values.get('lusy_spanish_default_v1')).toBe('1');
+
+            app.apply('en-US');
+            expect(app.code).toBe('en-US');
+            delete window.AppLanguage;
+            expect(load().code).toBe('en-US');
         } finally {
             if (originalReadyState) Object.defineProperty(document, 'readyState', originalReadyState);
             else delete document.readyState;
@@ -221,6 +239,8 @@ describe('the language directive, on the path most replies actually take', () =>
             if (originalWindowStorage) Object.defineProperty(window, 'localStorage', originalWindowStorage);
             else delete window.localStorage;
             global.localStorage = originalGlobalStorage;
+            if (previousLLM) window._nexusLLM = previousLLM;
+            else delete window._nexusLLM;
         }
     });
 
