@@ -5,19 +5,19 @@
   "allowlistReferences": [
     {
       "file": "index.html",
-      "line": 1520,
+      "line": 1518,
       "guarded": true,
       "comment": false
     },
     {
       "file": "index.html",
-      "line": 1889,
+      "line": 1887,
       "guarded": true,
       "comment": false
     },
     {
       "file": "index.html",
-      "line": 1924,
+      "line": 1922,
       "guarded": true,
       "comment": false
     },
