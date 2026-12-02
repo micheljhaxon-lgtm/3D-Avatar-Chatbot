@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - automation/lusy-lockfile-repair
+  workflow_dispatch:
 
 permissions:
   contents: write
@@ -24,8 +25,13 @@ jobs:
           node-version: "22"
           cache: npm
 
-      - name: Regenerate package lock without running install scripts
+      - name: Regenerate package lock
         run: npm install --package-lock-only --ignore-scripts --no-audit --no-fund
+
+      - name: Verify clean installation
+        run: |
+          npm ci --ignore-scripts --no-audit --no-fund
+          npm ls --depth=0
 
       - name: Commit regenerated lockfile
         run: |
