@@ -197,15 +197,30 @@ describe('the language directive, on the path most replies actually take', () =>
 
     test('defaults to Spanish even when the browser and legacy speech setting are English', () => {
         const originalReadyState = Object.getOwnPropertyDescriptor(document, 'readyState');
+        const originalLanguage = Object.getOwnPropertyDescriptor(window.navigator, 'language');
+        const originalWindowStorage = Object.getOwnPropertyDescriptor(window, 'localStorage');
+        const originalGlobalStorage = global.localStorage;
+        const fakeStorage = {
+            getItem: (key) => (key === 'speech_lang' ? 'en-US' : null),
+            setItem: jest.fn(),
+            removeItem: jest.fn(),
+            clear: jest.fn(),
+        };
         Object.defineProperty(document, 'readyState', { configurable: true, value: 'loading' });
-        localStorage.getItem.mockImplementation((key) => (key === 'speech_lang' ? 'en-US' : null));
+        Object.defineProperty(window.navigator, 'language', { configurable: true, value: 'en-US' });
+        Object.defineProperty(window, 'localStorage', { configurable: true, value: fakeStorage });
+        global.localStorage = fakeStorage;
         try {
             const app = load();
             expect(app.code).toBe('es-ES');
         } finally {
-            localStorage.getItem.mockReset();
             if (originalReadyState) Object.defineProperty(document, 'readyState', originalReadyState);
             else delete document.readyState;
+            if (originalLanguage) Object.defineProperty(window.navigator, 'language', originalLanguage);
+            else delete window.navigator.language;
+            if (originalWindowStorage) Object.defineProperty(window, 'localStorage', originalWindowStorage);
+            else delete window.localStorage;
+            global.localStorage = originalGlobalStorage;
         }
     });
 
