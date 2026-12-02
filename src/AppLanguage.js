@@ -778,6 +778,21 @@
         ' voice — switch Settings ▸ Voice engine to the built-in engine for this language.': ' — cambia Ajustes ▸ Motor de voz al motor integrado para este idioma.',
         'Custom overrides — STT: ': 'Ajustes personalizados — STT: ',
         ' · Voice: ': ' · Voz: ',
+        'Expand / restore': 'Expandir / restaurar',
+        'Bring the avatar back': 'Volver a mostrar el avatar',
+        'Resize': 'Cambiar tamaño',
+        'Restore widget': 'Restaurar widget',
+        'Live conversation — just talk, hands-free': 'Conversación en vivo: habla sin usar las manos',
+        'Push to talk (during a call: mute / unmute)': 'Pulsa para hablar (durante una llamada: silenciar / activar sonido)',
+        'Talk or type…': 'Habla o escribe…',
+        'Send': 'Enviar',
+        'End live conversation': 'Finalizar conversación en vivo',
+        'Listening…': 'Escuchando…',
+        'Call your companion — talk hands-free': 'Llama a tu compañera y habla sin usar las manos',
+        'Face tracking not available in VR': 'El seguimiento facial no está disponible en VR',
+        'A moment to keep': 'Un momento para guardar',
+        'Project name': 'Nombre del proyecto',
+        'Task': 'Tarea',
     };
 
     function applySpanishUI() {
