@@ -5546,9 +5546,8 @@ function addMessageToHistory(sender, text, attachments) {
     const senderDiv = document.createElement('div');
     messageDiv.className = `chat-message ${sender}`;
     senderDiv.className = `message-sender ${sender}`;
-    senderDiv.textContent = sender === 'user'
-        ? (window.AppLanguage?.code || 'es-ES').startsWith('es') ? 'TÚ' : 'YOU'
-        : (window.AppLanguage?.code || 'es-ES').startsWith('es') ? 'LUSY' : 'NEXUS';
+    const isSpanishUI = (window.AppLanguage?.code || 'es-ES').startsWith('es');
+    senderDiv.textContent = sender === 'user' ? (isSpanishUI ? 'TÚ' : 'YOU') : isSpanishUI ? 'LUSY' : 'NEXUS';
 
     const textDiv = document.createElement('div');
     textDiv.className = 'message-text';
