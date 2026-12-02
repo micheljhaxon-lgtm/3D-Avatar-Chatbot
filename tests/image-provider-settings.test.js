@@ -163,9 +163,9 @@ test('image settings use capability-first choices and reveal credentials only fo
 
     const select = document.getElementById('discovery-image');
     expect([...select.options].map((option) => option.textContent)).toEqual([
-        'Auto — recommended',
-        'Pexels — my own key',
-        'Disabled',
+        'Automático — recomendado',
+        'Pexels — mi propia clave',
+        'Desactivado',
     ]);
     expect(document.getElementById('discovery-image-pexels-key')).not.toBeNull();
     expect(select.closest('.nexus-discovery-row').textContent).toContain('Setup required');
