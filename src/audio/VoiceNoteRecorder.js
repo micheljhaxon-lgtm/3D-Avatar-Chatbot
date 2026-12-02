@@ -1,6 +1,6 @@
 /* Lusy VoiceNoteRecorder — independent voice-note capture and preview.
  * Does not replace speech-to-text, TTS, or the existing microphone button.
- * Emits "lusy-voice-note-ready" with the recorded Blob for later AI integration.
+ * Emits "lusy-voice-note-ready" with the Blob; main.js handles explicit sending to Gemini.
  */
 (function (global) {
     'use strict';
@@ -29,7 +29,10 @@
             if (objectUrl) URL.revokeObjectURL(objectUrl);
             objectUrl = null; pendingBlob = null; player.pause(); player.removeAttribute('src'); player.load();
             preview.classList.add('hidden'); durationLabel.textContent = '00:00';
+            if (send) send.disabled = true;
         };
+        clearPreview();
+
         function stopRecording() {
             if (limitTimer) global.clearTimeout(limitTimer);
             limitTimer = null;
@@ -82,7 +85,6 @@
             else startRecording();
         });
         discard.addEventListener('click', () => {
-            if (send) send.disabled = false;
             clearPreview();
             setStatus('Nota de voz descartada.');
         });
