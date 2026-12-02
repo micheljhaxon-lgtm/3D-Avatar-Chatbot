@@ -159,8 +159,8 @@
         get code() {
             return (
                 localStorage.getItem('app_lang') ||
-                localStorage.getItem('speech_lang') || // inherit a pre-existing choice
-                (LANGS[navigator.language] ? navigator.language : 'es-ES')
+                localStorage.getItem('speech_lang') || // preserve an explicit saved choice
+                'es-ES'
             );
         },
 
