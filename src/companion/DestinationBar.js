@@ -379,15 +379,18 @@ const DestinationBar = (() => {
             const voice = session.voice();
             const comfort = session.comfort();
             const style = el(doc, 'select');
+            const isSpanishUI = (window.AppLanguage?.code || 'es-ES').startsWith('es');
+            const styleLabels = { friendship: 'Amistad', companionship: 'Compañía', romance: 'Romance' };
             for (const value of ['friendship', 'companionship', 'romance']) {
-                const option = el(doc, 'option', '', value);
+                const option = el(doc, 'option', '', isSpanishUI ? styleLabels[value] : value);
                 option.value = value;
                 if (rel.style === value) option.selected = true;
                 style.appendChild(option);
             }
             const romance = el(doc, 'select');
+            const romanceLabels = { off: 'Desactivado', light: 'Ligero', romantic: 'Romántico' };
             for (const value of ['off', 'light', 'romantic']) {
-                const option = el(doc, 'option', '', value);
+                const option = el(doc, 'option', '', isSpanishUI ? romanceLabels[value] : value);
                 option.value = value;
                 if (rel.romance === value) option.selected = true;
                 romance.appendChild(option);
@@ -488,8 +491,9 @@ const DestinationBar = (() => {
             const title = el(doc, 'input');
             title.placeholder = 'Task';
             const priority = el(doc, 'select');
+            const priorityLabels = { low: 'Baja', normal: 'Normal', high: 'Alta' };
             for (const value of ['low', 'normal', 'high']) {
-                const option = el(doc, 'option', '', value);
+                const option = el(doc, 'option', '', isSpanishUI ? priorityLabels[value] : value);
                 option.value = value;
                 if (value === 'normal') option.selected = true;
                 priority.appendChild(option);

@@ -163,9 +163,9 @@ test('image settings use capability-first choices and reveal credentials only fo
 
     const select = document.getElementById('discovery-image');
     expect([...select.options].map((option) => option.textContent)).toEqual([
-        'Auto — recommended',
-        'Pexels — my own key',
-        'Disabled',
+        'Automático — recomendado',
+        'Pexels — mi propia clave',
+        'Desactivado',
     ]);
     expect(document.getElementById('discovery-image-pexels-key')).not.toBeNull();
     expect(select.closest('.nexus-discovery-row').textContent).toContain('Setup required');
@@ -180,7 +180,7 @@ test('image settings use capability-first choices and reveal credentials only fo
     Settings.render(document, { warm: false });
     const rerendered = document.getElementById('discovery-image').closest('.nexus-discovery-row');
     expect(rerendered.textContent).toContain('Ready · Pexels · using your key');
-    expect(rerendered.textContent).toContain('✓ Key saved in this browser');
+    expect(rerendered.textContent).toContain('✓ Clave guardada en este navegador');
 });
 
 test('Auto keeps credentials hidden and reports the resolved site provider separately from the preference', async () => {

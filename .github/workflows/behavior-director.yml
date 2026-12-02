@@ -29,6 +29,12 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
+      - name: Lint JavaScript
+        run: npm run lint:check
+
+      - name: Check Android preparation script syntax
+        run: node --check scripts/prepare-android.mjs
+
       # The claim in spec v1.1 §7, proven by a script rather than by eyeball: with
       # behaviorEngine.enabled false, nothing in the engine's namespace is loaded,
       # imported or referenced outside the amended §7 allowlist.
@@ -53,6 +59,12 @@ jobs:
       # The same claims re-implemented independently, plus the fixture contract.
       - name: Behavior tests
         run: npx jest tests/behavior --ci
+
+      - name: Voice note recorder tests
+        run: npx jest tests/audio/voice-note-recorder.test.js --ci
+
+      - name: Full regression suite
+        run: npm run test:ci
 
       # B19's two automated audits. The third is docs/QA_CHECKLIST.md, which is a person
       # on a headset and cannot run here — which is exactly why the two that can, do,

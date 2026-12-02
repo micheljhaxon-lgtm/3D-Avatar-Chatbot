@@ -7,6 +7,7 @@ const T = require('../src/features/chat/ChatErrorText.js');
 describe('ChatErrorText', () => {
     afterEach(() => {
         delete window.NEXUS_CONNECTION_CHECK;
+        delete window.AppLanguage;
     });
 
     test('classifies the failures the chat actually sees', () => {
@@ -37,8 +38,16 @@ describe('ChatErrorText', () => {
             const s = T.describe(err);
             expect(s).toBeTruthy();
             expect(s).not.toMatch(/ob_secret|Bearer|<|>/);
-            expect(s).toMatch(/retry|Settings|pick/i);
+            expect(s).toMatch(/reintenta|revisa|selecciona|inténtalo|Ajustes/i);
         }
+    });
+
+    test('uses Spanish guidance by default and keeps English when selected', () => {
+        delete window.AppLanguage;
+        expect(T.describe({ status: 401 })).toMatch(/vuelve a vincularlo en Ajustes/);
+
+        window.AppLanguage = { code: 'en-US' };
+        expect(T.describe({ status: 401 })).toMatch(/pair it again in Settings/);
     });
 
     test('an unknown failure gets no sentence, so the bubble stays as it was', () => {

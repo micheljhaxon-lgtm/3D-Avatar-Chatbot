@@ -5,27 +5,21 @@
   "allowlistReferences": [
     {
       "file": "index.html",
-      "line": 1456,
+      "line": 1518,
       "guarded": true,
       "comment": false
     },
     {
       "file": "index.html",
-      "line": 1825,
+      "line": 1887,
       "guarded": true,
       "comment": false
     },
     {
       "file": "index.html",
-      "line": 1860,
+      "line": 1922,
       "guarded": true,
       "comment": false
-    },
-    {
-      "file": "src/main.js",
-      "line": 965,
-      "guarded": false,
-      "comment": true
     },
     {
       "file": "src/main.js",
@@ -35,33 +29,27 @@
     },
     {
       "file": "src/main.js",
-      "line": 977,
+      "line": 973,
+      "guarded": false,
+      "comment": true
+    },
+    {
+      "file": "src/main.js",
+      "line": 981,
       "guarded": true,
       "comment": true
     },
     {
       "file": "src/main.js",
-      "line": 994,
+      "line": 998,
       "guarded": true,
       "comment": false
     },
     {
       "file": "src/main.js",
-      "line": 995,
+      "line": 999,
       "guarded": true,
       "comment": false
-    },
-    {
-      "file": "src/main.js",
-      "line": 1008,
-      "guarded": true,
-      "comment": false
-    },
-    {
-      "file": "src/main.js",
-      "line": 1010,
-      "guarded": true,
-      "comment": true
     },
     {
       "file": "src/main.js",
@@ -71,43 +59,55 @@
     },
     {
       "file": "src/main.js",
-      "line": 1045,
-      "guarded": true,
-      "comment": false
-    },
-    {
-      "file": "src/main.js",
-      "line": 1048,
-      "guarded": true,
-      "comment": false
-    },
-    {
-      "file": "src/main.js",
-      "line": 1056,
+      "line": 1014,
       "guarded": true,
       "comment": true
     },
     {
       "file": "src/main.js",
-      "line": 1065,
+      "line": 1016,
       "guarded": true,
       "comment": false
     },
     {
       "file": "src/main.js",
-      "line": 1075,
+      "line": 1049,
+      "guarded": true,
+      "comment": false
+    },
+    {
+      "file": "src/main.js",
+      "line": 1052,
+      "guarded": true,
+      "comment": false
+    },
+    {
+      "file": "src/main.js",
+      "line": 1060,
       "guarded": true,
       "comment": true
     },
     {
       "file": "src/main.js",
-      "line": 1076,
+      "line": 1069,
       "guarded": true,
       "comment": false
     },
     {
       "file": "src/main.js",
-      "line": 5940,
+      "line": 1079,
+      "guarded": true,
+      "comment": true
+    },
+    {
+      "file": "src/main.js",
+      "line": 1080,
+      "guarded": true,
+      "comment": false
+    },
+    {
+      "file": "src/main.js",
+      "line": 6158,
       "guarded": false,
       "comment": true
     },
@@ -167,6 +167,6 @@
     "adult.available": true
   },
   "informational": {
-    "totalBootScripts": 155
+    "totalBootScripts": 158
   }
 }

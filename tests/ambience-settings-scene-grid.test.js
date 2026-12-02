@@ -187,11 +187,11 @@ describe('index.html — the container only, never the cards', () => {
     test('scenes are their own section, and the colours follow as the fallback', () => {
         // A17 split what used to be one VIEWPORT BACKGROUND section. The order is the claim:
         // the artwork is the subject and the five colours are what shows when there is none.
-        const scenesHeading = html.indexOf('>SCENES<');
+        const scenesHeading = html.indexOf('>ESCENAS<');
         const grid = html.indexOf('id="bg-scene-grid"');
-        const fallbackHeading = html.indexOf('FALLBACK BACKGROUND');
+        const fallbackHeading = html.indexOf('FONDO ALTERNATIVO');
         const colours = html.indexOf('id="bg-selector"');
-        const shadows = html.indexOf('SHADOWS');
+        const shadows = html.indexOf('SOMBRAS');
         expect(scenesHeading).toBeGreaterThan(-1);
         expect(scenesHeading).toBeLessThan(grid);
         expect(grid).toBeLessThan(fallbackHeading);

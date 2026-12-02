@@ -134,7 +134,9 @@
                 return [
                     'Built-in voices are installed in your operating system, not in this app.',
                     'Install a speech/TTS voice for your language in your system settings ' +
-                        '(on Linux this is usually the <code>espeak-ng</code> or <code>speech-dispatcher</code> package).',
+                        '(on Linux this is usually the <code>espeak-ng</code> ' +
+                        ((window.AppLanguage?.code || 'es-ES').startsWith('es') ? 'o' : 'or') +
+                        ' <code>speech-dispatcher</code> package).',
                     'Restart the browser, then tap <b>↻ Re-scan voices</b>.',
                 ];
         }
@@ -271,8 +273,9 @@
                 this._stepsHtml(p) +
                 '</div>' +
                 '<div data-vh="msg" style="margin-top:6px" hidden></div>' +
-                '<div style="margin-top:8px;opacity:.75">Prefer not to install anything? Switch <b>TTS ENGINE</b> to ' +
-                '<b>Piper</b> — it downloads its own voice and sounds the same on every device.</div>' +
+                '<div style="margin-top:8px;opacity:.75">Prefer not to install anything? Switch <b>TTS ENGINE</b> ' +
+                ((window.AppLanguage?.code || 'es-ES').startsWith('es') ? 'a' : 'to') +
+                ' <b>Piper</b> — it downloads its own voice and sounds the same on every device.</div>' +
                 '</div>'
             );
         },

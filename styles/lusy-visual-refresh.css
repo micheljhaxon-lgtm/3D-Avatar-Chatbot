@@ -1,0 +1,183 @@
+/* Lusy visual refresh — mobile-first companion interface.
+   Additive overrides: preserve the existing 3D renderer, avatar selection and chat handlers. */
+:root {
+  --lusy-violet: #a78bfa;
+  --lusy-lilac: #c4b5fd;
+  --lusy-glass: rgba(23, 18, 42, .58);
+}
+html, body { min-height: 100%; }
+body { background: #100d1d; }
+.topbar.glass-panel {
+  background: rgba(24, 18, 43, .62);
+  border-color: rgba(213, 194, 255, .14);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+}
+.avatar-card.glass-panel {
+  border-color: rgba(213, 194, 255, .12);
+  background: transparent;
+  box-shadow: none;
+}
+.avatar-preview-wrap {
+  background-color: #211b36;
+  background-image:
+    linear-gradient(180deg, rgba(24, 17, 42, .16), rgba(18, 13, 32, .48)),
+    url("../assets/ambient/lusy-bedroom.svg");
+  background-position: center;
+  background-size: cover;
+  background-repeat: no-repeat;
+}
+.avatar-preview-wrap::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  opacity: .72;
+  background:
+    linear-gradient(90deg, transparent 0 7%, rgba(255,255,255,.07) 7.2% 7.5%, transparent 7.7% 100%),
+    linear-gradient(180deg, transparent 0 62%, rgba(13,10,25,.34) 62.2% 100%),
+    radial-gradient(ellipse at 82% 20%, rgba(255,220,255,.17), transparent 24%);
+}
+.avatar-viewport { position: relative; z-index: 1; }
+.hud-corner { display: none; }
+.status-badge {
+  border: 1px solid rgba(220, 204, 255, .18);
+  border-radius: 999px;
+  background: rgba(28, 22, 46, .58);
+  color: #f1eaff;
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+}
+.avatar-footer {
+  border-color: rgba(220, 204, 255, .12);
+  background: rgba(18, 14, 31, .52);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+}
+.avatar-footer .emotion-trigger {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  border-color: rgba(220, 204, 255, .2);
+  background: rgba(255,255,255,.09);
+  color: #f5efff;
+}
+.chat-card.glass-panel {
+  border-color: rgba(220, 204, 255, .16);
+  background: rgba(24, 19, 40, .76);
+  box-shadow: 0 16px 50px rgba(0,0,0,.25);
+}
+.chat-card-header {
+  border-color: rgba(220, 204, 255, .12);
+}
+.chat-card-header .section-title {
+  color: #f2ebff;
+  letter-spacing: .04em;
+}
+.chat-input-shell {
+  background: rgba(24, 19, 40, .88);
+  border-color: rgba(220, 204, 255, .14);
+}
+.chat-input {
+  border-color: rgba(220, 204, 255, .18);
+  background: rgba(255,255,255,.08);
+  color: #fff;
+}
+.chat-input::placeholder { color: rgba(240,232,255,.62); }
+.voice-btn-compact {
+  border-color: rgba(220, 204, 255, .18);
+  background: rgba(167,139,250,.18);
+  color: #e9ddff;
+}
+.send-btn {
+  background: linear-gradient(135deg, #9b7be8, #7660c9);
+  border-color: transparent;
+}
+.chat-overlay-handle::before { background: rgba(225,211,255,.62); }
+.chat-overlay-toggle {
+  border-color: rgba(220,204,255,.18);
+  background: rgba(30,22,48,.72);
+  color: #eee5ff;
+}
+@media (max-width: 767px) and (orientation: portrait) {
+  html.is-mobile, html.is-mobile body { height: 100%; overflow: hidden; }
+  html.is-mobile .content-layout {
+    height: 100%;
+    min-height: 0;
+    padding: 0;
+    background: #151126;
+  }
+  html.is-mobile .avatar-panel { inset: 0; }
+  html.is-mobile .avatar-card {
+    border: 0;
+    border-radius: 0;
+    grid-template-rows: minmax(0, 1fr) auto;
+  }
+  html.is-mobile .avatar-preview-wrap {
+    min-height: 0;
+    border-radius: 0;
+  }
+  html.is-mobile .avatar-footer {
+    padding: 8px 18px calc(env(safe-area-inset-bottom, 0px) + 94px);
+    border: 0;
+    background: linear-gradient(180deg, transparent, rgba(16,12,29,.58));
+  }
+  html.is-mobile .avatar-footer-actions { justify-content: center; gap: 16px; }
+  html.is-mobile .chat-panel {
+    left: 12px;
+    right: 12px;
+    bottom: max(10px, env(safe-area-inset-bottom, 0px));
+    width: auto;
+    overflow: hidden;
+  }
+  html.is-mobile .chat-panel .chat-card {
+    border: 1px solid rgba(220,204,255,.2);
+    border-radius: 24px;
+    background: rgba(25,19,43,.78);
+    backdrop-filter: blur(22px);
+    -webkit-backdrop-filter: blur(22px);
+  }
+  html.is-mobile .chat-panel .chat-input-shell {
+    background: rgba(25,19,43,.88);
+    border-radius: 0 0 24px 24px;
+    padding: 8px 12px calc(env(safe-area-inset-bottom, 0px) + 10px);
+  }
+  html.is-mobile .chat-input-bar { grid-template-columns: 44px minmax(0,1fr) 48px; gap: 8px; }
+  html.is-mobile .voice-btn-compact,
+  html.is-mobile .send-btn { width: 44px; height: 44px; min-width: 44px; border-radius: 50%; }
+  html.is-mobile .send-btn-label { display: none; }
+  html.is-mobile .chat-input { height: 44px; border-radius: 24px; font-size: 16px; }
+  html.is-mobile .chat-overlay-handle { padding: 8px 0 5px; }
+  html.is-mobile .chat-overlay--expanded { height: min(68vh, 620px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .chat-panel, .chat-card, .avatar-footer, .emotion-trigger { transition: none !important; }
+}
+
+
+/* Voice-note recorder: independent from dictation and Lusy's speech output. */
+.chat-input-bar { grid-template-columns: 44px 44px minmax(0, 1fr) auto; }
+.voice-note-btn {
+  width:44px;height:44px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;
+  border:1px solid rgba(220,204,255,.2);background:rgba(244,114,182,.14);color:#f9a8d4;
+  cursor:pointer;padding:0;transition:background .2s ease,transform .2s ease;
+}
+.voice-note-btn:active { transform:scale(.94); }
+.voice-note-btn.is-recording { color:#fff;background:rgba(225,29,72,.82);border-color:rgba(255,180,195,.65);animation:lusyRecordPulse 1.2s ease-in-out infinite; }
+.voice-note-btn:disabled { opacity:.45;cursor:not-allowed; }
+.voice-note-preview { margin-top:10px;padding:12px;border:1px solid rgba(220,204,255,.18);border-radius:16px;background:rgba(255,255,255,.06); }
+.voice-note-preview-heading { display:flex;justify-content:space-between;gap:12px;margin-bottom:8px;color:#f2ebff;font-size:.85rem; }
+.voice-note-preview audio { display:block;width:100%;height:38px; }
+.voice-note-discard { margin-top:8px;border:0;border-radius:999px;padding:7px 12px;background:rgba(255,255,255,.1);color:#f2ebff;cursor:pointer; }
+@keyframes lusyRecordPulse { 50% { box-shadow:0 0 0 6px rgba(225,29,72,.16); } }
+@media (max-width:767px) {
+  html.is-mobile .chat-input-bar { grid-template-columns:42px 42px minmax(0,1fr) 44px;gap:6px; }
+  html.is-mobile .voice-note-btn { width:42px;height:42px; }
+}
+@media (prefers-reduced-motion:reduce) { .voice-note-btn.is-recording { animation:none; } }
+
+.voice-note-actions { display:flex; gap:8px; margin-top:8px; }
+.voice-note-send { border:0; border-radius:999px; padding:8px 14px; background:linear-gradient(135deg,#9b7be8,#7660c9); color:#fff; font-weight:600; cursor:pointer; }
+.voice-note-send:disabled { opacity:.5; cursor:wait; }
+.voice-note-actions .voice-note-discard { margin-top:0; }

@@ -302,6 +302,9 @@
             await this._storageReady;
             const primary = this._settings.provider;
             if (primary === LLMProvider.NONE) return this._getSimpleResponse(userMessage);
+            if (options.audio && primary !== LLMProvider.GEMINI) {
+                throw new Error('Las notas de voz requieren Gemini; el proveedor activo no recibe audio en esta integración.');
+            }
 
             const route = [primary];
             const fallback = this._settings.fallback || {};
@@ -1061,6 +1064,22 @@
                 role: message.role === 'assistant' ? 'model' : 'user',
                 parts: [{ text: typeof message.content === 'string' ? message.content : flattenContent(message.content) }],
             })).filter((message) => message.parts[0].text);
+            if (options.audio) {
+                const audio = options.audio;
+                const supportedMimeTypes = ['audio/webm', 'audio/mp4', 'audio/mpeg', 'audio/mp3', 'audio/wav', 'audio/ogg', 'audio/flac', 'audio/aac', 'audio/m4a', 'audio/mpga', 'audio/pcm'];
+                if (!supportedMimeTypes.includes(String(audio.mimeType || '').toLowerCase())) {
+                    throw new Error('Formato de audio no compatible con Gemini: ' + (audio.mimeType || 'desconocido'));
+                }
+                if (!/^[A-Za-z0-9+/]+=*$/.test(String(audio.data || ''))) {
+                    throw new Error('El archivo de audio no se pudo codificar correctamente.');
+                }
+                const lastTurn = contents[contents.length - 1];
+                if (!lastTurn || lastTurn.role !== 'user') {
+                    throw new Error('No se encontró el turno del usuario para adjuntar la nota de voz.');
+                }
+                if (audio.prompt) lastTurn.parts.push({ text: String(audio.prompt) });
+                lastTurn.parts.push({ inlineData: { mimeType: audio.mimeType, data: audio.data } });
+            }
             const body = {
                 contents,
                 generationConfig: { maxOutputTokens: this._tokenBudget(1200), temperature: 0.7 },

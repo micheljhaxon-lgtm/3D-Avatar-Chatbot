@@ -459,7 +459,7 @@ describe('the three recognizers switch through NEXUS_STT', () => {
         expect(order.every((i) => i > 0)).toBe(true);
         expect([...order].sort((a, b) => a - b)).toEqual(order);
         expect(order[0]).toBeGreaterThan(html.indexOf('src="src/wardrobe/WardrobeForgeSettings.js"'));
-        expect(html).toMatch(/<option value="wasm">On-device Whisper/);
+        expect(html).toMatch(/<option value="wasm">Whisper en el dispositivo/);
     });
 });
 
