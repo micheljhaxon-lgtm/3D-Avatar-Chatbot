@@ -1,4 +1,4 @@
-name: Lusy lockfile repair
+name: Lusy dependency and Android preparation check
 
 on:
   push:
@@ -10,7 +10,7 @@ permissions:
   contents: write
 
 jobs:
-  regenerate-lockfile:
+  validate-dependencies:
     if: github.actor != 'github-actions[bot]'
     runs-on: ubuntu-latest
     steps:
@@ -33,7 +33,13 @@ jobs:
           npm ci --ignore-scripts --no-audit --no-fund
           npm ls --depth=0
 
-      - name: Commit regenerated lockfile
+      - name: Prepare Android web assets and native bridges
+        run: npm run android:prepare
+
+      - name: Run project validation
+        run: npm run validate
+
+      - name: Commit regenerated lockfile if changed
         run: |
           if git diff --quiet -- package-lock.json; then
             echo "package-lock.json is already synchronized."
