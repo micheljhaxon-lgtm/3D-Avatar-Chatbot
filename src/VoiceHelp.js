@@ -134,7 +134,9 @@
                 return [
                     'Built-in voices are installed in your operating system, not in this app.',
                     'Install a speech/TTS voice for your language in your system settings ' +
-                        '(on Linux this is usually the <code>espeak-ng</code> or <code>speech-dispatcher</code> package).',
+                        '(on Linux this is usually the <code>espeak-ng</code> ' +
+                        ((window.AppLanguage?.code || 'es-ES').startsWith('es') ? 'o' : 'or') +
+                        ' <code>speech-dispatcher</code> package).',
                     'Restart the browser, then tap <b>↻ Re-scan voices</b>.',
                 ];
         }
