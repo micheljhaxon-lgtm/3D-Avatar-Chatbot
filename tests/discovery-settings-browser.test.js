@@ -168,7 +168,7 @@ describe('Discovery & Media standalone browser wiring', () => {
             'discovery-imageGenerator',
         ]);
         for (const select of selects) {
-            expect(select.options[0].textContent).toBe('Auto — recommended');
+            expect(select.options[0].textContent).toBe('Automático — recomendado');
             expect(select.value).toBe('auto');
         }
 
