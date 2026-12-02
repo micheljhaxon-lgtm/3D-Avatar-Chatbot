@@ -412,6 +412,17 @@
         },
 
         init() {
+            // One-time migration: older builds could persist the browser's English locale as the
+            // default. This Lusy release starts in Spanish; after this migration, later user
+            // selections are preserved on subsequent launches.
+            try {
+                if (localStorage.getItem('lusy_spanish_default_v1') !== '1') {
+                    localStorage.setItem('app_lang', 'es-ES');
+                    localStorage.setItem('speech_lang', 'es-ES');
+                    localStorage.setItem('lusy_spanish_default_v1', '1');
+                }
+            } catch (_) {}
+
             // Populate the GENERAL dropdown.
             const sel = document.getElementById('app-language');
             if (sel && !sel.options.length) {
