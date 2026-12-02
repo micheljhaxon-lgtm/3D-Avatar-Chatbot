@@ -7,12 +7,14 @@ describe('Discovery & Media standalone browser wiring', () => {
         document.head.innerHTML = '';
         document.body.innerHTML = '';
         window.__NEXUS_DISCOVERY_SETTINGS_NOAUTO__ = true;
+        window.AppLanguage = { code: 'es-ES' };
         window.NEXUS_BD_ENABLED = false;
         delete window.NEXUS_BD;
     });
 
     afterEach(() => {
         delete window.__NEXUS_DISCOVERY_SETTINGS_NOAUTO__;
+        delete window.AppLanguage;
         delete window.NEXUS_BD_ENABLED;
         for (const key of [
             'NEXUS_RESEARCH_SOURCE',
