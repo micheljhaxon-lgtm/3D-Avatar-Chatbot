@@ -60,6 +60,9 @@ jobs:
       - name: Voice note recorder tests
         run: npx jest tests/audio/voice-note-recorder.test.js --ci
 
+      - name: Full regression suite
+        run: npm run test:ci
+
       # B19's two automated audits. The third is docs/QA_CHECKLIST.md, which is a person
       # on a headset and cannot run here — which is exactly why the two that can, do,
       # on every push rather than once before a release.
