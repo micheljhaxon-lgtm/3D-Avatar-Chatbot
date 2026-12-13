@@ -56,6 +56,7 @@ const SKIP_DIRS = new Set([
     'scripts',
     'config',
     '.github',
+    'www', // Capacitor-generated web output; source parity scans must not inspect build artifacts.
 ]);
 
 const SCAN_EXTENSIONS = ['.js', '.mjs', '.html', '.json'];
