@@ -3970,7 +3970,7 @@ async function saveSettings() {
                     base_url: baseUrl || 'http://localhost:11434',
                     model: model || 'llama3',
                 };
-            } else if (['gemini', 'openrouter', 'deepseek', 'groq', 'custom'].includes(provider)) {
+            } else if (['gemini', 'openrouter', 'deepseek', 'groq', 'nvidia', 'custom'].includes(provider)) {
                 patch[provider] = {
                     api_key: apiKey,
                     model: model,
