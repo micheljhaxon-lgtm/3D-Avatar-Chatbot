@@ -172,8 +172,45 @@
 
     /* ── Keyboard awareness via visualViewport ── */
     var stateBeforeKeyboard = null;
+    var keyboardShell = null;
+    var stableAppHeight = 0;
+
+    // Keep the avatar stage at its pre-keyboard height. Android WebView may resize
+    // the layout viewport when the soft keyboard opens; without this lock the
+    // canvas parent changes size and the same camera pose appears to jump/zoom.
+    function updateKeyboardLayout() {
+        if (!keyboardShell || !stableAppHeight) return;
+        var vv = window.visualViewport;
+        var visibleBottom = vv ? vv.height + (vv.offsetTop || 0) : window.innerHeight;
+        var keyboardInset = Math.max(0, Math.round(stableAppHeight - visibleBottom));
+        keyboardShell.style.setProperty('--nexus-stable-app-height', stableAppHeight + 'px');
+        keyboardShell.style.setProperty('--nexus-keyboard-inset', keyboardInset + 'px');
+        panel.style.bottom = keyboardInset + 'px';
+    }
+
+    function lockKeyboardLayout() {
+        keyboardShell = document.querySelector('.app-shell');
+        if (!keyboardShell) return;
+        var rect = keyboardShell.getBoundingClientRect();
+        stableAppHeight = Math.round(rect.height || keyboardShell.clientHeight || window.innerHeight);
+        if (!stableAppHeight) return;
+        keyboardShell.classList.add('nexus-keyboard-locked');
+        updateKeyboardLayout();
+    }
+
+    function unlockKeyboardLayout() {
+        if (keyboardShell) {
+            keyboardShell.classList.remove('nexus-keyboard-locked');
+            keyboardShell.style.removeProperty('--nexus-stable-app-height');
+            keyboardShell.style.removeProperty('--nexus-keyboard-inset');
+        }
+        if (panel) panel.style.bottom = '';
+        keyboardShell = null;
+        stableAppHeight = 0;
+    }
 
     function onViewportResize() {
+        updateKeyboardLayout();
         if (!window.visualViewport) return;
         var ratio = window.visualViewport.height / window.innerHeight;
 
@@ -299,18 +336,24 @@
             html.classList.toggle('nexus-keyboard-open', textFieldFocused);
             if (textFieldFocused) {
                 if (stateBeforeKeyboard === null) stateBeforeKeyboard = currentState;
+                lockKeyboardLayout();
                 applyState(STATE_COLLAPSED);
             }
         });
         document.addEventListener('focusout', function () {
             // The next focusin (if focus moves to another field) sets it again.
             html.classList.remove('nexus-keyboard-open');
+            unlockKeyboardLayout();
         });
 
         // Orientation / resize
-        window.addEventListener('orientationchange', onOrientationChange);
+        window.addEventListener('orientationchange', function () {
+            unlockKeyboardLayout();
+            onOrientationChange();
+        });
         window.addEventListener('resize', function () {
             recalcHeights();
+            updateKeyboardLayout();
         });
 
         console.log('[MobileChatOverlay] Overlay chat active — fullscreen avatar mode.');
