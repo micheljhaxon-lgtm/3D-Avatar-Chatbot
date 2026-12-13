@@ -354,7 +354,13 @@
                 return this._chatOllaBridge(userMessage, systemPrompt, history, options);
             if (provider === LLMProvider.GEMINI) return this._chatGemini(userMessage, systemPrompt, history, options);
             if (
-                [LLMProvider.OPENROUTER, LLMProvider.DEEPSEEK, LLMProvider.GROQ, LLMProvider.NVIDIA, LLMProvider.CUSTOM].includes(provider)
+                [
+                    LLMProvider.OPENROUTER,
+                    LLMProvider.DEEPSEEK,
+                    LLMProvider.GROQ,
+                    LLMProvider.NVIDIA,
+                    LLMProvider.CUSTOM,
+                ].includes(provider)
             ) {
                 return this._chatCompatible(provider, userMessage, systemPrompt, history, options);
             }
@@ -2300,14 +2306,23 @@
 
         _stripSecrets(settings) {
             const copy = JSON.parse(JSON.stringify(settings || {}));
-            ['openai', 'claude', 'watsonx', 'ollabridge', 'gemini', 'openrouter', 'deepseek', 'groq', 'nvidia', 'custom'].forEach(
-                (key) => {
-                    if (copy[key]) {
-                        if ('api_key' in copy[key]) copy[key].api_key = '';
-                        if ('pair_token' in copy[key]) copy[key].pair_token = '';
-                    }
+            [
+                'openai',
+                'claude',
+                'watsonx',
+                'ollabridge',
+                'gemini',
+                'openrouter',
+                'deepseek',
+                'groq',
+                'nvidia',
+                'custom',
+            ].forEach((key) => {
+                if (copy[key]) {
+                    if ('api_key' in copy[key]) copy[key].api_key = '';
+                    if ('pair_token' in copy[key]) copy[key].pair_token = '';
                 }
-            );
+            });
             return copy;
         }
 
