@@ -21,7 +21,10 @@ function flush() {
 function mountMobileChat() {
     document.documentElement.className = 'is-mobile';
     document.body.innerHTML = `
-        <section class="chat-panel">
+        <div class="app-shell">
+          <main class="content-layout">
+            <section class="avatar-panel"><div class="avatar-viewport"></div></section>
+            <section class="chat-panel">
             <button id="chat-overlay-handle" type="button">handle</button>
             <button id="chat-overlay-toggle" type="button">toggle</button>
             <main class="chat-main">
@@ -41,7 +44,9 @@ function mountMobileChat() {
                 </div>
             </main>
             <div class="chat-input-shell"><input id="speech-text" /></div>
-        </section>
+            </section>
+          </main>
+        </div>
     `;
 }
 
@@ -131,6 +136,39 @@ describe('Mobile chat remains authoritative during Scene Tale', () => {
         MobileMode.sync(document.getElementById(MobileMode.HUD_ID));
         expect(panel.classList.contains('chat-overlay--collapsed')).toBe(false);
         expect(panel.classList.contains('chat-overlay--expanded')).toBe(false);
+    });
+
+    test('keyboard focus locks the avatar stage and lifts the floating chat above the keyboard', async () => {
+        const visualViewport = {
+            height: 400,
+            offsetTop: 0,
+            addEventListener: jest.fn(),
+            removeEventListener: jest.fn(),
+        };
+        Object.defineProperty(window, 'visualViewport', {
+            configurable: true,
+            value: visualViewport,
+        });
+
+        await bootOriginalOverlay();
+        const shell = document.querySelector('.app-shell');
+        const panel = document.querySelector('.chat-panel');
+        const input = document.getElementById('speech-text');
+
+        input.dispatchEvent(new FocusEvent('focusin', { bubbles: true }));
+        expect(shell.classList.contains('nexus-keyboard-locked')).toBe(true);
+        expect(shell.style.getPropertyValue('--nexus-stable-app-height')).toBe('844px');
+        expect(panel.style.bottom).toBe('444px');
+
+        visualViewport.height = 300;
+        visualViewport.dispatchEvent?.(new Event('resize'));
+        window.visualViewport.dispatchEvent(new Event('resize'));
+        expect(panel.style.bottom).toBe('544px');
+
+        input.dispatchEvent(new FocusEvent('focusout', { bubbles: true }));
+        expect(shell.classList.contains('nexus-keyboard-locked')).toBe(false);
+        expect(shell.style.getPropertyValue('--nexus-stable-app-height')).toBe('');
+        expect(panel.style.bottom).toBe('');
     });
 
     test('Scene Tale CSS never targets the dropdown handle or core chat-panel geometry', () => {
