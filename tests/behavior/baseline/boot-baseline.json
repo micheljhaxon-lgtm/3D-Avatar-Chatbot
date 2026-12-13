@@ -5,109 +5,109 @@
   "allowlistReferences": [
     {
       "file": "index.html",
-      "line": 1456,
+      "line": 1561,
       "guarded": true,
       "comment": false
     },
     {
       "file": "index.html",
-      "line": 1825,
+      "line": 1930,
       "guarded": true,
       "comment": false
     },
     {
       "file": "index.html",
-      "line": 1860,
+      "line": 1965,
       "guarded": true,
       "comment": false
     },
     {
       "file": "src/main.js",
-      "line": 965,
+      "line": 971,
       "guarded": false,
       "comment": true
     },
     {
       "file": "src/main.js",
-      "line": 969,
+      "line": 975,
       "guarded": false,
       "comment": true
     },
     {
       "file": "src/main.js",
-      "line": 977,
+      "line": 983,
       "guarded": true,
       "comment": true
     },
     {
       "file": "src/main.js",
-      "line": 994,
+      "line": 1000,
       "guarded": true,
       "comment": false
     },
     {
       "file": "src/main.js",
-      "line": 995,
+      "line": 1001,
       "guarded": true,
       "comment": false
     },
     {
       "file": "src/main.js",
-      "line": 1008,
+      "line": 1014,
       "guarded": true,
       "comment": false
     },
     {
       "file": "src/main.js",
-      "line": 1010,
+      "line": 1016,
       "guarded": true,
       "comment": true
     },
     {
       "file": "src/main.js",
-      "line": 1012,
+      "line": 1018,
       "guarded": true,
       "comment": false
     },
     {
       "file": "src/main.js",
-      "line": 1045,
+      "line": 1051,
       "guarded": true,
       "comment": false
     },
     {
       "file": "src/main.js",
-      "line": 1048,
+      "line": 1054,
       "guarded": true,
       "comment": false
     },
     {
       "file": "src/main.js",
-      "line": 1056,
+      "line": 1062,
       "guarded": true,
       "comment": true
     },
     {
       "file": "src/main.js",
-      "line": 1065,
+      "line": 1071,
       "guarded": true,
       "comment": false
     },
     {
       "file": "src/main.js",
-      "line": 1075,
+      "line": 1081,
       "guarded": true,
       "comment": true
     },
     {
       "file": "src/main.js",
-      "line": 1076,
+      "line": 1082,
       "guarded": true,
       "comment": false
     },
     {
       "file": "src/main.js",
-      "line": 5940,
+      "line": 6090,
       "guarded": false,
       "comment": true
     },
