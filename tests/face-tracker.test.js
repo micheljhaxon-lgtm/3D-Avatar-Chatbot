@@ -288,6 +288,27 @@ describe('FaceTracker', () => {
     });
 
     describe('start()', () => {
+        test('falls back to the CPU delegate when GPU initialization is unavailable', async () => {
+            const create = global.__MOCK_FACE_LANDMARKER_CLASS__.createFromOptions;
+            create.mockRejectedValueOnce(new Error('GPU delegate unavailable')).mockResolvedValueOnce({
+                detectForVideo: mockDetectForVideo,
+            });
+
+            await window.NEXUS_FACE_TRACKER.start();
+
+            expect(create).toHaveBeenNthCalledWith(
+                1,
+                expect.anything(),
+                expect.objectContaining({ baseOptions: expect.objectContaining({ delegate: 'GPU' }) })
+            );
+            expect(create).toHaveBeenNthCalledWith(
+                2,
+                expect.anything(),
+                expect.objectContaining({ baseOptions: expect.objectContaining({ delegate: 'CPU' }) })
+            );
+            window.NEXUS_FACE_TRACKER.stop();
+        });
+
         test('should request webcam access', async () => {
             await window.NEXUS_FACE_TRACKER.start();
             expect(navigator.mediaDevices.getUserMedia).toHaveBeenCalledWith(
