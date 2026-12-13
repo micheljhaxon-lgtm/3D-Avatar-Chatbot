@@ -412,16 +412,38 @@
         // Cache resolved fileset for HandTracker
         global.__MEDIAPIPE_FILESET__ = filesetResolver;
 
-        _faceLandmarker = await FaceLandmarker.createFromOptions(filesetResolver, {
+        const options = {
             baseOptions: {
                 modelAssetPath: FACE_LANDMARKER_MODEL,
-                delegate: 'GPU',
             },
             outputFaceBlendshapes: true,
             outputFacialTransformationMatrixes: true,
             runningMode: 'VIDEO',
             numFaces: 1,
-        });
+        };
+
+        // Prefer GPU for responsive tracking, but some Android WebViews and devices
+        // cannot initialize the MediaPipe GPU delegate. Retry on CPU rather than
+        // leaving a working camera unusable on those devices.
+        try {
+            _faceLandmarker = await FaceLandmarker.createFromOptions(filesetResolver, {
+                ...options,
+                baseOptions: { ...options.baseOptions, delegate: 'GPU' },
+            });
+        } catch (gpuError) {
+            console.warn('[FaceTracker] GPU delegate unavailable; retrying with CPU:', gpuError);
+            try {
+                _faceLandmarker = await FaceLandmarker.createFromOptions(filesetResolver, {
+                    ...options,
+                    baseOptions: { ...options.baseOptions, delegate: 'CPU' },
+                });
+            } catch (cpuError) {
+                cpuError.message =
+                    'MediaPipe could not initialize with GPU or CPU. ' +
+                    (cpuError.message || gpuError.message || 'Unknown initialization error');
+                throw cpuError;
+            }
+        }
 
         console.log('[FaceTracker] MediaPipe FaceLandmarker initialized');
     }
