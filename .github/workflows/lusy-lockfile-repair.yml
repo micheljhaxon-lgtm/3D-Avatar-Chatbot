@@ -22,7 +22,7 @@ jobs:
       - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: "22"
+          node-version: "24"
           cache: npm
 
       - name: Regenerate package lock
@@ -42,10 +42,21 @@ jobs:
       - name: Synchronize Capacitor Android
         run: npx cap sync android
 
+      - name: Apply formatting fixes identified by CI
+        run: |
+          npx prettier --write \
+            index.html \
+            src/AppLanguage.js \
+            src/LLMManager.js \
+            src/main.js \
+            src/MobileChatOverlay.js \
+            src/native/LusyNativeTTS.js \
+            src/native/LusySecureStorage.js
+
       - name: Run project validation
         run: npm run validate
 
-      - name: Record successful validation and commit generated lockfile
+      - name: Record successful validation and commit generated changes
         run: |
           mkdir -p validation
           cat > validation/ci-status.txt <<'EOF'
@@ -56,12 +67,13 @@ jobs:
           - npm run android:prepare
           - npx cap add android
           - npx cap sync android
-          - npm run validate
+          - Prettier formatting for the seven files flagged by CI
+          - npm run validate (lint, formatting and tests)
           The Android platform directory is generated in CI and is not committed.
           EOF
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add package-lock.json validation/ci-status.txt
+          git add package-lock.json validation/ci-status.txt index.html src/AppLanguage.js src/LLMManager.js src/main.js src/MobileChatOverlay.js src/native/LusyNativeTTS.js src/native/LusySecureStorage.js
           if git diff --cached --quiet; then
             echo "No generated changes to commit."
             exit 0
