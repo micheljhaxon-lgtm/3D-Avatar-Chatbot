@@ -53,6 +53,9 @@ jobs:
             src/native/LusyNativeTTS.js \
             src/native/LusySecureStorage.js
 
+      - name: Remove generated web assets before source-only tests
+        run: rm -rf www
+
       - name: Run project validation
         run: npm run validate
 
