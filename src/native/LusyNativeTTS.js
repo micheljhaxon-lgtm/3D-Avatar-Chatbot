@@ -49,6 +49,7 @@ async function speak(text, options = {}) {
     await ensureRangeListener();
 
     const voices = await getVoices();
+    if (session !== speechSession) return;
     const lang = options.lang || 'es-ES';
     const preferredURI = options.voiceURI || '';
     let voiceIndex = preferredURI
