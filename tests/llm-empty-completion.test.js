@@ -204,16 +204,16 @@ describe('NVIDIA Nemotron compatibility', () => {
 
 describe('Android secure storage and Gemini authentication', () => {
     afterEach(() => {
-        delete window.LusyIsNative;
-        delete window.LusySecureStorage;
+        delete global.LusyIsNative;
+        delete global.LusySecureStorage;
         mgr._storageReady = Promise.resolve();
         mgr._savePromise = Promise.resolve();
         mgr._secureStorageError = null;
     });
 
     test('does not send provider requests when Android secure storage initialization fails', async () => {
-        window.LusyIsNative = true;
-        window.LusySecureStorage = {};
+        global.LusyIsNative = true;
+        global.LusySecureStorage = {};
         mgr._settings.provider = 'gemini';
         mgr._settings.fallback = { enabled: false };
         mgr._storageReady = Promise.reject(new Error('Keystore unavailable'));
@@ -225,7 +225,8 @@ describe('Android secure storage and Gemini authentication', () => {
     });
 
     test('does not send provider requests when secure credential saving fails', async () => {
-        window.LusyIsNative = true;
+        global.LusyIsNative = true;
+        global.LusySecureStorage = {};
         mgr._settings.provider = 'gemini';
         mgr._settings.fallback = { enabled: false };
         mgr._storageReady = Promise.resolve();
