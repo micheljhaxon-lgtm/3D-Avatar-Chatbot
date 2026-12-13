@@ -456,19 +456,20 @@
         'BOOTING...': 'INICIANDO...',
         'Cargando avatares...': 'Cargando avatares...',
         '3D Not Available': '3D no disponible',
-        'Your browser does not support WebGL. The chat is still fully functional below.': 'Tu navegador no es compatible con WebGL. El chat sigue funcionando.',
-        'READY': 'LISTA',
-        'CONVERSATION': 'CONVERSACIÓN',
+        'Your browser does not support WebGL. The chat is still fully functional below.':
+            'Tu navegador no es compatible con WebGL. El chat sigue funcionando.',
+        READY: 'LISTA',
+        CONVERSATION: 'CONVERSACIÓN',
         'No transmissions recorded': 'Todavía no hay mensajes',
         'System voice standby': 'Sistema de voz en espera',
         'ACTIVATE VOICE': 'ACTIVAR VOZ',
         'HomePilot v2.0': 'Lusy v1.0',
         'Avatar Manager': 'Gestor de avatares',
         'Upload Custom Avatar': 'Subir avatar personalizado',
-        'CONFIGURATION': 'CONFIGURACIÓN',
+        CONFIGURATION: 'CONFIGURACIÓN',
         'Voice & Speech': 'Voz y habla',
-        'HELP': 'AYUDA',
-        'About': 'Acerca de',
+        HELP: 'AYUDA',
+        About: 'Acerca de',
         'System Online': 'Sistema conectado',
         'SYSTEM CONFIGURATION': 'CONFIGURACIÓN DEL SISTEMA',
         'AI PROVIDER': 'PROVEEDOR DE IA',
@@ -477,88 +478,100 @@
         'API Key': 'Clave API',
         'Local Trust': 'Confianza local',
         'Paired — no code needed': 'Vinculado: no se necesita código',
-        'Unpair': 'Desvincular',
-        'Pair': 'Vincular',
+        Unpair: 'Desvincular',
+        Pair: 'Vincular',
         'WATSONX PROJECT ID': 'ID DEL PROYECTO WATSONX',
         'BASE API URL': 'URL BASE DE LA API',
-        'MODEL': 'MODELO',
+        MODEL: 'MODELO',
         'Select a model...': 'Selecciona un modelo...',
         'Fetch Models': 'Buscar modelos',
         'Backup order (highest priority first)': 'Orden de respaldo (primero el de mayor prioridad)',
         'Provider that answered: not yet available': 'Proveedor que respondió: todavía no disponible',
         'TEST CONNECTION': 'PROBAR CONEXIÓN',
-        'SPEECH': 'VOZ',
-        'LANGUAGE': 'IDIOMA',
+        SPEECH: 'VOZ',
+        LANGUAGE: 'IDIOMA',
         'English (US)': 'Inglés (EE. UU.)',
         'English (UK)': 'Inglés (Reino Unido)',
         'PREFERENCIA DE VOZ': 'PREFERENCIA DE VOZ',
-        'Any': 'Cualquiera',
+        Any: 'Cualquiera',
         'Prefer Male': 'Preferir voz masculina',
         'Auto (best match)': 'Automático (mejor coincidencia)',
         'PIPER VOICE': 'VOZ DE PIPER',
-        'VOICE': 'VOZ',
-        'RATE': 'VELOCIDAD',
-        'PITCH': 'TONO',
+        VOICE: 'VOZ',
+        RATE: 'VELOCIDAD',
+        PITCH: 'TONO',
         'TEST VOICE': 'PROBAR VOZ',
         'OPENAI WHISPER MODEL': 'MODELO WHISPER DE OPENAI',
         'OPENAI API KEY (Optional)': 'CLAVE API DE OPENAI (OPCIONAL)',
-        'Leave empty to use the main OpenAI API key above': 'Déjalo vacío para usar la clave principal de OpenAI indicada arriba',
+        'Leave empty to use the main OpenAI API key above':
+            'Déjalo vacío para usar la clave principal de OpenAI indicada arriba',
         'GOOGLE CLOUD API KEY': 'CLAVE API DE GOOGLE CLOUD',
         'Latest Long (Best Quality)': 'Último modelo largo (mejor calidad)',
         'Latest Short (Low Latency)': 'Último modelo corto (menor latencia)',
         'Show interim results (real-time)': 'Mostrar resultados parciales (en tiempo real)',
         'Show confidence notifications': 'Mostrar avisos de confianza',
-        'Display transcription confidence messages after each voice input': 'Mostrar la confianza de la transcripción después de cada entrada de voz',
+        'Display transcription confidence messages after each voice input':
+            'Mostrar la confianza de la transcripción después de cada entrada de voz',
         'TEST SPEECH RECOGNITION': 'PROBAR RECONOCIMIENTO DE VOZ',
         'Together — watch, listen and focus with her': 'Juntos: mira, escucha y concéntrate con Lusy',
-        'Calm mode — dim the interface while something is playing': 'Modo tranquilo: atenúa la interfaz mientras se reproduce contenido',
+        'Calm mode — dim the interface while something is playing':
+            'Modo tranquilo: atenúa la interfaz mientras se reproduce contenido',
         'Scene ambience — let her change where you both are': 'Ambiente de escena: cambia el entorno de los dos',
         'HOMEPILOT SESSION URL': 'URL DE SESIÓN DE HOMEPILOT',
         'Use microphone with HomePilot': 'Usar el micrófono con HomePilot',
         'Cinematic FX (legacy)': 'Efectos cinematográficos (antiguo)',
         'Keep the ground under her feet': 'Mantener el suelo bajo sus pies',
-        'No scenes are installed. The fallback colour below is what you will see.': 'No hay escenas instaladas. Se mostrará el color alternativo de abajo.',
-        'Black': 'Negro',
+        'No scenes are installed. The fallback colour below is what you will see.':
+            'No hay escenas instaladas. Se mostrará el color alternativo de abajo.',
+        Black: 'Negro',
         'Dark Blue': 'Azul oscuro',
-        'Gray': 'Gris',
-        'Light': 'Claro',
-        'White': 'Blanco',
-        'SHADOWS': 'SOMBRAS',
-        'PMREM probe reflections (adds subtle material reflections)': 'Reflejos PMREM (añade reflejos sutiles a los materiales)',
+        Gray: 'Gris',
+        Light: 'Claro',
+        White: 'Blanco',
+        SHADOWS: 'SOMBRAS',
+        'PMREM probe reflections (adds subtle material reflections)':
+            'Reflejos PMREM (añade reflejos sutiles a los materiales)',
         'Bloom Emissive glow on bright areas': 'Bloom: resplandor en las zonas brillantes',
-        'SSAO Screen-space ambient occlusion (depth shading in creases)': 'SSAO: sombras de profundidad en pliegues y esquinas',
-        'ACES Tone Mapping Cinematic contrast curve (off = flat Linear for VRoid-style)': 'Mapeo de tonos ACES: contraste cinematográfico',
-        'Movement': 'Movimiento',
-        'Lets her walk toward or away from you. Walking is still rough on desktop — VR only is recommended.': 'Permite que Lusy camine hacia ti o se aleje. En escritorio puede ser inestable; se recomienda usarlo en VR.',
+        'SSAO Screen-space ambient occlusion (depth shading in creases)':
+            'SSAO: sombras de profundidad en pliegues y esquinas',
+        'ACES Tone Mapping Cinematic contrast curve (off = flat Linear for VRoid-style)':
+            'Mapeo de tonos ACES: contraste cinematográfico',
+        Movement: 'Movimiento',
+        'Lets her walk toward or away from you. Walking is still rough on desktop — VR only is recommended.':
+            'Permite que Lusy camine hacia ti o se aleje. En escritorio puede ser inestable; se recomienda usarlo en VR.',
         'Off — gestures only': 'Desactivado: solo gestos',
         'VR only (recommended)': 'Solo VR (recomendado)',
-        'Everywhere': 'En todas partes',
+        Everywhere: 'En todas partes',
         'Show live telemetry overlay': 'Mostrar datos del sistema en tiempo real',
-        'Show a mic + text bar in the companion window so you can talk to the avatar': 'Mostrar micrófono y campo de texto en la ventana auxiliar para hablar con el avatar',
+        'Show a mic + text bar in the companion window so you can talk to the avatar':
+            'Mostrar micrófono y campo de texto en la ventana auxiliar para hablar con el avatar',
         'Conversation window': 'Ventana de conversación',
-        'Show the full conversation transcript inside the companion window (default off)': 'Mostrar toda la conversación en la ventana auxiliar (desactivado por defecto)',
+        'Show the full conversation transcript inside the companion window (default off)':
+            'Mostrar toda la conversación en la ventana auxiliar (desactivado por defecto)',
         'Reply subtitles': 'Subtítulos de respuesta',
-        'Caption the avatar\'s latest reply over the floating window': 'Mostrar la última respuesta del avatar como subtítulo',
+        "Caption the avatar's latest reply over the floating window":
+            'Mostrar la última respuesta del avatar como subtítulo',
         'Transparent background': 'Fondo transparente',
-        'Float the avatar with no window background (shows what\'s behind it)': 'Mostrar el avatar sin fondo de ventana',
+        "Float the avatar with no window background (shows what's behind it)": 'Mostrar el avatar sin fondo de ventana',
         'Reset to defaults': 'Restablecer valores predeterminados',
         'FACE TRACKING': 'SEGUIMIENTO FACIAL',
         'Choose how the avatar reacts to your webcam feed.': 'Elige cómo reacciona el avatar a la cámara.',
         'TRACKING MODE': 'MODO DE SEGUIMIENTO',
-        'Imitate': 'Imitar',
+        Imitate: 'Imitar',
         'Avatar mirrors your expressions': 'El avatar imita tus expresiones',
-        'Follow': 'Seguir',
+        Follow: 'Seguir',
         'Avatar watches & follows you': 'El avatar te observa y te sigue',
         'Independent Eye Blink': 'Parpadeo independiente de los ojos',
-        'Track left/right eyes separately (winking). Off = synced blink like VRoid Hub.': 'Controla cada ojo por separado (guiños). Desactivado: parpadeo sincronizado.',
+        'Track left/right eyes separately (winking). Off = synced blink like VRoid Hub.':
+            'Controla cada ojo por separado (guiños). Desactivado: parpadeo sincronizado.',
         'Per-Bone Intensity Overrides': 'Ajustes de intensidad por hueso',
         'APPLY LIVE': 'APLICAR',
         'RESET DEFAULTS': 'RESTABLECER',
-        'CANCEL': 'CANCELAR',
-        'SAVE': 'GUARDAR',
-        'ABOUT': 'ACERCA DE',
+        CANCEL: 'CANCELAR',
+        SAVE: 'GUARDAR',
+        ABOUT: 'ACERCA DE',
         'HOMEPILOT ENTERPRISE 3D AVATAR PLATFORM v2.0.0': 'LUSY · ASISTENTE VIRTUAL 3D',
-        'AVATARS': 'AVATARES',
+        AVATARS: 'AVATARES',
         'AI PROVIDERS': 'PROVEEDORES DE IA',
         'WEBXR READY': 'WEBXR LISTO',
         'VOICE ENGINE': 'MOTOR DE VOZ',
@@ -566,8 +579,8 @@
         'EXIT AR': 'SALIR DE AR',
         'Point at a surface': 'Apunta a una superficie',
         'TAP TO PLACE': 'TOCA PARA COLOCAR',
-        'RESIZE': 'CAMBIAR TAMAÑO',
-        'SEND': 'ENVIAR',
+        RESIZE: 'CAMBIAR TAMAÑO',
+        SEND: 'ENVIAR',
         'Open menu': 'Abrir menú',
         'Close menu': 'Cerrar menú',
         'Close settings': 'Cerrar ajustes',
@@ -575,7 +588,7 @@
         'Pose Studio & Emotions': 'Estudio de poses y emociones',
         'Switch Avatar': 'Cambiar avatar',
         'Change chat size': 'Cambiar tamaño del chat',
-        'Conversation': 'Conversación',
+        Conversation: 'Conversación',
         'Voice input': 'Entrada por voz',
         'Write your message...': 'Escribe tu mensaje...',
         'Write a message': 'Escribe un mensaje',
@@ -584,16 +597,18 @@
         'Enter pairing code...': 'Introduce el código de vinculación...',
         'Project ID...': 'ID del proyecto...',
         'Fetch latest available models from the API': 'Buscar los modelos disponibles en la API',
-        'Send one short prompt to the selected provider and show the reply': 'Enviar una consulta breve al proveedor seleccionado y mostrar la respuesta',
+        'Send one short prompt to the selected provider and show the reply':
+            'Enviar una consulta breve al proveedor seleccionado y mostrar la respuesta',
         'Uses main API key if empty': 'Si está vacío, se usa la clave API principal',
         'Your Google Cloud API key': 'Tu clave API de Google Cloud',
-        'Ask something...': 'Pregúntame algo...'
+        'Ask something...': 'Pregúntame algo...',
     };
 
     function applySpanishUI() {
         if (!/^es(?:-|$)/i.test(AppLanguage.code)) return;
         const entries = Object.entries(SPANISH_UI).sort((a, b) => b[0].length - a[0].length);
-        const skip = 'script,style,textarea,input,option, .chat-history, .chat-message, .chat-input, [contenteditable="true"]';
+        const skip =
+            'script,style,textarea,input,option, .chat-history, .chat-message, .chat-input, [contenteditable="true"]';
         const replace = (value) => {
             let out = value;
             for (const [from, to] of entries) {
@@ -607,7 +622,7 @@
                 const parent = node.parentElement;
                 if (!parent || parent.closest(skip)) return NodeFilter.FILTER_REJECT;
                 return NodeFilter.FILTER_ACCEPT;
-            }
+            },
         });
         const nodes = [];
         while (walker.nextNode()) nodes.push(walker.currentNode);
@@ -632,8 +647,11 @@
         if (spanishObserver || !document.body) return;
         spanishObserver = new MutationObserver(() => applySpanishUI());
         spanishObserver.observe(document.body, {
-            subtree: true, childList: true, characterData: true,
-            attributes: true, attributeFilter: ['placeholder', 'title', 'aria-label']
+            subtree: true,
+            childList: true,
+            characterData: true,
+            attributes: true,
+            attributeFilter: ['placeholder', 'title', 'aria-label'],
         });
     }
 

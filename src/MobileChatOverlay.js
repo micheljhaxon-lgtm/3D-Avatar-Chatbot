@@ -229,9 +229,17 @@
                 stateBeforeKeyboard = null;
                 return true;
             },
-            expand: function () { applyState(STATE_EXPANDED); return true; },
-            collapse: function () { applyState(STATE_COLLAPSED); return true; },
-            getState: function () { return currentState; }
+            expand: function () {
+                applyState(STATE_EXPANDED);
+                return true;
+            },
+            collapse: function () {
+                applyState(STATE_COLLAPSED);
+                return true;
+            },
+            getState: function () {
+                return currentState;
+            },
         };
 
         // Chevron tap

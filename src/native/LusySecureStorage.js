@@ -13,9 +13,7 @@ const PREFIX_READY = SecureStorage.setKeyPrefix('lusy_');
 
 function assertAndroid() {
     if (!Capacitor.isNativePlatform() || Capacitor.getPlatform() !== 'android') {
-        throw new Error(
-            'Lusy secure storage is available only inside the native Android app.'
-        );
+        throw new Error('Lusy secure storage is available only inside the native Android app.');
     }
 }
 
@@ -65,16 +63,12 @@ const LusyNativeHttp = Object.freeze({
             status: response.status,
             statusText: '',
             text: async () => text,
-            json: async () => typeof payload === 'string' ? JSON.parse(payload) : payload,
+            json: async () => (typeof payload === 'string' ? JSON.parse(payload) : payload),
         };
     },
 });
 
-if (
-    typeof window !== 'undefined' &&
-    Capacitor.isNativePlatform() &&
-    Capacitor.getPlatform() === 'android'
-) {
+if (typeof window !== 'undefined' && Capacitor.isNativePlatform() && Capacitor.getPlatform() === 'android') {
     window.LusyIsNative = true;
     window.LusySecureStorage = LusySecureStorage;
     window.LusyNativeHttp = LusyNativeHttp;

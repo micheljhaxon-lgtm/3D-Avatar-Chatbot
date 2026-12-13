@@ -272,7 +272,9 @@ const config = loadConfig();
                 },
                 fallback: {
                     enabled: autoFallback,
-                    providers: fallbackProviders.length ? fallbackProviders : ['gemini', 'openrouter', 'groq', 'deepseek'],
+                    providers: fallbackProviders.length
+                        ? fallbackProviders
+                        : ['gemini', 'openrouter', 'groq', 'deepseek'],
                 },
             };
 
@@ -3399,10 +3401,11 @@ function updateProviderFields() {
         if (!window._nexusLLM && typeof window.LLMManager === 'function') {
             window._nexusLLM = new window.LLMManager();
         }
-        const settings = window._nexusLLM?.getSettings?.() || JSON.parse(localStorage.getItem('nexus_llm_settings') || '{}');
-        const unified = settings && Object.keys(settings).length ? 'loaded' : localStorage.getItem('nexus_llm_settings');
+        const settings =
+            window._nexusLLM?.getSettings?.() || JSON.parse(localStorage.getItem('nexus_llm_settings') || '{}');
+        const unified =
+            settings && Object.keys(settings).length ? 'loaded' : localStorage.getItem('nexus_llm_settings');
         if (unified && apiKeyInput) {
-
             // Update API key field to show the correct provider's key
             if (provider === 'openai' && settings.openai?.api_key) {
                 apiKeyInput.value = settings.openai.api_key;
@@ -3422,13 +3425,16 @@ function updateProviderFields() {
             } else if (['gemini', 'openrouter', 'deepseek', 'groq', 'custom'].includes(provider)) {
                 const providerSettings = settings[provider] || {};
                 apiKeyInput.value = providerSettings.api_key || '';
-                if (baseUrlInput) baseUrlInput.value = providerSettings.base_url || ({
-                    gemini: 'https://generativelanguage.googleapis.com',
-                    openrouter: 'https://openrouter.ai/api/v1',
-                    deepseek: 'https://api.deepseek.com',
-                    groq: 'https://api.groq.com/openai/v1',
-                    custom: '',
-                }[provider]);
+                if (baseUrlInput)
+                    baseUrlInput.value =
+                        providerSettings.base_url ||
+                        {
+                            gemini: 'https://generativelanguage.googleapis.com',
+                            openrouter: 'https://openrouter.ai/api/v1',
+                            deepseek: 'https://api.deepseek.com',
+                            groq: 'https://api.groq.com/openai/v1',
+                            custom: '',
+                        }[provider];
             } else {
                 // No key saved for this provider, clear the field — except the one provider
                 // that has a single well-known home. An empty box for OllaBridge is not a
@@ -3475,7 +3481,8 @@ function updateProviderFields() {
             if (document.querySelector('input[name="provider"]:checked')?.value !== provider) return;
             const saved = activeManager.getSettings()?.[provider] || {};
             if (apiKeyInput && document.activeElement !== apiKeyInput) apiKeyInput.value = saved.api_key || '';
-            if (baseUrlInput && saved.base_url && document.activeElement !== baseUrlInput) baseUrlInput.value = saved.base_url;
+            if (baseUrlInput && saved.base_url && document.activeElement !== baseUrlInput)
+                baseUrlInput.value = saved.base_url;
             const order = activeManager.getSettings()?.fallback?.providers || [];
             [1, 2, 3, 4].forEach((rank) => {
                 const select = $(`fallback-priority-${rank}`);
@@ -3522,7 +3529,8 @@ function updateProviderFields() {
         });
         const providerSettings = window._nexusLLM?.getSettings?.()?.[provider] || {};
         const saved = providerSettings.model || '';
-        modelSelect.value = saved && Array.from(modelSelect.options).some((option) => option.value === saved) ? saved : defaults[0];
+        modelSelect.value =
+            saved && Array.from(modelSelect.options).some((option) => option.value === saved) ? saved : defaults[0];
         const enteredKey = apiKeyInput ? apiKeyInput.value.trim() : '';
         if (enteredKey && enteredKey.length > 5) fetchAndPopulateModels(provider, modelSelect);
         return;
@@ -3582,7 +3590,8 @@ function updateProviderFields() {
         // Also check for stored pair token
         let hasPairToken = false;
         try {
-            const unified = window._nexusLLM?.getSettings?.() || JSON.parse(localStorage.getItem('nexus_llm_settings') || '{}');
+            const unified =
+                window._nexusLLM?.getSettings?.() || JSON.parse(localStorage.getItem('nexus_llm_settings') || '{}');
             hasPairToken = !!(unified.ollabridge && unified.ollabridge.pair_token);
         } catch (_) {}
         if (ollaKey || hasPairToken) {
@@ -3618,7 +3627,8 @@ function _updateOllaBridgePairUI() {
     let token = '';
     let deviceId = '';
     try {
-        const unified = window._nexusLLM?.getSettings?.() || JSON.parse(localStorage.getItem('nexus_llm_settings') || '{}');
+        const unified =
+            window._nexusLLM?.getSettings?.() || JSON.parse(localStorage.getItem('nexus_llm_settings') || '{}');
         token = (unified.ollabridge && unified.ollabridge.pair_token) || '';
         deviceId = (unified.ollabridge && unified.ollabridge.device_id) || '';
     } catch (_) {
@@ -4998,19 +5008,33 @@ function speakText(rawText) {
             voiceURI: window.SpeechSettings?.voiceURI || '',
             rate,
             pitch,
-        }).then(() => {
-            try { window.NEXUS_LIP_SYNC?.stop?.(); } catch (_) {}
-            try { window.NEXUS_BEHAVIOR?.onSpeechEnd?.(); } catch (_) {}
-            try { window.NEXUS_VIEWER?.avatarManager?.vrmLoader?.stopLipSync?.(); } catch (_) {}
-            const mode = typeof window.PersonaContextBridge !== 'undefined'
-                ? window.PersonaContextBridge.getDefaultAvatarMode() : 'waiting';
-            try { window.NEXUS_PROCEDURAL_ANIMATOR?.setMode?.(mode, mode === 'idle' || mode === 'waiting' ? 0 : 5000); } catch (_) {}
-            setStatus('idle', 'READY');
-            try { window.NEXUS_VIEWER?.playAnimationByName?.(mode === 'happy' ? 'Happy' : 'Idle'); } catch (_) {}
-        }).catch((error) => {
-            console.warn('[Speech] Native Android TTS failed; falling back to Web Speech:', error);
-            _speakWithWebSpeech(text);
-        });
+        })
+            .then(() => {
+                try {
+                    window.NEXUS_LIP_SYNC?.stop?.();
+                } catch (_) {}
+                try {
+                    window.NEXUS_BEHAVIOR?.onSpeechEnd?.();
+                } catch (_) {}
+                try {
+                    window.NEXUS_VIEWER?.avatarManager?.vrmLoader?.stopLipSync?.();
+                } catch (_) {}
+                const mode =
+                    typeof window.PersonaContextBridge !== 'undefined'
+                        ? window.PersonaContextBridge.getDefaultAvatarMode()
+                        : 'waiting';
+                try {
+                    window.NEXUS_PROCEDURAL_ANIMATOR?.setMode?.(mode, mode === 'idle' || mode === 'waiting' ? 0 : 5000);
+                } catch (_) {}
+                setStatus('idle', 'READY');
+                try {
+                    window.NEXUS_VIEWER?.playAnimationByName?.(mode === 'happy' ? 'Happy' : 'Idle');
+                } catch (_) {}
+            })
+            .catch((error) => {
+                console.warn('[Speech] Native Android TTS failed; falling back to Web Speech:', error);
+                _speakWithWebSpeech(text);
+            });
         return;
     }
 

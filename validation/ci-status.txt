@@ -1,0 +1,10 @@
+Passed in GitHub Actions:
+- npm install --package-lock-only
+- npm ci --ignore-scripts
+- npm ls --depth=0
+- npm run android:prepare
+- npx cap add android
+- npx cap sync android
+- Prettier formatting for the seven files flagged by CI
+- npm run validate (lint, formatting and tests)
+The Android platform directory is generated in CI and is not committed.

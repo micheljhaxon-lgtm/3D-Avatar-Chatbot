@@ -308,7 +308,11 @@
             const canFallback = fallback.enabled !== false && !options.disableFallback;
             if (canFallback) {
                 (fallback.providers || ['gemini', 'openrouter', 'groq', 'deepseek']).forEach((candidate) => {
-                    if (candidate !== primary && this._hasProviderCredentials(candidate) && !route.includes(candidate)) {
+                    if (
+                        candidate !== primary &&
+                        this._hasProviderCredentials(candidate) &&
+                        !route.includes(candidate)
+                    ) {
                         route.push(candidate);
                     }
                 });
@@ -318,14 +322,23 @@
             for (let index = 0; index < route.length; index += 1) {
                 const provider = route[index];
                 try {
-                    const result = await this._sendToProvider(provider, userMessage, systemPrompt, conversationHistory, options);
+                    const result = await this._sendToProvider(
+                        provider,
+                        userMessage,
+                        systemPrompt,
+                        conversationHistory,
+                        options
+                    );
                     this._lastSuccessfulProvider = provider;
                     return result;
                 } catch (error) {
                     lastError = error;
                     const retryable = this._isTemporaryProviderError(error);
                     if (!retryable || index === route.length - 1) throw error;
-                    console.warn(`[LLMManager] ${provider} temporarily unavailable; trying ${route[index + 1]}.`, error);
+                    console.warn(
+                        `[LLMManager] ${provider} temporarily unavailable; trying ${route[index + 1]}.`,
+                        error
+                    );
                 }
             }
             throw lastError || new Error('No AI provider could complete the request.');
@@ -336,9 +349,12 @@
             if (provider === LLMProvider.CLAUDE) return this._chatClaude(userMessage, systemPrompt, history, options);
             if (provider === LLMProvider.WATSONX) return this._chatWatsonx(userMessage, systemPrompt, history, options);
             if (provider === LLMProvider.OLLAMA) return this._chatOllama(userMessage, systemPrompt, history, options);
-            if (provider === LLMProvider.OLLABRIDGE) return this._chatOllaBridge(userMessage, systemPrompt, history, options);
+            if (provider === LLMProvider.OLLABRIDGE)
+                return this._chatOllaBridge(userMessage, systemPrompt, history, options);
             if (provider === LLMProvider.GEMINI) return this._chatGemini(userMessage, systemPrompt, history, options);
-            if ([LLMProvider.OPENROUTER, LLMProvider.DEEPSEEK, LLMProvider.GROQ, LLMProvider.CUSTOM].includes(provider)) {
+            if (
+                [LLMProvider.OPENROUTER, LLMProvider.DEEPSEEK, LLMProvider.GROQ, LLMProvider.CUSTOM].includes(provider)
+            ) {
                 return this._chatCompatible(provider, userMessage, systemPrompt, history, options);
             }
             throw new Error(`Provider ${provider} is not implemented.`);
@@ -358,7 +374,9 @@
 
         _isTemporaryProviderError(error) {
             const message = String(error?.message || error || '');
-            return /(?:HTTP|Error|status)\s*:?\s*(?:408|409|425|429|500|502|503|504)\b|\b(?:408|409|425|429|500|502|503|504)\b|rate.?limit|too many requests|overloaded|capacity|temporarily unavailable|service unavailable|server error|failed to fetch|load failed|networkerror|network request failed|timeout|timed out/i.test(message);
+            return /(?:HTTP|Error|status)\s*:?\s*(?:408|409|425|429|500|502|503|504)\b|\b(?:408|409|425|429|500|502|503|504)\b|rate.?limit|too many requests|overloaded|capacity|temporarily unavailable|service unavailable|server error|failed to fetch|load failed|networkerror|network request failed|timeout|timed out/i.test(
+                message
+            );
         }
 
         /**
@@ -377,13 +395,14 @@
 
             // Keep streaming for providers that support it, but route temporary failures
             // through the same configured backup providers instead of leaving the turn stuck.
-            const streamCall = !global.LusyNativeHttp && provider === LLMProvider.OPENAI
-                ? () => this._streamOpenAI(userMessage, systemPrompt, conversationHistory, onToken)
-                : !global.LusyNativeHttp && provider === LLMProvider.CLAUDE
-                  ? () => this._streamClaude(userMessage, systemPrompt, conversationHistory, onToken)
-                  : !global.LusyNativeHttp && provider === LLMProvider.OLLAMA
-                    ? () => this._streamOllama(userMessage, systemPrompt, conversationHistory, onToken)
-                    : null;
+            const streamCall =
+                !global.LusyNativeHttp && provider === LLMProvider.OPENAI
+                    ? () => this._streamOpenAI(userMessage, systemPrompt, conversationHistory, onToken)
+                    : !global.LusyNativeHttp && provider === LLMProvider.CLAUDE
+                      ? () => this._streamClaude(userMessage, systemPrompt, conversationHistory, onToken)
+                      : !global.LusyNativeHttp && provider === LLMProvider.OLLAMA
+                        ? () => this._streamOllama(userMessage, systemPrompt, conversationHistory, onToken)
+                        : null;
             if (streamCall) {
                 try {
                     const streamed = await streamCall();
@@ -396,7 +415,12 @@
                     for (const candidate of fallback.providers || ['gemini', 'openrouter', 'groq', 'deepseek']) {
                         if (candidate === provider || !this._hasProviderCredentials(candidate)) continue;
                         try {
-                            const result = await this._sendToProvider(candidate, userMessage, systemPrompt, conversationHistory);
+                            const result = await this._sendToProvider(
+                                candidate,
+                                userMessage,
+                                systemPrompt,
+                                conversationHistory
+                            );
                             this._lastSuccessfulProvider = candidate;
                             if (onToken) onToken(result);
                             return result;
@@ -608,11 +632,15 @@
                 if (provider === LLMProvider.OLLAMA) {
                     return await this._fetchOllamaModels();
                 }
-                    if (provider === LLMProvider.OLLABRIDGE) {
+                if (provider === LLMProvider.OLLABRIDGE) {
                     return await this._fetchOllaBridgeModels();
                 }
                 if (provider === LLMProvider.GEMINI) return await this._fetchGeminiModels();
-                if ([LLMProvider.OPENROUTER, LLMProvider.DEEPSEEK, LLMProvider.GROQ, LLMProvider.CUSTOM].includes(provider)) {
+                if (
+                    [LLMProvider.OPENROUTER, LLMProvider.DEEPSEEK, LLMProvider.GROQ, LLMProvider.CUSTOM].includes(
+                        provider
+                    )
+                ) {
                     return await this._fetchCompatibleModels(provider);
                 }
                 return { models: [], error: `Unknown provider: ${provider}` };
@@ -1057,10 +1085,17 @@
             if (!key) throw new Error('Gemini API key missing. Add it in Settings.');
             const base = String(cfg.base_url || 'https://generativelanguage.googleapis.com').replace(/\/$/, '');
             const turns = this._withCurrentTurn(conversationHistory, userMessage);
-            const contents = turns.map((message) => ({
-                role: message.role === 'assistant' ? 'model' : 'user',
-                parts: [{ text: typeof message.content === 'string' ? message.content : flattenContent(message.content) }],
-            })).filter((message) => message.parts[0].text);
+            const contents = turns
+                .map((message) => ({
+                    role: message.role === 'assistant' ? 'model' : 'user',
+                    parts: [
+                        {
+                            text:
+                                typeof message.content === 'string' ? message.content : flattenContent(message.content),
+                        },
+                    ],
+                }))
+                .filter((message) => message.parts[0].text);
             const body = {
                 contents,
                 generationConfig: { maxOutputTokens: this._tokenBudget(1200), temperature: 0.7 },
@@ -1079,7 +1114,11 @@
             }
             const data = await response.json();
             const text = (data.candidates?.[0]?.content?.parts || []).map((part) => part.text || '').join('');
-            return requireCompletion(text, { provider: 'Gemini', finishReason: data.candidates?.[0]?.finishReason, budget: body.generationConfig.maxOutputTokens });
+            return requireCompletion(text, {
+                provider: 'Gemini',
+                finishReason: data.candidates?.[0]?.finishReason,
+                budget: body.generationConfig.maxOutputTokens,
+            });
         }
 
         async _chatCompatible(provider, userMessage, systemPrompt, conversationHistory = [], options = {}) {
@@ -1745,7 +1784,10 @@
                     .map((item) => String(item.name || '').replace(/^models\//, ''))
                     .filter(Boolean)
                     .sort();
-                return { models: models.length ? models : fallback, error: models.length ? null : 'No Gemini chat models returned; showing suggested models.' };
+                return {
+                    models: models.length ? models : fallback,
+                    error: models.length ? null : 'No Gemini chat models returned; showing suggested models.',
+                };
             } catch (error) {
                 return { models: fallback, error: `Gemini model list unavailable: ${error.message}` };
             }
@@ -1760,12 +1802,13 @@
                 groq: 'https://api.groq.com/openai/v1',
             };
             const base = String(cfg.base_url || defaults[provider] || '').replace(/\/$/, '');
-            const fallback = {
-                openrouter: ['openrouter/auto', 'google/gemini-3.8-flash', 'deepseek/deepseek-chat'],
-                deepseek: ['deepseek-flash', 'deepseek-v4-pro'],
-                groq: ['llama-3.3-70b-versatile', 'openai/gpt-oss-120b', 'llama-3.1-8b-instant'],
-                custom: [cfg.model || 'gpt-4o-mini'],
-            }[provider] || [];
+            const fallback =
+                {
+                    openrouter: ['openrouter/auto', 'google/gemini-3.8-flash', 'deepseek/deepseek-chat'],
+                    deepseek: ['deepseek-flash', 'deepseek-v4-pro'],
+                    groq: ['llama-3.3-70b-versatile', 'openai/gpt-oss-120b', 'llama-3.1-8b-instant'],
+                    custom: [cfg.model || 'gpt-4o-mini'],
+                }[provider] || [];
             if (!base) return { models: fallback, error: 'Enter a Base URL for the custom provider.' };
             if (!key) return { models: fallback, error: 'Add an API key to fetch the provider model list.' };
             try {
@@ -1779,8 +1822,14 @@
                 const response = await this._providerFetch(endpoint, { headers: { Authorization: `Bearer ${key}` } });
                 if (!response.ok) throw new Error(`HTTP ${response.status}: ${await response.text()}`);
                 const data = await response.json();
-                const models = (data.data || []).map((item) => item.id).filter(Boolean).sort();
-                return { models: models.length ? models : fallback, error: models.length ? null : 'No models returned; showing suggested models.' };
+                const models = (data.data || [])
+                    .map((item) => item.id)
+                    .filter(Boolean)
+                    .sort();
+                return {
+                    models: models.length ? models : fallback,
+                    error: models.length ? null : 'No models returned; showing suggested models.',
+                };
             } catch (error) {
                 return { models: fallback, error: `Could not load models: ${error.message}` };
             }
@@ -2223,7 +2272,10 @@
             const secure = global.LusySecureStorage;
             const nativeApp = global.LusyIsNative === true || global.Capacitor?.isNativePlatform?.() === true;
             if (!secure) {
-                if (nativeApp) throw new Error('Android secure storage bridge is unavailable; credentials will not be saved to browser storage.');
+                if (nativeApp)
+                    throw new Error(
+                        'Android secure storage bridge is unavailable; credentials will not be saved to browser storage.'
+                    );
                 return;
             }
             const localCopy = this._settings;
@@ -2232,9 +2284,10 @@
             if (secureCopy && typeof secureCopy === 'object') {
                 // If the user changed settings while secure storage was opening, those
                 // newer in-memory edits win over the older saved snapshot.
-                this._settings = revisionAtStart === this._storageRevision
-                    ? this._deepMerge(localCopy, secureCopy)
-                    : this._deepMerge(secureCopy, this._settings);
+                this._settings =
+                    revisionAtStart === this._storageRevision
+                        ? this._deepMerge(localCopy, secureCopy)
+                        : this._deepMerge(secureCopy, this._settings);
             } else {
                 // One-time migration: move existing browser-stored credentials into Android Keystore storage.
                 const snapshot = JSON.parse(JSON.stringify(localCopy));
@@ -2245,12 +2298,14 @@
 
         _stripSecrets(settings) {
             const copy = JSON.parse(JSON.stringify(settings || {}));
-            ['openai', 'claude', 'watsonx', 'ollabridge', 'gemini', 'openrouter', 'deepseek', 'groq', 'custom'].forEach((key) => {
-                if (copy[key]) {
-                    if ('api_key' in copy[key]) copy[key].api_key = '';
-                    if ('pair_token' in copy[key]) copy[key].pair_token = '';
+            ['openai', 'claude', 'watsonx', 'ollabridge', 'gemini', 'openrouter', 'deepseek', 'groq', 'custom'].forEach(
+                (key) => {
+                    if (copy[key]) {
+                        if ('api_key' in copy[key]) copy[key].api_key = '';
+                        if ('pair_token' in copy[key]) copy[key].pair_token = '';
+                    }
                 }
-            });
+            );
             return copy;
         }
 
@@ -2381,7 +2436,11 @@
                     model: 'default',
                     use_remote_prompt: true,
                 },
-                gemini: { api_key: '', model: 'gemini-3.8-flash', base_url: 'https://generativelanguage.googleapis.com' },
+                gemini: {
+                    api_key: '',
+                    model: 'gemini-3.8-flash',
+                    base_url: 'https://generativelanguage.googleapis.com',
+                },
                 openrouter: { api_key: '', model: 'openrouter/auto', base_url: 'https://openrouter.ai/api/v1' },
                 deepseek: { api_key: '', model: 'deepseek-flash', base_url: 'https://api.deepseek.com' },
                 groq: { api_key: '', model: 'llama-3.3-70b-versatile', base_url: 'https://api.groq.com/openai/v1' },
