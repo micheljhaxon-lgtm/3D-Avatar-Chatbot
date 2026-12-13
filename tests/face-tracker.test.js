@@ -299,12 +299,16 @@ describe('FaceTracker', () => {
             expect(create).toHaveBeenNthCalledWith(
                 1,
                 expect.anything(),
-                expect.objectContaining({ baseOptions: expect.objectContaining({ delegate: 'GPU' }) })
+                expect.objectContaining({
+                    baseOptions: expect.objectContaining({ delegate: 'GPU' }),
+                })
             );
             expect(create).toHaveBeenNthCalledWith(
                 2,
                 expect.anything(),
-                expect.objectContaining({ baseOptions: expect.objectContaining({ delegate: 'CPU' }) })
+                expect.objectContaining({
+                    baseOptions: expect.objectContaining({ delegate: 'CPU' }),
+                })
             );
             window.NEXUS_FACE_TRACKER.stop();
         });
