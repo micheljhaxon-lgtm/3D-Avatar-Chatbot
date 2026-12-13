@@ -131,7 +131,11 @@
                     arBtn2.click();
                     return;
                 }
-                alert(/^es(?:-|$)/i.test(window.AppLanguage?.code || '') ? 'Este dispositivo o navegador no es compatible con AR/VR.' : 'AR/VR is not supported on this device or browser.');
+                alert(
+                    /^es(?:-|$)/i.test(window.AppLanguage?.code || '')
+                        ? 'Este dispositivo o navegador no es compatible con AR/VR.'
+                        : 'AR/VR is not supported on this device or browser.'
+                );
             });
         }
 

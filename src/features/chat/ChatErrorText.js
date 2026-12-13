@@ -31,7 +31,8 @@
 
     const SENTENCES_ES = Object.freeze({
         auth: 'OllaBridge no aceptó este dispositivo. Vuelve a vincularlo en Ajustes y reintenta.',
-        network: 'No pude conectar con el servicio de IA. Comprueba la conexión o activa el proxy en Ajustes y reintenta.',
+        network:
+            'No pude conectar con el servicio de IA. Comprueba la conexión o activa el proxy en Ajustes y reintenta.',
         timeout: 'El modelo tardó demasiado en responder. Inténtalo de nuevo en un momento.',
         gateway: 'La puerta de enlace de IA no está disponible temporalmente. Inténtalo de nuevo en un momento.',
         model: 'El modelo seleccionado no está disponible. Elige otro en Ajustes.',
