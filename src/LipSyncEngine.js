@@ -33,6 +33,7 @@
         // Front vowels → ee
         e: { viseme: 'ee', min: 0.25, max: 0.55 },
         i: { viseme: 'ee', min: 0.2, max: 0.5 },
+        y: { viseme: 'ee', min: 0.12, max: 0.35 },
         // Round vowels → oh
         o: { viseme: 'oh', min: 0.3, max: 0.65 },
         u: { viseme: 'oh', min: 0.25, max: 0.55 },
@@ -62,11 +63,17 @@
      * @returns {Array<{viseme: string|null, intensity: number, duration: number}>}
      */
     function buildPhonemeSequence(text, rate) {
-        const chars = (text || '').toLowerCase().replace(/[^a-z\s]/g, '');
+        const chars = (text || '')
+            .toLowerCase()
+            .normalize('NFD')
+            .replace(/[\u0300-\u036f]/g, '')
+            .replace(/ñ/g, 'n')
+            .replace(/ü/g, 'u')
+            .replace(/[^a-z\s]/g, '');
         if (!chars) return [];
 
         // Base duration per character in seconds (at rate 1.0)
-        // Average English speech: ~15 chars/sec including spaces
+        // Approximate conversational timing; Spanish accents are normalized above.
         const baseDur = 1.0 / (15 * (rate || 1.0));
 
         const seq = [];
