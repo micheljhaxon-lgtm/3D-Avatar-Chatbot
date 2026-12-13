@@ -212,6 +212,7 @@ describe('Android secure storage and Gemini authentication', () => {
 
     test('does not send provider requests when Android secure storage initialization fails', async () => {
         window.LusyIsNative = true;
+        window.LusySecureStorage = {};
         mgr._settings.provider = 'gemini';
         mgr._settings.fallback = { enabled: false };
         mgr._storageReady = Promise.reject(new Error('Keystore unavailable'));
