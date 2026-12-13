@@ -29,6 +29,15 @@
         limit: 'The free AI service has reached its usage limit for now — try again later, or add your own provider key in Settings.',
     });
 
+    const SENTENCES_ES = Object.freeze({
+        auth: 'OllaBridge no aceptó este dispositivo. Vuelve a vincularlo en Ajustes y reintenta.',
+        network: 'No pude conectar con el servicio de IA. Comprueba la conexión o activa el proxy en Ajustes y reintenta.',
+        timeout: 'El modelo tardó demasiado en responder. Inténtalo de nuevo en un momento.',
+        gateway: 'La puerta de enlace de IA no está disponible temporalmente. Inténtalo de nuevo en un momento.',
+        model: 'El modelo seleccionado no está disponible. Elige otro en Ajustes.',
+        limit: 'El servicio gratuito de IA alcanzó su límite de uso por ahora. Inténtalo más tarde o añade tu propia clave de proveedor en Ajustes.',
+    });
+
     /** PX13. A usage limit, in any of the ways a gateway reports one. */
     const LIMIT =
         /\b(429|402)\b|rate.?limit|too many requests|quota|credits? (?:are |is )?(?:exhausted|used)|free.?tier|requests per (?:day|minute)|daily limit|payment required|insufficient_quota|all providers (?:failed|exhausted)/i;
@@ -66,10 +75,11 @@
 
     /** The sentence to show, or '' for a failure this does not recognise. Pure. */
     function describe(error) {
-        return SENTENCES[kind(error)] || '';
+        const messages = /^es(?:-|$)/i.test(global?.AppLanguage?.code || '') ? SENTENCES_ES : SENTENCES;
+        return messages[kind(error)] || '';
     }
 
-    const api = { describe, kind, SENTENCES, LIMIT };
+    const api = { describe, kind, SENTENCES, SENTENCES_ES, LIMIT };
     if (typeof module !== 'undefined' && module.exports) module.exports = api;
     if (global) global.NEXUS_CHAT_ERROR_TEXT = api;
 })(typeof window !== 'undefined' ? window : typeof globalThis !== 'undefined' ? globalThis : null);
