@@ -4211,6 +4211,20 @@ html.os-android .app-shell {
     height: 100dvh;
 }
 
+/* Freeze the app shell at its pre-keyboard height while typing. The floating chat
+   is lifted by the measured keyboard inset, leaving the avatar canvas dimensions
+   stable instead of letting Android WebView squeeze the entire scene. */
+html.is-mobile .app-shell.nexus-keyboard-locked {
+    height: var(--nexus-stable-app-height) !important;
+    min-height: var(--nexus-stable-app-height) !important;
+}
+
+@media (max-width: 767px) and (orientation: portrait) {
+    html.is-mobile.nexus-keyboard-open .chat-panel {
+        bottom: var(--nexus-keyboard-inset, 0px);
+    }
+}
+
 /* ── Virtual keyboard handling ──
    DX2. Only while the keyboard is really open (html.nexus-keyboard-open, set by
    MobileChatOverlay when a text field has focus). The height alone also matched every phone held
