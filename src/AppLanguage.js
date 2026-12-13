@@ -602,6 +602,21 @@
         'Uses main API key if empty': 'Si está vacío, se usa la clave API principal',
         'Your Google Cloud API key': 'Tu clave API de Google Cloud',
         'Ask something...': 'Pregúntame algo...',
+        'Built-in voices come from your': 'Las voces integradas provienen de tu',
+        headset: 'auricular',
+        device: 'dispositivo',
+        'not from this app': 'no de esta aplicación',
+        'Open Settings → System → Languages & input → Text-to-speech output.': 'Abre Ajustes → Sistema → Idiomas e introducción de texto → Salida de texto a voz.',
+        'Set the engine to': 'Selecciona el motor',
+        'If your phone defaults to a vendor engine (e.g. Samsung TTS) that lacks the language, switch to Google’s here.': 'Si tu teléfono usa un motor del fabricante que no incluye ese idioma, cámbialo aquí por el de Google.',
+        'Tap the ⚙ next to the engine → Install voice data.': 'Pulsa ⚙ junto al motor → Instalar datos de voz.',
+        'Choose your language and download a voice.': 'Elige tu idioma y descarga una voz.',
+        'Come back and tap ↻ Re-scan voices (reload the page if it still isn’t listed).': 'Vuelve y pulsa ↻ Volver a buscar voces (recarga la página si aún no aparece).',
+        'Built-in voices are installed in your operating system, not in this app.': 'Las voces integradas se instalan en el sistema operativo, no en esta aplicación.',
+        'Restart the browser, then tap ↻ Re-scan voices.': 'Reinicia el navegador y pulsa ↻ Volver a buscar voces.',
+        'AR is not available on this device.': 'La realidad aumentada no está disponible en este dispositivo.',
+        'Please use a supported browser (Chrome on Android, Safari on iOS).': 'Usa un navegador compatible (Chrome en Android o Safari en iOS).',
+        'AR/VR is not supported on this device or browser.': 'Este dispositivo o navegador no es compatible con AR/VR.',
     };
 
     function applySpanishUI() {
