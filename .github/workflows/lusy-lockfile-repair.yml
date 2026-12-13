@@ -51,8 +51,8 @@ jobs:
             src/main.js \
             src/MobileChatOverlay.js \
             src/native/LusyNativeTTS.js \
-            src/native/LusySecureStorage.js \\
-            src/features/chat/ChatErrorText.js \\
+            src/native/LusySecureStorage.js \
+            src/features/chat/ChatErrorText.js \
             src/MobileDrawerWiring.js
 
       - name: Remove generated web assets before source-only tests
