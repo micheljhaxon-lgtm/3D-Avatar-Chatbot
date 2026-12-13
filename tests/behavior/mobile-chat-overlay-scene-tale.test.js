@@ -161,8 +161,7 @@ describe('Mobile chat remains authoritative during Scene Tale', () => {
         expect(panel.style.bottom).toBe('444px');
 
         visualViewport.height = 300;
-        visualViewport.dispatchEvent?.(new Event('resize'));
-        window.visualViewport.dispatchEvent(new Event('resize'));
+        window.dispatchEvent(new Event('resize'));
         expect(panel.style.bottom).toBe('544px');
 
         input.dispatchEvent(new FocusEvent('focusout', { bubbles: true }));
