@@ -5,19 +5,19 @@
   "allowlistReferences": [
     {
       "file": "index.html",
-      "line": 1561,
+      "line": 1572,
       "guarded": true,
       "comment": false
     },
     {
       "file": "index.html",
-      "line": 1930,
+      "line": 1941,
       "guarded": true,
       "comment": false
     },
     {
       "file": "index.html",
-      "line": 1965,
+      "line": 1976,
       "guarded": true,
       "comment": false
     },
@@ -107,7 +107,7 @@
     },
     {
       "file": "src/main.js",
-      "line": 6100,
+      "line": 6102,
       "guarded": false,
       "comment": true
     },
