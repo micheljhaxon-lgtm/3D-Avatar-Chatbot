@@ -97,6 +97,21 @@ const PROVIDERS = [
         cut: { choices: [{ message: { content: 'half a sen' }, finish_reason: 'length' }] },
         settings: { ollabridge: { api_key: 'obk-test', model: 'free-best', base_url: 'https://example.invalid' } },
     },
+    {
+        name: 'NVIDIA Nemotron',
+        call: () => mgr._chatCompatible('nvidia', 'hi', 'rules'),
+        empty: { choices: [{ message: { content: '' }, finish_reason: 'length' }] },
+        blank: { choices: [{ message: { content: '  ' }, finish_reason: 'stop' }] },
+        good: { choices: [{ message: { content: 'a real answer' }, finish_reason: 'stop' }] },
+        cut: { choices: [{ message: { content: 'half a sen' }, finish_reason: 'length' }] },
+        settings: {
+            nvidia: {
+                api_key: 'nvapi-test000000000000000000',
+                model: 'nvidia/nemotron-3-nano-30b-a3b',
+                base_url: 'https://integrate.api.nvidia.com/v1',
+            },
+        },
+    },
 ];
 
 function configure(provider) {
@@ -167,6 +182,23 @@ describe.each(PROVIDERS)('$name', (provider) => {
         await expect(provider.call()).resolves.toBe('half a sen');
         expect(warned).toHaveBeenCalled();
         expect(String(warned.mock.calls[0][0])).toMatch(/token limit/i);
+    });
+});
+
+describe('NVIDIA Nemotron compatibility', () => {
+    test('uses the NVIDIA OpenAI-compatible endpoint and bearer authentication', async () => {
+        configure(PROVIDERS[PROVIDERS.length - 1]);
+        answerWith({ choices: [{ message: { content: 'Nemotron is ready.' }, finish_reason: 'stop' }] });
+        await expect(mgr._sendToProvider('nvidia', 'hi', 'rules')).resolves.toBe('Nemotron is ready.');
+        expect(global.fetch).toHaveBeenCalledWith(
+            'https://integrate.api.nvidia.com/v1/chat/completions',
+            expect.objectContaining({
+                method: 'POST',
+                headers: expect.objectContaining({
+                    Authorization: 'Bearer nvapi-test000000000000000000',
+                }),
+            })
+        );
     });
 });
 
