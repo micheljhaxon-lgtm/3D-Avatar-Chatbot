@@ -205,6 +205,7 @@ describe('NVIDIA Nemotron compatibility', () => {
 describe('Android secure storage and Gemini authentication', () => {
     afterEach(() => {
         delete window.LusyIsNative;
+        delete window.LusySecureStorage;
         mgr._storageReady = Promise.resolve();
         mgr._savePromise = Promise.resolve();
         mgr._secureStorageError = null;
