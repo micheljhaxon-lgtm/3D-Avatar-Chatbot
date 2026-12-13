@@ -202,6 +202,59 @@ describe('NVIDIA Nemotron compatibility', () => {
     });
 });
 
+describe('Android secure storage and Gemini authentication', () => {
+    afterEach(() => {
+        delete window.LusyIsNative;
+        mgr._storageReady = Promise.resolve();
+        mgr._savePromise = Promise.resolve();
+        mgr._secureStorageError = null;
+    });
+
+    test('does not send provider requests when Android secure storage initialization fails', async () => {
+        window.LusyIsNative = true;
+        mgr._settings.provider = 'gemini';
+        mgr._settings.fallback = { enabled: false };
+        mgr._storageReady = Promise.reject(new Error('Keystore unavailable'));
+        mgr._storageReady.catch(() => {});
+        global.fetch = jest.fn();
+
+        await expect(mgr.sendMessage('hello', 'rules')).rejects.toThrow(/Keystore unavailable/i);
+        expect(global.fetch).not.toHaveBeenCalled();
+    });
+
+    test('does not send provider requests when secure credential saving fails', async () => {
+        window.LusyIsNative = true;
+        mgr._settings.provider = 'gemini';
+        mgr._settings.fallback = { enabled: false };
+        mgr._storageReady = Promise.resolve();
+        mgr._savePromise = Promise.reject(new Error('Secure write failed'));
+        mgr._savePromise.catch(() => {});
+        global.fetch = jest.fn();
+
+        await expect(mgr.sendMessage('hello', 'rules')).rejects.toThrow(/Secure write failed/i);
+        expect(global.fetch).not.toHaveBeenCalled();
+    });
+
+    test('sends the Gemini API key in x-goog-api-key, never in the URL', async () => {
+        mgr._settings.gemini = {
+            api_key: 'gemini-test-key',
+            model: 'gemini-test-model',
+            base_url: 'https://generativelanguage.googleapis.com',
+        };
+        answerWith({
+            candidates: [{ content: { parts: [{ text: 'Gemini is ready.' }] }, finishReason: 'STOP' }],
+        });
+
+        await expect(mgr._chatGemini('hello', 'rules')).resolves.toBe('Gemini is ready.');
+        const [url, options] = global.fetch.mock.calls[0];
+        expect(url).toBe(
+            'https://generativelanguage.googleapis.com/v1beta/models/gemini-test-model:generateContent'
+        );
+        expect(url).not.toContain('key=');
+        expect(options.headers['x-goog-api-key']).toBe('gemini-test-key');
+    });
+});
+
 describe('OllaBridge reasoning models', () => {
     const read = (message) => window.LLMManager.visibleMessageText(message);
 
