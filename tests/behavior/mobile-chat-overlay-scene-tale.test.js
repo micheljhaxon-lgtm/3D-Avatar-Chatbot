@@ -106,7 +106,8 @@ describe('Mobile chat remains authoritative during Scene Tale', () => {
         const history = panel.querySelector('.chat-history');
 
         expect(panel.classList.contains('chat-overlay--collapsed')).toBe(true);
-        expect(window.NEXUS_MOBILE_CHAT_OVERLAY).toBeUndefined();
+        expect(window.NEXUS_MOBILE_CHAT_OVERLAY).toBeDefined();
+        expect(window.NEXUS_MOBILE_CHAT_OVERLAY.getState()).toBe('collapsed');
 
         MobileMode.install(document, window);
         await flush();
