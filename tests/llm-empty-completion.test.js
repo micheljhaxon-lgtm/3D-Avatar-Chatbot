@@ -250,9 +250,7 @@ describe('Android secure storage and Gemini authentication', () => {
 
         await expect(mgr._chatGemini('hello', 'rules')).resolves.toBe('Gemini is ready.');
         const [url, options] = global.fetch.mock.calls[0];
-        expect(url).toBe(
-            'https://generativelanguage.googleapis.com/v1beta/models/gemini-test-model:generateContent'
-        );
+        expect(url).toBe('https://generativelanguage.googleapis.com/v1beta/models/gemini-test-model:generateContent');
         expect(url).not.toContain('key=');
         expect(options.headers['x-goog-api-key']).toBe('gemini-test-key');
     });

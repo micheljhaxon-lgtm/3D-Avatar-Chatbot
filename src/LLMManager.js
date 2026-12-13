@@ -2299,11 +2299,15 @@
         async _assertSecureStorageReady() {
             await this._storageReady;
             if (this._isNativeAndroidApp() && !global.LusySecureStorage) {
-                throw new Error('Lusy secure storage is unavailable. No API request was sent; restart or reinstall the app before retrying.');
+                throw new Error(
+                    'Lusy secure storage is unavailable. No API request was sent; restart or reinstall the app before retrying.'
+                );
             }
             await this._savePromise;
             if (this._secureStorageError) {
-                throw new Error('Lusy could not save credentials securely. No API request was sent. Please try saving your provider settings again.');
+                throw new Error(
+                    'Lusy could not save credentials securely. No API request was sent. Please try saving your provider settings again.'
+                );
             }
         }
 
