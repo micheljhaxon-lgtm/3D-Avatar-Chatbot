@@ -66,9 +66,12 @@ describe('mobile chat keeps the avatar stage at its pre-keyboard height', () => 
     });
 
     test('locks the shell height with a strong mobile CSS rule', () => {
-        const shellLockRule =
-            /html\.is-mobile \.app-shell\.nexus-keyboard-locked\s*\{[^}]*height:\s*var\(--nexus-stable-app-height\)\s*!important/s;
+        const shellLockRule = new RegExp(
+            'html\\.is-mobile \\.app-shell\\.nexus-keyboard-locked\\s*' +
+                '\\{[^}]*height:\\s*var\\(--nexus-stable-app-height\\)\\s*!important'
+        );
         expect(css).toMatch(shellLockRule);
+    });
 
     test('locks layout and collapses chat when a text field receives focus', () => {
         const focus = overlay.slice(overlay.indexOf("document.addEventListener('focusin'"));
