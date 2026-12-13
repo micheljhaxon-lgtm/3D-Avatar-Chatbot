@@ -29,6 +29,7 @@
         OPENROUTER: 'openrouter',
         DEEPSEEK: 'deepseek',
         GROQ: 'groq',
+        NVIDIA: 'nvidia',
         CUSTOM: 'custom',
     };
 
@@ -353,7 +354,7 @@
                 return this._chatOllaBridge(userMessage, systemPrompt, history, options);
             if (provider === LLMProvider.GEMINI) return this._chatGemini(userMessage, systemPrompt, history, options);
             if (
-                [LLMProvider.OPENROUTER, LLMProvider.DEEPSEEK, LLMProvider.GROQ, LLMProvider.CUSTOM].includes(provider)
+                [LLMProvider.OPENROUTER, LLMProvider.DEEPSEEK, LLMProvider.GROQ, LLMProvider.NVIDIA, LLMProvider.CUSTOM].includes(provider)
             ) {
                 return this._chatCompatible(provider, userMessage, systemPrompt, history, options);
             }
@@ -1131,6 +1132,7 @@
                 openrouter: 'https://openrouter.ai/api/v1',
                 deepseek: 'https://api.deepseek.com',
                 groq: 'https://api.groq.com/openai/v1',
+                nvidia: 'https://integrate.api.nvidia.com/v1',
             };
             const base = String(cfg.base_url || defaults[provider] || '').replace(/\/$/, '');
             if (!base) throw new Error('Custom provider Base URL is required.');
@@ -2298,7 +2300,7 @@
 
         _stripSecrets(settings) {
             const copy = JSON.parse(JSON.stringify(settings || {}));
-            ['openai', 'claude', 'watsonx', 'ollabridge', 'gemini', 'openrouter', 'deepseek', 'groq', 'custom'].forEach(
+            ['openai', 'claude', 'watsonx', 'ollabridge', 'gemini', 'openrouter', 'deepseek', 'groq', 'nvidia', 'custom'].forEach(
                 (key) => {
                     if (copy[key]) {
                         if ('api_key' in copy[key]) copy[key].api_key = '';
@@ -2444,6 +2446,11 @@
                 openrouter: { api_key: '', model: 'openrouter/auto', base_url: 'https://openrouter.ai/api/v1' },
                 deepseek: { api_key: '', model: 'deepseek-flash', base_url: 'https://api.deepseek.com' },
                 groq: { api_key: '', model: 'llama-3.3-70b-versatile', base_url: 'https://api.groq.com/openai/v1' },
+                nvidia: {
+                    api_key: '',
+                    model: 'nvidia/nemotron-3-nano-30b-a3b',
+                    base_url: 'https://integrate.api.nvidia.com/v1',
+                },
                 custom: { api_key: '', model: '', base_url: '' },
                 fallback: { enabled: true, providers: ['gemini', 'openrouter', 'groq', 'deepseek'] },
             };
