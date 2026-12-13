@@ -62,11 +62,18 @@ async function speak(text, options = {}) {
         );
         if (voiceIndex < 0) {
             voiceIndex = voices.findIndex(
-                (voice) => String(voice.lang || '').toLowerCase().startsWith(base) && voice.localService
+                (voice) =>
+                    String(voice.lang || '')
+                        .toLowerCase()
+                        .startsWith(base) && voice.localService
             );
         }
         if (voiceIndex < 0) {
-            voiceIndex = voices.findIndex((voice) => String(voice.lang || '').toLowerCase().startsWith(base));
+            voiceIndex = voices.findIndex((voice) =>
+                String(voice.lang || '')
+                    .toLowerCase()
+                    .startsWith(base)
+            );
         }
     }
 

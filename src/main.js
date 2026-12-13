@@ -5020,19 +5020,26 @@ function speakText(rawText) {
                 } catch (_) {}
             },
             onEnd: () => {
-                try { window.NEXUS_LIP_SYNC?.stop?.(); } catch (_) {}
-                try { window.NEXUS_BEHAVIOR?.onSpeechEnd?.(); } catch (_) {}
-                try { window.NEXUS_VIEWER?.avatarManager?.vrmLoader?.stopLipSync?.(); } catch (_) {}
-                const mode = typeof window.PersonaContextBridge !== 'undefined'
-                    ? window.PersonaContextBridge.getDefaultAvatarMode()
-                    : 'waiting';
                 try {
-                    window.NEXUS_PROCEDURAL_ANIMATOR?.setMode?.(
-                        mode, mode === 'idle' || mode === 'waiting' ? 0 : 5000
-                    );
+                    window.NEXUS_LIP_SYNC?.stop?.();
+                } catch (_) {}
+                try {
+                    window.NEXUS_BEHAVIOR?.onSpeechEnd?.();
+                } catch (_) {}
+                try {
+                    window.NEXUS_VIEWER?.avatarManager?.vrmLoader?.stopLipSync?.();
+                } catch (_) {}
+                const mode =
+                    typeof window.PersonaContextBridge !== 'undefined'
+                        ? window.PersonaContextBridge.getDefaultAvatarMode()
+                        : 'waiting';
+                try {
+                    window.NEXUS_PROCEDURAL_ANIMATOR?.setMode?.(mode, mode === 'idle' || mode === 'waiting' ? 0 : 5000);
                 } catch (_) {}
                 setStatus('idle', 'READY');
-                try { window.NEXUS_VIEWER?.playAnimationByName?.(mode === 'happy' ? 'Happy' : 'Idle'); } catch (_) {}
+                try {
+                    window.NEXUS_VIEWER?.playAnimationByName?.(mode === 'happy' ? 'Happy' : 'Idle');
+                } catch (_) {}
             },
         }).catch((error) => {
             console.warn('[Speech] Native Android TTS failed; falling back to Web Speech:', error);
