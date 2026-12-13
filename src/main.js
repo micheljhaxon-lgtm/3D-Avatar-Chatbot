@@ -1571,39 +1571,43 @@ function pickBestVoice() {
     return candidates[0] || null;
 }
 
-function refreshVoiceList() {
+async function refreshVoiceList() {
     const voiceEl = document.getElementById('speech-voice');
-    if (!voiceEl || !('speechSynthesis' in window)) return;
+    if (!voiceEl) return;
 
-    const voices = window.speechSynthesis.getVoices() || [];
-    const lang = (SpeechSettings.lang || 'en-US').toLowerCase();
+    const nativeAndroid = !!window.LusyNativeTTS?.isAvailable?.();
+    let voices = [];
+    if (nativeAndroid) {
+        try {
+            voices = await window.LusyNativeTTS.getVoices();
+        } catch (error) {
+            console.warn('[Speech] Could not load Android voice catalogue:', error);
+        }
+    } else if ('speechSynthesis' in window) {
+        voices = window.speechSynthesis.getVoices() || [];
+    }
+
+    const lang = (SpeechSettings.lang || 'es-ES').toLowerCase();
     const base = lang.split('-')[0];
     const genderPref = (SpeechSettings.voicePref || 'any').toLowerCase();
-
-    // Filter by language base to keep list relevant
-    let filtered = voices.filter((v) => (v.lang || '').toLowerCase().startsWith(base));
+    const filtered = voices.filter((voice) => (voice.lang || '').toLowerCase().startsWith(base));
     const list = filtered.length ? filtered : voices;
-
-    // ✅ Filter by gender preference
     let genderFiltered = list;
     if (genderPref === 'female' || genderPref === 'male') {
-        const byGender = list.filter((v) => guessGender(v) === genderPref);
-        if (byGender.length) {
-            genderFiltered = byGender;
-        }
+        const byGender = list.filter((voice) => guessGender(voice) === genderPref);
+        if (byGender.length) genderFiltered = byGender;
     }
 
-    voiceEl.innerHTML = `<option value="">Auto (best match)</option>`;
-    for (const v of genderFiltered) {
-        const opt = document.createElement('option');
-        opt.value = v.voiceURI;
-        const gender = guessGender(v);
+    voiceEl.innerHTML = '<option value="">Auto (best match)</option>';
+    for (const voice of genderFiltered) {
+        const option = document.createElement('option');
+        option.value = voice.voiceURI || voice.name || '';
+        const gender = guessGender(voice);
         const genderLabel = gender !== 'unknown' ? ` [${gender}]` : '';
-        opt.textContent = `${v.name}${genderLabel} — ${v.lang}`;
-        voiceEl.appendChild(opt);
+        const engineLabel = nativeAndroid ? ' · Android' : '';
+        option.textContent = `${voice.name || voice.voiceURI}${genderLabel} — ${voice.lang || lang}${engineLabel}`;
+        voiceEl.appendChild(option);
     }
-
-    // restore selection
     voiceEl.value = SpeechSettings.voiceURI || '';
 }
 
@@ -5008,33 +5012,32 @@ function speakText(rawText) {
             voiceURI: window.SpeechSettings?.voiceURI || '',
             rate,
             pitch,
-        })
-            .then(() => {
+            onWord: (word) => {
                 try {
-                    window.NEXUS_LIP_SYNC?.stop?.();
+                    // Android word-boundary events keep the avatar's mouth aligned
+                    // with the actual native speech rather than estimated sentence timing.
+                    window.NEXUS_LIP_SYNC?.start?.(word, rate);
                 } catch (_) {}
+            },
+            onEnd: () => {
+                try { window.NEXUS_LIP_SYNC?.stop?.(); } catch (_) {}
+                try { window.NEXUS_BEHAVIOR?.onSpeechEnd?.(); } catch (_) {}
+                try { window.NEXUS_VIEWER?.avatarManager?.vrmLoader?.stopLipSync?.(); } catch (_) {}
+                const mode = typeof window.PersonaContextBridge !== 'undefined'
+                    ? window.PersonaContextBridge.getDefaultAvatarMode()
+                    : 'waiting';
                 try {
-                    window.NEXUS_BEHAVIOR?.onSpeechEnd?.();
-                } catch (_) {}
-                try {
-                    window.NEXUS_VIEWER?.avatarManager?.vrmLoader?.stopLipSync?.();
-                } catch (_) {}
-                const mode =
-                    typeof window.PersonaContextBridge !== 'undefined'
-                        ? window.PersonaContextBridge.getDefaultAvatarMode()
-                        : 'waiting';
-                try {
-                    window.NEXUS_PROCEDURAL_ANIMATOR?.setMode?.(mode, mode === 'idle' || mode === 'waiting' ? 0 : 5000);
+                    window.NEXUS_PROCEDURAL_ANIMATOR?.setMode?.(
+                        mode, mode === 'idle' || mode === 'waiting' ? 0 : 5000
+                    );
                 } catch (_) {}
                 setStatus('idle', 'READY');
-                try {
-                    window.NEXUS_VIEWER?.playAnimationByName?.(mode === 'happy' ? 'Happy' : 'Idle');
-                } catch (_) {}
-            })
-            .catch((error) => {
-                console.warn('[Speech] Native Android TTS failed; falling back to Web Speech:', error);
-                _speakWithWebSpeech(text);
-            });
+                try { window.NEXUS_VIEWER?.playAnimationByName?.(mode === 'happy' ? 'Happy' : 'Idle'); } catch (_) {}
+            },
+        }).catch((error) => {
+            console.warn('[Speech] Native Android TTS failed; falling back to Web Speech:', error);
+            _speakWithWebSpeech(text);
+        });
         return;
     }
 
