@@ -3426,7 +3426,7 @@ function updateProviderFields() {
             } else if (provider === 'ollabridge' && settings.ollabridge) {
                 apiKeyInput.value = settings.ollabridge.api_key || '';
                 if (baseUrlInput) baseUrlInput.value = settings.ollabridge?.base_url || OLLABRIDGE_DEFAULT_BASE_URL;
-            } else if (['gemini', 'openrouter', 'deepseek', 'groq', 'custom'].includes(provider)) {
+            } else if (['gemini', 'openrouter', 'deepseek', 'groq', 'nvidia', 'custom'].includes(provider)) {
                 const providerSettings = settings[provider] || {};
                 apiKeyInput.value = providerSettings.api_key || '';
                 if (baseUrlInput)
@@ -3437,6 +3437,7 @@ function updateProviderFields() {
                             openrouter: 'https://openrouter.ai/api/v1',
                             deepseek: 'https://api.deepseek.com',
                             groq: 'https://api.groq.com/openai/v1',
+                            nvidia: 'https://integrate.api.nvidia.com/v1',
                             custom: '',
                         }[provider];
             } else {
@@ -3516,13 +3517,14 @@ function updateProviderFields() {
         return;
     }
 
-    if (['gemini', 'openrouter', 'deepseek', 'groq', 'custom'].includes(provider)) {
+    if (['gemini', 'openrouter', 'deepseek', 'groq', 'nvidia', 'custom'].includes(provider)) {
         if (baseurlRow) baseurlRow.style.display = 'block';
         const defaults = {
             gemini: ['gemini-3.8-flash', 'gemini-3.5-flash-lite', 'gemini-3.1-pro-preview'],
             openrouter: ['openrouter/auto', 'google/gemini-3.8-flash', 'deepseek/deepseek-chat'],
             deepseek: ['deepseek-flash', 'deepseek-v4-pro'],
             groq: ['llama-3.3-70b-versatile', 'openai/gpt-oss-120b', 'llama-3.1-8b-instant'],
+            nvidia: ['nvidia/nemotron-3-nano-30b-a3b', 'nvidia/nemotron-3-super-120b-a12b'],
             custom: ['gpt-4o-mini'],
         }[provider];
         defaults.forEach((name) => {
