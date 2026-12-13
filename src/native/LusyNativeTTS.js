@@ -3,6 +3,10 @@ import { TextToSpeech } from '@capacitor-community/text-to-speech';
 
 const isAndroid = () => Capacitor.isNativePlatform() && Capacitor.getPlatform() === 'android';
 
+let speechSession = 0;
+let rangeListenerPromise = null;
+let activeCallbacks = {};
+
 async function getVoices() {
     if (!isAndroid()) return [];
     try {
@@ -14,48 +18,79 @@ async function getVoices() {
     }
 }
 
+async function ensureRangeListener() {
+    if (!isAndroid() || typeof TextToSpeech.addListener !== 'function') return;
+    if (!rangeListenerPromise) {
+        rangeListenerPromise = TextToSpeech.addListener('onRangeStart', (event) => {
+            const word = String(event?.spokenWord || '').trim();
+            if (!word) return;
+            try {
+                activeCallbacks.onWord?.(word, event);
+            } catch (error) {
+                console.warn('[LusyNativeTTS] Word callback failed:', error);
+            }
+        }).catch((error) => {
+            rangeListenerPromise = null;
+            console.warn('[LusyNativeTTS] Word-boundary events are unavailable:', error);
+            return null;
+        });
+    }
+    return rangeListenerPromise;
+}
+
 async function speak(text, options = {}) {
     if (!isAndroid()) throw new Error('Native Android TTS is not available.');
     const cleanText = String(text || '').trim();
     if (!cleanText) return;
+
+    await stop();
+    const session = ++speechSession;
+    activeCallbacks = options;
+    await ensureRangeListener();
+
     const voices = await getVoices();
     const lang = options.lang || 'es-ES';
     const preferredURI = options.voiceURI || '';
-    let voiceIndex = -1;
-    if (preferredURI) {
-        voiceIndex = voices.findIndex((voice) => voice.voiceURI === preferredURI || voice.name === preferredURI);
-    }
+    let voiceIndex = preferredURI
+        ? voices.findIndex((voice) => voice.voiceURI === preferredURI || voice.name === preferredURI)
+        : -1;
     if (voiceIndex < 0) {
         const base = lang.toLowerCase().split('-')[0];
         voiceIndex = voices.findIndex(
             (voice) => String(voice.lang || '').toLowerCase() === lang.toLowerCase() && voice.localService
         );
-        if (voiceIndex < 0)
+        if (voiceIndex < 0) {
             voiceIndex = voices.findIndex(
-                (voice) =>
-                    String(voice.lang || '')
-                        .toLowerCase()
-                        .startsWith(base) && voice.localService
+                (voice) => String(voice.lang || '').toLowerCase().startsWith(base) && voice.localService
             );
-        if (voiceIndex < 0)
-            voiceIndex = voices.findIndex((voice) =>
-                String(voice.lang || '')
-                    .toLowerCase()
-                    .startsWith(base)
-            );
+        }
+        if (voiceIndex < 0) {
+            voiceIndex = voices.findIndex((voice) => String(voice.lang || '').toLowerCase().startsWith(base));
+        }
     }
-    await TextToSpeech.speak({
-        text: cleanText,
-        lang,
-        rate: Number.isFinite(options.rate) ? options.rate : 1,
-        pitch: Number.isFinite(options.pitch) ? options.pitch : 1,
-        volume: 1,
-        ...(voiceIndex >= 0 ? { voice: voiceIndex } : {}),
-        queueStrategy: 0,
-    });
+
+    try {
+        await TextToSpeech.speak({
+            text: cleanText,
+            lang,
+            rate: Number.isFinite(options.rate) ? options.rate : 1,
+            pitch: Number.isFinite(options.pitch) ? options.pitch : 1,
+            volume: 1,
+            ...(voiceIndex >= 0 ? { voice: voiceIndex } : {}),
+            queueStrategy: 0,
+        });
+        if (session === speechSession) options.onEnd?.();
+    } catch (error) {
+        if (session === speechSession) options.onError?.(error);
+        throw error;
+    } finally {
+        if (session === speechSession) activeCallbacks = {};
+    }
 }
 
 async function stop() {
+    speechSession += 1;
+    activeCallbacks = {};
     if (isAndroid()) await TextToSpeech.stop();
 }
 
