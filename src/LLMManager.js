@@ -1818,6 +1818,7 @@
                 openrouter: 'https://openrouter.ai/api/v1',
                 deepseek: 'https://api.deepseek.com',
                 groq: 'https://api.groq.com/openai/v1',
+                nvidia: 'https://integrate.api.nvidia.com/v1',
             };
             const base = String(cfg.base_url || defaults[provider] || '').replace(/\/$/, '');
             const fallback =
@@ -2300,9 +2301,6 @@
             if (this._isNativeAndroidApp() && !global.LusySecureStorage) {
                 throw new Error('Lusy secure storage is unavailable. No API request was sent; restart or reinstall the app before retrying.');
             }
-            if (this._secureStorageError) {
-                throw new Error('Lusy could not unlock secure storage. No API request was sent. Check the app installation and try again.');
-            }
             await this._savePromise;
             if (this._secureStorageError) {
                 throw new Error('Lusy could not save credentials securely. No API request was sent. Please try saving your provider settings again.');
@@ -2387,6 +2385,9 @@
                 this._savePromise = Promise.resolve(this._storageReady)
                     .then(() => secure.set('llm_settings', JSON.parse(JSON.stringify(this._settings))))
                     .then(() => this._persistNonSecretSettings())
+                    .then(() => {
+                        this._secureStorageError = null;
+                    })
                     .catch((error) => {
                         this._secureStorageError = error;
                         console.error('[LLMManager] Secure save failed. API keys remain in memory only:', error);
