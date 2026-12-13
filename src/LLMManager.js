@@ -232,9 +232,12 @@
         constructor() {
             this._settings = this._loadSettings();
             this._storageRevision = 0;
-            this._storageReady = this._hydrateSecureSettings().catch((error) => {
-                console.warn('[LLMManager] Secure storage could not be initialized:', error);
+            this._savePromise = Promise.resolve();
+            this._storageReady = this._hydrateSecureSettings();
+            // Observe initialization failures without converting the rejected promise into success.
+            this._storageReady.catch((error) => {
                 this._secureStorageError = error;
+                console.error('[LLMManager] Secure storage initialization failed:', error);
             });
             this._lastSuccessfulProvider = this._settings.provider;
             this._watsonxTokenCache = null; // Cache for Watsonx IAM token
@@ -300,7 +303,7 @@
          * fine and the second sat on `Understanding this place` forever.
          */
         async sendMessage(userMessage, systemPrompt, conversationHistory = [], options = {}) {
-            await this._storageReady;
+            await this._assertSecureStorageReady();
             const primary = this._settings.provider;
             if (primary === LLMProvider.NONE) return this._getSimpleResponse(userMessage);
 
@@ -396,7 +399,7 @@
          * @returns {Promise<string>} Full accumulated response text
          */
         async sendMessageStream(userMessage, systemPrompt, conversationHistory = [], onToken) {
-            await this._storageReady;
+            await this._assertSecureStorageReady();
             const cfg = this._settings;
             const provider = cfg.provider;
 
@@ -618,7 +621,7 @@
          * @returns {Promise<{models: string[], error: string|null}>}
          */
         async fetchAvailableModels() {
-            await this._storageReady;
+            await this._assertSecureStorageReady();
             this._modelsStale = false; // Clear stale flag on explicit fetch
             const provider = this._settings.provider;
             console.log(`[LLMManager] Fetching models for ${provider}`);
@@ -644,9 +647,13 @@
                 }
                 if (provider === LLMProvider.GEMINI) return await this._fetchGeminiModels();
                 if (
-                    [LLMProvider.OPENROUTER, LLMProvider.DEEPSEEK, LLMProvider.GROQ, LLMProvider.CUSTOM].includes(
-                        provider
-                    )
+                    [
+                        LLMProvider.OPENROUTER,
+                        LLMProvider.DEEPSEEK,
+                        LLMProvider.GROQ,
+                        LLMProvider.NVIDIA,
+                        LLMProvider.CUSTOM,
+                    ].includes(provider)
                 ) {
                     return await this._fetchCompatibleModels(provider);
                 }
@@ -1108,10 +1115,10 @@
                 generationConfig: { maxOutputTokens: this._tokenBudget(1200), temperature: 0.7 },
             };
             if (systemPrompt) body.systemInstruction = { parts: [{ text: systemPrompt }] };
-            const url = `${base}/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(key)}`;
+            const url = `${base}/v1beta/models/${encodeURIComponent(model)}:generateContent`;
             const response = await this._providerFetch(url, {
                 method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
+                headers: { 'Content-Type': 'application/json', 'x-goog-api-key': key },
                 body: JSON.stringify(body),
                 signal: options.signal,
             });
@@ -1615,6 +1622,7 @@
          * @returns {Promise<Object>} raw response object
          */
         async sendMessageStructured(userMessage, systemPrompt = '', conversationHistory = []) {
+            await this._assertSecureStorageReady();
             const provider = this._settings.provider;
 
             // Only OllaBridge returns structured enriched responses
@@ -1784,7 +1792,9 @@
             if (!key) return { models: fallback, error: 'Add a Gemini API key to load your available models.' };
             const base = String(cfg.base_url || 'https://generativelanguage.googleapis.com').replace(/\/$/, '');
             try {
-                const response = await this._providerFetch(`${base}/v1beta/models?key=${encodeURIComponent(key)}`);
+                const response = await this._providerFetch(`${base}/v1beta/models`, {
+                    headers: { 'x-goog-api-key': key },
+                });
                 if (!response.ok) throw new Error(`HTTP ${response.status}: ${await response.text()}`);
                 const data = await response.json();
                 const models = (data.models || [])
@@ -1815,6 +1825,7 @@
                     openrouter: ['openrouter/auto', 'google/gemini-3.8-flash', 'deepseek/deepseek-chat'],
                     deepseek: ['deepseek-flash', 'deepseek-v4-pro'],
                     groq: ['llama-3.3-70b-versatile', 'openai/gpt-oss-120b', 'llama-3.1-8b-instant'],
+                    nvidia: ['nvidia/nemotron-3-nano-30b-a3b', 'nvidia/nemotron-3-super-120b-a12b'],
                     custom: [cfg.model || 'gpt-4o-mini'],
                 }[provider] || [];
             if (!base) return { models: fallback, error: 'Enter a Base URL for the custom provider.' };
@@ -2276,9 +2287,31 @@
             return defaults;
         }
 
+        _isNativeAndroidApp() {
+            return (
+                global.LusyIsNative === true ||
+                (global.Capacitor?.isNativePlatform?.() === true &&
+                    (!global.Capacitor.getPlatform || global.Capacitor.getPlatform() === 'android'))
+            );
+        }
+
+        async _assertSecureStorageReady() {
+            await this._storageReady;
+            if (this._isNativeAndroidApp() && !global.LusySecureStorage) {
+                throw new Error('Lusy secure storage is unavailable. No API request was sent; restart or reinstall the app before retrying.');
+            }
+            if (this._secureStorageError) {
+                throw new Error('Lusy could not unlock secure storage. No API request was sent. Check the app installation and try again.');
+            }
+            await this._savePromise;
+            if (this._secureStorageError) {
+                throw new Error('Lusy could not save credentials securely. No API request was sent. Please try saving your provider settings again.');
+            }
+        }
+
         async _hydrateSecureSettings() {
             const secure = global.LusySecureStorage;
-            const nativeApp = global.LusyIsNative === true || global.Capacitor?.isNativePlatform?.() === true;
+            const nativeApp = this._isNativeAndroidApp();
             if (!secure) {
                 if (nativeApp)
                     throw new Error(
@@ -2290,12 +2323,13 @@
             const revisionAtStart = this._storageRevision;
             const secureCopy = await secure.get('llm_settings');
             if (secureCopy && typeof secureCopy === 'object') {
-                // If the user changed settings while secure storage was opening, those
-                // newer in-memory edits win over the older saved snapshot.
+                // localStorage is never trusted as a credential source on Android. It may
+                // contribute non-secret preferences, but secrets come only from Keystore.
+                const safeLocalCopy = this._stripSecrets(localCopy);
                 this._settings =
                     revisionAtStart === this._storageRevision
-                        ? this._deepMerge(localCopy, secureCopy)
-                        : this._deepMerge(secureCopy, this._settings);
+                        ? this._deepMerge(safeLocalCopy, secureCopy)
+                        : this._deepMerge(secureCopy, this._stripSecrets(this._settings));
             } else {
                 // One-time migration: move existing browser-stored credentials into Android Keystore storage.
                 const snapshot = JSON.parse(JSON.stringify(localCopy));
@@ -2329,17 +2363,20 @@
         _persistNonSecretSettings() {
             if (typeof localStorage === 'undefined') return;
             try {
+                // Remove the old potentially-secret snapshot first. If writing sanitized
+                // preferences fails, the WebView must not retain the legacy credential blob.
+                localStorage.removeItem(STORAGE_KEY);
                 localStorage.setItem(STORAGE_KEY, JSON.stringify(this._stripSecrets(this._settings)));
-                // Remove legacy standalone API-key copies after the secure migration has succeeded.
                 ['ai_api_key'].forEach((key) => localStorage.removeItem(key));
             } catch (error) {
-                console.warn('[LLMManager] Could not persist non-secret settings:', error);
+                console.error('[LLMManager] Could not sanitize local settings storage:', error);
+                if (this._isNativeAndroidApp()) throw error;
             }
         }
 
         _saveSettings() {
             const secure = global.LusySecureStorage;
-            const nativeApp = global.LusyIsNative === true || global.Capacitor?.isNativePlatform?.() === true;
+            const nativeApp = this._isNativeAndroidApp();
             const nativeSecure = Boolean(secure);
             if (nativeApp && !nativeSecure) {
                 this._savePromise = Promise.reject(new Error('Android secure storage bridge is unavailable.'));
