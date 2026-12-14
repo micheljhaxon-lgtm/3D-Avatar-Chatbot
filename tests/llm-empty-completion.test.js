@@ -346,9 +346,7 @@ describe('NVIDIA Nemotron NIM request contract', () => {
             choices: [{ message: { content: 'Nemotron is ready.' }, finish_reason: 'stop' }],
         });
 
-        await expect(mgr._chatCompatible('nvidia', 'hello', 'You are Lusy.')).resolves.toBe(
-            'Nemotron is ready.'
-        );
+        await expect(mgr._chatCompatible('nvidia', 'hello', 'You are Lusy.')).resolves.toBe('Nemotron is ready.');
 
         const [url, options] = global.fetch.mock.calls[0];
         const forwarded = JSON.parse(options.body);
