@@ -3524,7 +3524,12 @@ function updateProviderFields() {
             openrouter: ['openrouter/auto', 'google/gemini-3.8-flash', 'deepseek/deepseek-chat'],
             deepseek: ['deepseek-flash', 'deepseek-v4-pro'],
             groq: ['llama-3.3-70b-versatile', 'openai/gpt-oss-120b', 'llama-3.1-8b-instant'],
-            nvidia: ['nvidia/nemotron-3-nano-30b-a3b', 'nvidia/nemotron-3-super-120b-a12b'],
+            nvidia: [
+                'nvidia/nemotron-3.5-bolt-e4b',
+                'nvidia/nemotron-3.5-lightning-30b-a3b',
+                'nvidia/nemotron-3-nano-30b-a3b',
+                'nvidia/nemotron-3-super-120b-a12b',
+            ],
             custom: ['gpt-4o-mini'],
         }[provider];
         defaults.forEach((name) => {
