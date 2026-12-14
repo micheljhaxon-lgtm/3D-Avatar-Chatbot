@@ -242,4 +242,38 @@ describe('BehaviorEngine', () => {
             }).not.toThrow();
         });
     });
+    describe('Micro-expression ownership', () => {
+        test('cancels an idle micro-expression when speech takes over', () => {
+            jest.useFakeTimers();
+            try {
+                window.NEXUS_BEHAVIOR.setExpressionOverride(false);
+                window.NEXUS_BEHAVIOR.setState(window.NEXUS_BEHAVIOR.State.MICRO_IDLE);
+                window.NEXUS_BEHAVIOR.update(13, 13);
+                const microCalls = mockSetExpression.mock.calls.filter(([name, value]) =>
+                    ['happy', 'surprised'].includes(name) && value > 0
+                );
+                expect(microCalls.length).toBeGreaterThan(0);
+
+                mockSetExpression.mockClear();
+                window.NEXUS_BEHAVIOR.setState(window.NEXUS_BEHAVIOR.State.SPEAKING);
+                expect(mockSetExpression).toHaveBeenCalledWith(expect.stringMatching(/happy|surprised/), 0);
+                mockSetExpression.mockClear();
+                jest.advanceTimersByTime(1500);
+                expect(mockSetExpression).not.toHaveBeenCalled();
+            } finally {
+                jest.useRealTimers();
+            }
+        });
+
+        test('does not apply idle micro-expressions while face tracking owns expressions', () => {
+            window.NEXUS_BEHAVIOR.setExpressionOverride(true);
+            mockSetExpression.mockClear();
+            window.NEXUS_BEHAVIOR.setState(window.NEXUS_BEHAVIOR.State.MICRO_IDLE);
+            window.NEXUS_BEHAVIOR.update(13, 13);
+            expect(mockSetExpression).not.toHaveBeenCalledWith('happy', expect.any(Number));
+            expect(mockSetExpression).not.toHaveBeenCalledWith('surprised', expect.any(Number));
+            window.NEXUS_BEHAVIOR.setExpressionOverride(false);
+        });
+    });
+
 });
