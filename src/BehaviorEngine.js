@@ -90,7 +90,11 @@
         }
         if (engine._activeMicroExpr) {
             const activeLoader = _getVRMLoader();
-            try { activeLoader?.setExpression(engine._activeMicroExpr, 0); } catch (_) {}
+            try {
+                activeLoader?.setExpression(engine._activeMicroExpr, 0);
+            } catch (_) {
+                // The active VRM may not expose this expression.
+            }
             engine._activeMicroExpr = null;
         }
         engine._microExprActive = false;
@@ -381,14 +385,18 @@
         engine._activeMicroExpr = micro.expr;
         try {
             vrmLoader.setExpression(micro.expr, micro.value);
-        } catch (_) {}
+        } catch (_) {
+            // Unsupported expressions are safely ignored.
+        }
 
         engine._microExprTimer = setTimeout(() => {
             // Only this still-current micro-expression may clean itself up.
             if (engine._activeMicroExpr !== micro.expr || engine.state !== State.MICRO_IDLE) return;
             try {
                 vrmLoader.setExpression(micro.expr, 0);
-            } catch (_) {}
+            } catch (_) {
+                // Unsupported expressions are safely ignored.
+            }
             engine._activeMicroExpr = null;
             engine._microExprTimer = null;
             engine._microExprActive = false;
