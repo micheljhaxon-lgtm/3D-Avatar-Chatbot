@@ -16,11 +16,34 @@ function methodBody(source, name) {
     // Support both class methods (resize()) and nested module functions
     // (function lockKeyboardLayout()). Keep this as a source-contract test:
     // the ViewerEngine ES module is not transformed by Jest.
-    const starts = [`\n    ${name}(`, `\n    function ${name}(`];
+    const escapedName = name.replace(/[.*+?^${}()|[\]\\]/g, '\\    const starts = [`\n    ${name}(`, `\n    function ${name}(`];
     const start = starts.map((needle) => source.indexOf(needle)).find((index) => index !== -1);
     if (start === undefined) throw new Error(`Missing method: ${name}`);
     const end = source.indexOf('\n    }', start);
-    return source.slice(start, end === -1 ? undefined : end);
+    return source.slice(start, end === -1 ? undefined : end);');
+    const declaration = new RegExp(`\\n\\s*(?:(?:async )?function\\s+)?${escapedName}\\s*\\(`);
+    const match = declaration.exec(source);
+    if (!match) throw new Error(`Missing method: ${name}`);
+    const start = match.index;
+    // Find the matching closing brace instead of assuming a fixed indentation.
+    const open = source.indexOf('{', match.index + match[0].length);
+    if (open === -1) throw new Error(`Missing method body: ${name}`);
+    let depth = 1;
+    let quote = null;
+    let escaped = false;
+    for (let i = open + 1; i < source.length; i += 1) {
+        const ch = source[i];
+        if (quote) {
+            if (escaped) escaped = false;
+            else if (ch === '\\\\') escaped = true;
+            else if (ch === quote) quote = null;
+            continue;
+        }
+        if (ch === '\\'' || ch === '"' || ch === '`') { quote = ch; continue; }
+        if (ch === '{') depth += 1;
+        else if (ch === '}' && --depth === 0) return source.slice(start, i + 1);
+    }
+    throw new Error(`Unclosed method body: ${name}`);
 }
 
 describe('Android keyboard and viewport changes preserve avatar framing', () => {
