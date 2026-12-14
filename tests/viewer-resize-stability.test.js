@@ -23,17 +23,48 @@ function methodBody(source, name) {
     let depth = 1;
     let quote = null;
     let escaped = false;
+    let lineComment = false;
+    let blockComment = false;
     for (let i = open + 1; i < source.length; i += 1) {
         const ch = source[i];
+        const next = source[i + 1];
+
+        if (lineComment) {
+            if (ch === '\n') lineComment = false;
+            continue;
+        }
+        if (blockComment) {
+            if (ch === '*' && next === '/') {
+                blockComment = false;
+                i += 1;
+            }
+            continue;
+        }
         if (quote) {
             if (escaped) escaped = false;
             else if (ch === '\\\\') escaped = true;
             else if (ch === quote) quote = null;
             continue;
         }
-        if (ch === "'" || ch === '"' || ch === '`') { quote = ch; continue; }
+        if (ch === '/' && next === '/') {
+            lineComment = true;
+            i += 1;
+            continue;
+        }
+        if (ch === '/' && next === '*') {
+            blockComment = true;
+            i += 1;
+            continue;
+        }
+        if (ch === "'" || ch === '"' || ch === '`') {
+            quote = ch;
+            continue;
+        }
         if (ch === '{') depth += 1;
-        else if (ch === '}' && --depth === 0) return source.slice(start, i + 1);
+        else if (ch === '}') {
+            depth -= 1;
+            if (depth === 0) return source.slice(start, i + 1);
+        }
     }
     throw new Error(`Unclosed method body: ${name}`);
 }
