@@ -31,7 +31,7 @@ function methodBody(source, name) {
             else if (ch === quote) quote = null;
             continue;
         }
-        if (ch === '\\'' || ch === '"' || ch === '`') { quote = ch; continue; }
+        if (ch === "'" || ch === '"' || ch === '`') { quote = ch; continue; }
         if (ch === '{') depth += 1;
         else if (ch === '}' && --depth === 0) return source.slice(start, i + 1);
     }
