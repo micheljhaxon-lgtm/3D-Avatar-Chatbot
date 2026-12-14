@@ -1218,6 +1218,7 @@
                 /\b(glad|happy|delighted|pleased|wonderful|fantastic|great|awesome|love|lovely|excellent|brilliant|perfect|beautiful)\b/i,
                 /\b(glad to help|happy to|my pleasure|you're welcome|of course)\b/i,
                 /\b(congratulations|well done|bravo|cheers)\b/i,
+                /\b(feliz|alegre|encantad[oa]|genial|maravilloso|fant[aá]stic[oa]|excelente|hermos[oa]|me alegra|te quiero|me encanta|muchas gracias)\b/i,
             ],
         },
         {
@@ -1227,6 +1228,7 @@
                 /\b(amazing|incredible|extraordinary|phenomenal|spectacular|outstanding|magnificent)\b/i,
                 /\b(absolutely|definitely|totally|extremely|super)\b/i,
                 /\b(exciting|thrilling|can't wait|looking forward)\b/i,
+                /\b(emocionante|incre[ií]ble|extraordinari[oa]|espectacular|asombroso|impresionante|no puedo esperar|qu[eé] emoci[oó]n)\b/i,
             ],
         },
         {
@@ -1236,6 +1238,7 @@
                 /\b(sorry|unfortunately|sadly|regret|apologize|miss|loss|difficult|tough)\b/i,
                 /\b(I'm sorry to hear|my condolences|that's hard|I understand how)\b/i,
                 /\b(disappointed|heartbreaking|painful|suffering)\b/i,
+                /\b(lo siento|lamentablemente|triste|pena|p[eé]rdida|dif[ií]cil|duro|doloroso|decepcionad[oa]|sufriendo|te acompa[nñ]o)\b/i,
             ],
         },
         {
@@ -1245,6 +1248,7 @@
                 /\b(think|consider|perhaps|maybe|possibly|might|could be|let me)\b/i,
                 /\b(hmm|hmmm|interesting|curious|wonder|ponder|reflect)\b/i,
                 /\b(on one hand|on the other|it depends|that's a good question)\b/i,
+                /\b(pienso|considero|quiz[aá]s|tal vez|posiblemente|puede que|d[eé]jame|interesante|curioso|me pregunto|depende|buena pregunta)\b/i,
             ],
         },
         {
@@ -1254,6 +1258,7 @@
                 /\b(wow|whoa|oh my|really|seriously|no way|unbelievable)\b/i,
                 /\b(I didn't expect|surprising|astonishing|remarkable|unexpected)\b/i,
                 /\b(mind-blowing|jaw-dropping|speechless)\b/i,
+                /\b(vaya|guau|wow|en serio|de verdad|no puede ser|qu[eé] sorpresa|inesperado|sorprendente|asombroso)\b/i,
             ],
         },
         {
@@ -1262,6 +1267,7 @@
             patterns: [
                 /\b(frustrating|unacceptable|outrageous|terrible|horrible|awful)\b/i,
                 /\b(ridiculous|absurd|inexcusable|disgraceful)\b/i,
+                /\b(frustrante|inaceptable|indignante|terrible|horrible|fatal|rid[ií]culo|absurdo|imperdonable|molesto|enojad[oa])\b/i,
             ],
         },
     ];
