@@ -33,8 +33,9 @@
     "deploy:netlify": "netlify deploy --prod",
     "bundle:analyze": "webpack-bundle-analyzer stats.json",
     "android:prepare": "node scripts/prepare-android.mjs",
-    "android:sync": "npm run android:prepare && cap sync android",
-    "android:open": "cap open android"
+    "android:sync": "npm run android:prepare && cap sync android && npm run android:manifest",
+    "android:open": "cap open android",
+    "android:manifest": "node scripts/patch-android-manifest.mjs"
   },
   "keywords": [
     "3d-avatar",
