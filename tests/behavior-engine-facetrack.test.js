@@ -250,8 +250,8 @@ describe('BehaviorEngine', () => {
                 window.NEXUS_BEHAVIOR.setExpressionOverride(false);
                 window.NEXUS_BEHAVIOR.setState(window.NEXUS_BEHAVIOR.State.MICRO_IDLE);
                 window.NEXUS_BEHAVIOR.update(13, 13);
-                const microCalls = mockSetExpression.mock.calls.filter(([name, value]) =>
-                    ['happy', 'surprised'].includes(name) && value > 0
+                const microCalls = mockSetExpression.mock.calls.filter(
+                    ([name, value]) => ['happy', 'surprised'].includes(name) && value > 0
                 );
                 expect(microCalls.length).toBeGreaterThan(0);
 

@@ -5,6 +5,6 @@ Passed in GitHub Actions:
 - npm run android:prepare
 - npx cap add android
 - npx cap sync android
-- Prettier formatting for the nine files flagged by CI
+- Prettier formatting for the CI-checked source and test files
 - npm run validate (lint, formatting and tests)
 The Android platform directory is generated in CI and is not committed.
