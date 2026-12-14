@@ -54,7 +54,9 @@ jobs:
             src/native/LusySecureStorage.js \
             src/features/chat/ChatErrorText.js \
             src/MobileDrawerWiring.js \
-            tests/llm-empty-completion.test.js
+            tests/llm-empty-completion.test.js \
+            tests/behavior-engine-facetrack.test.js \
+            tests/viewer-resize-stability.test.js
 
       - name: Remove generated web assets before source-only tests
         run: rm -rf www
@@ -73,13 +75,13 @@ jobs:
           - npm run android:prepare
           - npx cap add android
           - npx cap sync android
-          - Prettier formatting for the nine files flagged by CI
+          - Prettier formatting for the CI-checked source and test files
           - npm run validate (lint, formatting and tests)
           The Android platform directory is generated in CI and is not committed.
           EOF
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add package-lock.json validation/ci-status.txt index.html src/AppLanguage.js src/LLMManager.js src/main.js src/MobileChatOverlay.js src/native/LusyNativeTTS.js src/native/LusySecureStorage.js src/features/chat/ChatErrorText.js src/MobileDrawerWiring.js tests/llm-empty-completion.test.js
+          git add package-lock.json validation/ci-status.txt index.html src/AppLanguage.js src/LLMManager.js src/main.js src/MobileChatOverlay.js src/native/LusyNativeTTS.js src/native/LusySecureStorage.js src/features/chat/ChatErrorText.js src/MobileDrawerWiring.js tests/llm-empty-completion.test.js tests/behavior-engine-facetrack.test.js tests/viewer-resize-stability.test.js
           if git diff --cached --quiet; then
             echo "No generated changes to commit."
             exit 0
