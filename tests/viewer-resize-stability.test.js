@@ -13,8 +13,12 @@ const overlay = fs.readFileSync(path.resolve(__dirname, '../src/MobileChatOverla
 const css = fs.readFileSync(path.resolve(__dirname, '../styles/main.css'), 'utf8');
 
 function methodBody(source, name) {
-    const start = source.indexOf(`\n    ${name}(`);
-    if (start === -1) throw new Error(`Missing method: ${name}`);
+    // Support both class methods (resize()) and nested module functions
+    // (function lockKeyboardLayout()). Keep this as a source-contract test:
+    // the ViewerEngine ES module is not transformed by Jest.
+    const starts = [`\n    ${name}(`, `\n    function ${name}(`];
+    const start = starts.map((needle) => source.indexOf(needle)).find((index) => index !== -1);
+    if (start === undefined) throw new Error(`Missing method: ${name}`);
     const end = source.indexOf('\n    }', start);
     return source.slice(start, end === -1 ? undefined : end);
 }
