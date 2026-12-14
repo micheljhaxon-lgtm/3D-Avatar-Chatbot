@@ -4020,7 +4020,29 @@ async function saveSettings() {
 /* ============================
    Chat + LLM
    ============================ */
+/**
+ * Stop native Android speech when the person starts a new turn or opens the microphone.
+ * The native TTS bridge is intentionally separate from Web Speech, so cancelling
+ * speechSynthesis alone cannot interrupt it.
+ */
+function __nexusStopNativeSpeech() {
+    try {
+        const pending = window.LusyNativeTTS?.stop?.();
+        if (pending && typeof pending.catch === 'function') {
+            pending.catch((error) => console.warn('[Speech] Native TTS stop failed:', error));
+        }
+    } catch (error) {
+        console.warn('[Speech] Native TTS stop failed:', error);
+    }
+    try {
+        window.NEXUS_LIP_SYNC?.stop?.();
+        window.NEXUS_VIEWER?.avatarManager?.vrmLoader?.stopLipSync?.();
+        window.NEXUS_BEHAVIOR?.onSpeechEnd?.();
+    } catch (_) {}
+}
+
 async function handleUserMessage(text) {
+    __nexusStopNativeSpeech();
     // P7. Whoever owns the conversation draws it. The default owner is `addMessageToHistory`
     // and nothing about ordinary chat changes; during a Private session the owner is the
     // Private card, so a typed message becomes a row inside the experience rather than an
@@ -5441,6 +5463,7 @@ function toggleVoiceInput() {
 }
 
 function startVoiceInput() {
+    __nexusStopNativeSpeech();
     listenForSlowStt();
     // ST4. The provider may have changed in Settings since the recognizer was made.
     const SR = micRecognizerClass();
