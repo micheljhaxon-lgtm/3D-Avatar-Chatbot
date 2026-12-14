@@ -82,7 +82,7 @@
 
             // Create the ready promise early so defer scripts (main.js) can await it.
             // engine-bridge.js (module, runs after defer) will resolve it.
-            window.__NEXUS_VIEWER_READY__ = new Promise(function (resolve) {
+            window.__NEXUS_VIEWER_LISTA__ = new Promise(function (resolve) {
                 window.__resolveNexusViewerReady__ = resolve;
             });
 
@@ -329,7 +329,7 @@
                         </svg>
                     </button>
                     <div class="brand-inline">
-                        <div class="brand-inline-title">HomePilot Avatar</div>
+                        <div class="brand-inline-title">Lusy — Asistente virtual</div>
                         <div class="brand-inline-sub">
                             <div class="status-indicator" id="status-indicator"></div>
                             <span class="status-text" id="status-text">BOOTING...</span>
@@ -340,7 +340,7 @@
                     <a
                         class="icon-btn mobile-hide-label"
                         href="vrm-manager.html"
-                        title="VRM Avatar Manager"
+                        title="VRM Gestor de avatares"
                         aria-label="VRM Avatar Manager"
                     >
                         <svg
@@ -424,7 +424,7 @@
                     <button
                         class="icon-btn mobile-hide-label"
                         id="trace-btn"
-                        title="Toggle Trace Recording"
+                        title="Toggle Grabar seguimiento"
                         aria-label="Toggle Trace Recording"
                         type="button"
                         style="display: none"
@@ -487,9 +487,9 @@
                                     </div>
                                 </div>
                                 <div class="webgl-fallback" id="webgl-fallback">
-                                    <h3>3D Not Available</h3>
+                                    <h3>3D no disponible</h3>
                                     <p>
-                                        Your browser does not support WebGL. The chat is still fully functional below.
+                                        Tu navegador no es compatible con WebGL. Aun así, puedes conversar con Lusy.
                                     </p>
                                 </div>
                             </div>
@@ -510,7 +510,7 @@
                                     id="reset-view-btn"
                                     class="emotion-trigger"
                                     type="button"
-                                    title="Reset Camera"
+                                    title="Restablecer cámara"
                                     style="font-size: 1.1rem"
                                 >
                                     <span>🎯</span>
@@ -519,7 +519,7 @@
                                     id="openPoseStudioBtn"
                                     class="emotion-trigger"
                                     type="button"
-                                    title="Pose Studio &amp; Emotions"
+                                    title="Estudio de poses y emociones"
                                 >
                                     <span class="emotion-trigger-icon" id="emotion-trigger-icon">🎭</span>
                                 </button>
@@ -527,7 +527,7 @@
                                     id="avatar-picker-btn"
                                     class="emotion-trigger"
                                     type="button"
-                                    title="Switch Avatar"
+                                    title="Cambiar avatar"
                                     style="font-size: 1.1rem"
                                 >
                                     <span>👤</span>
@@ -571,14 +571,14 @@
                         </div>
                         <div class="chat-card-header">
                             <div>
-                                <h2 class="section-title"><span class="title-icon">◇</span> CONVERSATION</h2>
+                                <h2 class="section-title"><span class="title-icon">◇</span> CONVERSACIÓN</h2>
                             </div>
                             <button class="clear-btn" id="clear-history" type="button">BORRAR</button>
                         </div>
 
                         <div class="chat-main">
                             <div class="chat-history" id="chat-history" aria-live="polite" aria-label="Conversación">
-                                <div class="empty-state">No transmissions recorded</div>
+                                <div class="empty-state">Aún no hay mensajes. ¡Empieza a conversar con Lusy!</div>
                             </div>
                         </div>
 
@@ -703,11 +703,11 @@
                                 <polyline points="17 8 12 3 7 8" />
                                 <line x1="12" y1="3" x2="12" y2="15" />
                             </svg>
-                            <span>Upload Custom Avatar</span>
+                            <span>Subir avatar personalizado</span>
                         </button>
                     </div>
                     <div class="drawer-nav-group">
-                        <span class="drawer-nav-label">CONFIGURATION</span>
+                        <span class="drawer-nav-label">CONFIGURACIÓN</span>
                         <button class="drawer-nav-item" id="drawer-settings-btn" type="button">
                             <svg
                                 width="18"
@@ -756,7 +756,7 @@
                         </button>
                     </div>
                     <div class="drawer-nav-group">
-                        <span class="drawer-nav-label">EXPERIENCE</span>
+                        <span class="drawer-nav-label">EXPERIENCIA</span>
                         <button class="drawer-nav-item" id="drawer-vr-btn" type="button">
                             <svg
                                 width="18"
@@ -771,7 +771,7 @@
                                 <circle cx="16" cy="12" r="2" />
                                 <path d="M10 12h4" />
                             </svg>
-                            <span>VR / AR Mode</span>
+                            <span>Modo VR / AR</span>
                         </button>
                         <button class="drawer-nav-item" id="drawer-reset-view-btn" type="button">
                             <svg
@@ -789,7 +789,7 @@
                                 <line x1="1" y1="12" x2="5" y2="12" />
                                 <line x1="19" y1="12" x2="23" y2="12" />
                             </svg>
-                            <span>Reset View</span>
+                            <span>Restablecer vista</span>
                         </button>
                         <button class="drawer-nav-item" id="drawer-companion-btn" type="button">
                             <svg
@@ -803,7 +803,7 @@
                                 <rect x="3" y="4" width="18" height="14" rx="2" />
                                 <rect x="12" y="10" width="7" height="5" rx="1" />
                             </svg>
-                            <span>Companion</span>
+                            <span>Compañera</span>
                         </button>
                         <button class="drawer-nav-item" id="drawer-pose-studio-btn" type="button">
                             <svg
@@ -820,7 +820,7 @@
                                 <line x1="9" y1="15" x2="12" y2="21" />
                                 <line x1="15" y1="15" x2="12" y2="21" />
                             </svg>
-                            <span>Pose Studio</span>
+                            <span>Estudio de poses</span>
                         </button>
                         <button class="drawer-nav-item" id="drawer-face-track-btn" type="button">
                             <svg
@@ -834,7 +834,7 @@
                                 <path d="M23 19a2 2 0 01-2 2H3a2 2 0 01-2-2V8a2 2 0 012-2h4l2-3h6l2 3h4a2 2 0 012 2z" />
                                 <circle cx="12" cy="13" r="4" />
                             </svg>
-                            <span>Face Tracking</span>
+                            <span>Seguimiento facial</span>
                         </button>
                         <button class="drawer-nav-item" id="drawer-tracking-settings-btn" type="button">
                             <svg
@@ -885,11 +885,11 @@
                                 <line x1="21" y1="3" x2="14" y2="10" />
                                 <line x1="3" y1="21" x2="10" y2="14" />
                             </svg>
-                            <span>Fullscreen</span>
+                            <span>Pantalla completa</span>
                         </button>
                     </div>
                     <div class="drawer-nav-group">
-                        <span class="drawer-nav-label">HELP</span>
+                        <span class="drawer-nav-label">AYUDA</span>
                         <button class="drawer-nav-item" id="drawer-info-btn" type="button">
                             <svg
                                 width="18"
@@ -903,7 +903,7 @@
                                 <line x1="12" y1="16" x2="12" y2="12" />
                                 <line x1="12" y1="8" x2="12.01" y2="8" />
                             </svg>
-                            <span>About</span>
+                            <span>Acerca de</span>
                         </button>
                         <a
                             class="drawer-nav-item"
@@ -952,7 +952,7 @@
         <div class="modal-overlay" id="settings-modal">
             <div class="modal glass-panel">
                 <div class="modal-header">
-                    <h2 class="modal-title">SYSTEM CONFIGURATION</h2>
+                    <h2 class="modal-title">CONFIGURACIÓN DEL SISTEMA</h2>
                     <button class="close-btn" id="close-settings" type="button" aria-label="Cerrar ajustes">
                         <svg
                             width="16"
