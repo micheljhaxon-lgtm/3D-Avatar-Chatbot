@@ -13,32 +13,28 @@ const requiredPermissions = [
     'android.permission.MODIFY_AUDIO_SETTINGS',
 ];
 const missing = requiredPermissions.filter(
-    (permission) => !new RegExp('android:name=["\\']' + permission + '["\\']').test(manifest)
+    (permission) =>
+        !manifest.includes('android:name="' + permission + '"') &&
+        !manifest.includes("android:name='" + permission + "'")
 );
+const applicationTag = manifest.match(/^([ \t]*)<application\b/m);
+if (!applicationTag) {
+    throw new Error('Could not find the application element in AndroidManifest.xml.');
+}
 
 if (missing.length) {
     const declarations = missing
         .map((permission) => '    <uses-permission android:name="' + permission + '" />')
         .join('\n');
-    const applicationTag = manifest.match(/^([ \t]*)<application\\b/m);
-    if (!applicationTag) {
-        throw new Error('Could not find the application element in AndroidManifest.xml.');
-    }
-    const insertion = declarations + '\n';
-    const index = applicationTag.index;
-    manifest = manifest.slice(0, index) + insertion + manifest.slice(index);
+    manifest = manifest.slice(0, applicationTag.index) + declarations + '\n' + manifest.slice(applicationTag.index);
 }
 
 if (!manifest.includes('android.hardware.camera.any')) {
-    const applicationTag = manifest.match(/^([ \t]*)<application\\b/m);
-    if (applicationTag) {
-        const feature = '    <uses-feature android:name="android.hardware.camera.any" android:required="false" />\n';
-        manifest = manifest.slice(0, applicationTag.index) + feature + manifest.slice(applicationTag.index);
-    }
+    const updatedApplicationTag = manifest.match(/^([ \t]*)<application\b/m);
+    const feature = '    <uses-feature android:name="android.hardware.camera.any" android:required="false" />\n';
+    manifest =
+        manifest.slice(0, updatedApplicationTag.index) + feature + manifest.slice(updatedApplicationTag.index);
 }
 
-if (missing.length || !readFileSync(manifestPath, 'utf8').includes('android.hardware.camera.any')) {
-    writeFileSync(manifestPath, manifest, 'utf8');
-}
-
+writeFileSync(manifestPath, manifest, 'utf8');
 console.log('Android camera and microphone permissions are declared.');
