@@ -341,6 +341,7 @@ describe('NVIDIA Nemotron NIM request contract', () => {
             model: 'nvidia/nemotron-3.5-bolt-e4b',
             base_url: 'https://integrate.api.nvidia.com/v1',
         };
+        mgr._settings.proxy = { enable_proxy: true, proxy_url: '/api/proxy' };
         answerWith({
             choices: [{ message: { content: 'Nemotron is ready.' }, finish_reason: 'stop' }],
         });
@@ -350,8 +351,33 @@ describe('NVIDIA Nemotron NIM request contract', () => {
         );
 
         const [url, options] = global.fetch.mock.calls[0];
-        expect(url).toBe('https://integrate.api.nvidia.com/v1/chat/completions');
-        expect(options.headers.Authorization).toBe('Bearer nvapi-test-key');
-        expect(JSON.parse(options.body).model).toBe('nvidia/nemotron-3.5-bolt-e4b');
+        const forwarded = JSON.parse(options.body);
+        expect(url).toBe('/api/proxy');
+        expect(forwarded.url).toBe('https://integrate.api.nvidia.com/v1/chat/completions');
+        expect(forwarded.method).toBe('POST');
+        expect(forwarded.headers.Authorization).toBe('Bearer nvapi-test-key');
+        expect(forwarded.body.model).toBe('nvidia/nemotron-3.5-bolt-e4b');
+    });
+
+    test('loads the NVIDIA model catalogue through the configured proxy', async () => {
+        mgr._settings.nvidia = {
+            api_key: 'nvapi-test-key',
+            model: 'nvidia/nemotron-3.5-bolt-e4b',
+            base_url: 'https://integrate.api.nvidia.com/v1',
+        };
+        mgr._settings.proxy = { enable_proxy: true, proxy_url: '/api/proxy' };
+        answerWith({ data: [{ id: 'nvidia/nemotron-3.5-bolt-e4b' }] });
+
+        await expect(mgr._fetchCompatibleModels('nvidia')).resolves.toMatchObject({
+            models: ['nvidia/nemotron-3.5-bolt-e4b'],
+            error: null,
+        });
+
+        const [url, options] = global.fetch.mock.calls[0];
+        const forwarded = JSON.parse(options.body);
+        expect(url).toBe('/api/proxy');
+        expect(forwarded.url).toBe('https://integrate.api.nvidia.com/v1/models');
+        expect(forwarded.method).toBe('GET');
+        expect(forwarded.headers.Authorization).toBe('Bearer nvapi-test-key');
     });
 });
