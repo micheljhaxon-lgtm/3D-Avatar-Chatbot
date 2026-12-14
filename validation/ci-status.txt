@@ -4,6 +4,7 @@ Passed in GitHub Actions:
 - npm ls --depth=0
 - npm run android:prepare
 - npx cap add android
+- Declare CAMERA, RECORD_AUDIO and MODIFY_AUDIO_SETTINGS permissions for WebView capture
 - npx cap sync android
 - Prettier formatting for the CI-checked source and test files
 - npm run validate (lint, formatting and tests)

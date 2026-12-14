@@ -32,8 +32,7 @@ if (missing.length) {
 if (!manifest.includes('android.hardware.camera.any')) {
     const updatedApplicationTag = manifest.match(/^([ \t]*)<application\b/m);
     const feature = '    <uses-feature android:name="android.hardware.camera.any" android:required="false" />\n';
-    manifest =
-        manifest.slice(0, updatedApplicationTag.index) + feature + manifest.slice(updatedApplicationTag.index);
+    manifest = manifest.slice(0, updatedApplicationTag.index) + feature + manifest.slice(updatedApplicationTag.index);
 }
 
 writeFileSync(manifestPath, manifest, 'utf8');
