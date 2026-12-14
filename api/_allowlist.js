@@ -23,6 +23,8 @@
 const ALLOW = [
     'https://api.openai.com',
     'https://api.anthropic.com',
+    // NVIDIA NIM exposes Nemotron through an OpenAI-compatible API.
+    'https://integrate.api.nvidia.com',
     'https://iam.cloud.ibm.com',
     'https://us-south.ml.cloud.ibm.com',
     'https://eu-de.ml.cloud.ibm.com',
