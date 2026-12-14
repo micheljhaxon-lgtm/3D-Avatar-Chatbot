@@ -39,6 +39,9 @@ jobs:
       - name: Generate the missing Capacitor Android platform
         run: npx cap add android
 
+      - name: Declare Android camera and microphone permissions
+        run: npm run android:manifest
+
       - name: Synchronize Capacitor Android
         run: npx cap sync android
 
@@ -54,6 +57,7 @@ jobs:
             src/native/LusySecureStorage.js \
             src/features/chat/ChatErrorText.js \
             src/MobileDrawerWiring.js \
+            scripts/patch-android-manifest.mjs \
             tests/llm-empty-completion.test.js \
             tests/behavior-engine-facetrack.test.js \
             tests/viewer-resize-stability.test.js
@@ -74,6 +78,7 @@ jobs:
           - npm ls --depth=0
           - npm run android:prepare
           - npx cap add android
+          - Declare CAMERA, RECORD_AUDIO and MODIFY_AUDIO_SETTINGS permissions for WebView capture
           - npx cap sync android
           - Prettier formatting for the CI-checked source and test files
           - npm run validate (lint, formatting and tests)
