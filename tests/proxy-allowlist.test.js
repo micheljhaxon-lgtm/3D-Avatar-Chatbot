@@ -45,6 +45,7 @@ describe('proxy allowlist — permitted upstreams', () => {
         'https://ruslanmv-ollabridge.hf.space/v1/models',
         'https://api.openai.com/v1/chat/completions',
         'https://api.anthropic.com/v1/messages',
+        'https://integrate.api.nvidia.com/v1/chat/completions',
         'https://us-south.ml.cloud.ibm.com/ml/v1/text/generation',
     ];
 
@@ -66,6 +67,7 @@ describe('proxy allowlist — rejected upstreams', () => {
         'https://api.openai.com.evil.net/steal',
         'https://ruslanmv-ollabridge.hf.space.evil.net/steal',
         'https://api.anthropic.com.attacker.io/x',
+        'https://integrate.api.nvidia.com.attacker.io/v1/chat/completions',
         // Not a subdomain — a different registrable domain.
         'https://notollabridge.com/x',
         'https://evil-ollabridge.com.br/x',
