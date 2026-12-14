@@ -333,3 +333,25 @@ describe('OllaBridge reasoning models', () => {
         expect(final.text).toBe('A real final answer.');
     });
 });
+
+describe('NVIDIA Nemotron NIM request contract', () => {
+    test('uses the official OpenAI-compatible endpoint and bearer authentication', async () => {
+        mgr._settings.nvidia = {
+            api_key: 'nvapi-test-key',
+            model: 'nvidia/nemotron-3.5-bolt-e4b',
+            base_url: 'https://integrate.api.nvidia.com/v1',
+        };
+        answerWith({
+            choices: [{ message: { content: 'Nemotron is ready.' }, finish_reason: 'stop' }],
+        });
+
+        await expect(mgr._chatCompatible('nvidia', 'hello', 'You are Lusy.')).resolves.toBe(
+            'Nemotron is ready.'
+        );
+
+        const [url, options] = global.fetch.mock.calls[0];
+        expect(url).toBe('https://integrate.api.nvidia.com/v1/chat/completions');
+        expect(options.headers.Authorization).toBe('Bearer nvapi-test-key');
+        expect(JSON.parse(options.body).model).toBe('nvidia/nemotron-3.5-bolt-e4b');
+    });
+});
