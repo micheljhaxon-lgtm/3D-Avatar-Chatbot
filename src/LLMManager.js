@@ -1165,12 +1165,15 @@
                 headers['HTTP-Referer'] = 'https://github.com/micheljhaxon-lgtm/3D-Avatar-Chatbot';
                 headers['X-Title'] = 'Lusy Android';
             }
-            const response = await this._providerFetch(endpoint, {
-                method: 'POST',
-                headers,
-                body: JSON.stringify({ model, messages, max_tokens: this._tokenBudget(1200), temperature: 0.7 }),
-                signal: options.signal,
-            });
+            const body = { model, messages, max_tokens: this._tokenBudget(1200), temperature: 0.7 };
+            const response = this._hasProxy()
+                ? await this._fetchViaProxy(endpoint, 'POST', headers, body, options)
+                : await this._providerFetch(endpoint, {
+                      method: 'POST',
+                      headers,
+                      body: JSON.stringify(body),
+                      signal: options.signal,
+                  });
             if (!response.ok) {
                 const detail = await response.text();
                 throw new Error(`${provider} HTTP ${response.status}: ${detail}`);
@@ -1844,7 +1847,10 @@
                       : /\/v1$/i.test(base)
                         ? `${base}/models`
                         : `${base}/v1/models`;
-                const response = await this._providerFetch(endpoint, { headers: { Authorization: `Bearer ${key}` } });
+                const headers = { Authorization: `Bearer ${key}` };
+                const response = this._hasProxy()
+                    ? await this._fetchViaProxy(endpoint, 'GET', headers, null)
+                    : await this._providerFetch(endpoint, { headers });
                 if (!response.ok) throw new Error(`HTTP ${response.status}: ${await response.text()}`);
                 const data = await response.json();
                 const models = (data.data || [])
