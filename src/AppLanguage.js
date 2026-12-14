@@ -618,6 +618,29 @@
         'Built-in voices are installed in your operating system, not in this app.':
             'Las voces integradas se instalan en el sistema operativo, no en esta aplicación.',
         'Restart the browser, then tap ↻ Re-scan voices.': 'Reinicia el navegador y pulsa ↻ Volver a buscar voces.',
+        'Refresh Microphones': 'Actualizar micrófonos',
+        'Select which microphone to use for speech recognition': 'Selecciona el micrófono para el reconocimiento de voz',
+        'Default (System Default)': 'Predeterminado (del sistema)',
+        'Auto-send when confidence > 80%': 'Enviar automáticamente cuando la confianza supere el 80 %',
+        'Automatically sends the transcribed message without clicking SEND': 'Envía automáticamente el texto reconocido sin tener que pulsar ENVIAR',
+        'AUTHENTICATION MODE': 'MODO DE AUTENTICACIÓN',
+        'DEVICE PAIRING': 'VINCULACIÓN DEL DISPOSITIVO',
+        'DISCOVERY & MEDIA': 'BÚSQUEDA Y CONTENIDO MULTIMEDIA',
+        'VIDEO SEARCH — YOUR OWN YOUTUBE KEY (OPTIONAL)': 'BÚSQUEDA DE VÍDEOS — TU CLAVE DE YOUTUBE (OPCIONAL)',
+        'Leave empty unless you want to use your own quota': 'Déjalo vacío si no quieres usar tu propia cuota',
+        'Search works without this wherever the site has been set up with a key of its own — the': 'La búsqueda funciona sin esto cuando el sitio ya tiene su propia clave — el',
+        'state below says which. Add one only to search on your own quota; it wins over the': 'estado de abajo indica cuál. Añade una solo si quieres usar tu propia cuota; tendrá prioridad sobre la',
+        "site's. Get a key from Google Cloud → APIs &amp; Services → enable": 'del sitio. Obtén una clave en Google Cloud → APIs y servicios → activa',
+        'WEB SEARCH — NEWS, TODAY, WEATHER': 'BÚSQUEDA WEB — NOTICIAS, ACTUALIDAD Y CLIMA',
+        'Use this site\'s setup (default)': 'Usar la configuración de este sitio (predeterminada)',
+        'Brave Search — my own key': 'Brave Search — mi propia clave',
+        'Serper (Google) — my own key': 'Serper (Google) — mi propia clave',
+        'Your search API key': 'Tu clave de API de búsqueda',
+        'One language for everything: voice recognition, the assistant\'s spoken voice, and its': 'Un solo idioma para todo: reconocimiento de voz, voz hablada del asistente y sus',
+        'replies. The dropdowns in SPEECH and SPEECH-TO-TEXT below become expert overrides —': 'respuestas. Los selectores de VOZ y VOZ A TEXTO pasan a ser ajustes avanzados —',
+        'changing this re-syncs them.': 'al cambiar este idioma, ambos se sincronizan de nuevo.',
+        '— None —': '— Ninguno —',
+        'Paired — no code needed': 'Vinculado — no se necesita código',
         'AR is not available on this device.': 'La realidad aumentada no está disponible en este dispositivo.',
         'Please use a supported browser (Chrome on Android, Safari on iOS).':
             'Usa un navegador compatible (Chrome en Android o Safari en iOS).',
@@ -628,7 +651,7 @@
         if (!/^es(?:-|$)/i.test(AppLanguage.code)) return;
         const entries = Object.entries(SPANISH_UI).sort((a, b) => b[0].length - a[0].length);
         const skip =
-            'script,style,textarea,input,option, .chat-history, .chat-message, .chat-input, [contenteditable="true"]';
+            'script,style,textarea,input, .chat-history, .chat-message, .chat-input, [contenteditable="true"]';
         const replace = (value) => {
             let out = value;
             for (const [from, to] of entries) {
