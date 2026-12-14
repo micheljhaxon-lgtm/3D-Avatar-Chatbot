@@ -52,6 +52,8 @@
         // Micro-idle
         _nextMicroExpr: 0, // countdown to next micro-expression
         _microExprActive: false,
+        _microExprTimer: null,
+        _activeMicroExpr: null,
 
         // Nod (listening)
         _nodPhase: 0,
@@ -80,6 +82,18 @@
         if (engine.state === next) return;
 
         const prev = engine.state;
+        // Cancel any idle micro-expression before another state takes ownership
+        // of the face. A stale timeout must never clear a speaking/listening emotion.
+        if (engine._microExprTimer !== null) {
+            clearTimeout(engine._microExprTimer);
+            engine._microExprTimer = null;
+        }
+        if (engine._activeMicroExpr) {
+            const activeLoader = _getVRMLoader();
+            try { activeLoader?.setExpression(engine._activeMicroExpr, 0); } catch (_) {}
+            engine._activeMicroExpr = null;
+        }
+        engine._microExprActive = false;
         engine.state = next;
         engine.stateTime = 0;
         engine._emotionApplied = false;
@@ -348,7 +362,7 @@
 
     function _triggerMicroExpression() {
         const vrmLoader = _getVRMLoader();
-        if (!vrmLoader || !vrmLoader.currentVRM?.expressionManager) {
+        if (engine._expressionOverride || !vrmLoader || !vrmLoader.currentVRM?.expressionManager) {
             engine._microExprActive = false;
             return;
         }
@@ -364,14 +378,19 @@
 
         const micro = micros[Math.floor(Math.random() * micros.length)];
 
+        engine._activeMicroExpr = micro.expr;
         try {
             vrmLoader.setExpression(micro.expr, micro.value);
         } catch (_) {}
 
-        setTimeout(() => {
+        engine._microExprTimer = setTimeout(() => {
+            // Only this still-current micro-expression may clean itself up.
+            if (engine._activeMicroExpr !== micro.expr || engine.state !== State.MICRO_IDLE) return;
             try {
                 vrmLoader.setExpression(micro.expr, 0);
             } catch (_) {}
+            engine._activeMicroExpr = null;
+            engine._microExprTimer = null;
             engine._microExprActive = false;
         }, micro.duration);
     }
