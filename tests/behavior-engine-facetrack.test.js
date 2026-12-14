@@ -242,6 +242,7 @@ describe('BehaviorEngine', () => {
             }).not.toThrow();
         });
     });
+
     describe('Micro-expression ownership', () => {
         test('cancels an idle micro-expression when speech takes over', () => {
             jest.useFakeTimers();
@@ -275,5 +276,4 @@ describe('BehaviorEngine', () => {
             window.NEXUS_BEHAVIOR.setExpressionOverride(false);
         });
     });
-
 });
