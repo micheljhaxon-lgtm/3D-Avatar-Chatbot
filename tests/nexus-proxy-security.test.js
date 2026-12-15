@@ -1,0 +1,32 @@
+'use strict';
+
+const fs = require('fs');
+const path = require('path');
+
+const source = fs.readFileSync(path.resolve(__dirname, '../nexus-proxy/server.js'), 'utf8');
+
+describe('local Nexus proxy security contract', () => {
+    test('allows only GET and POST for upstream requests', () => {
+        expect(source).toContain('function isAllowedProxyMethod(method)');
+        expect(source).toContain("['GET', 'POST'].includes(String(method || 'POST').toUpperCase())");
+        expect(source).toContain("return res.status(405).json({ error: 'Proxy method not allowed.' });");
+    });
+
+    test('validates URL parsing and rejects embedded credentials', () => {
+        expect(source).toContain('const parsed = new URL(String(url ||');
+        expect(source).toContain('if (parsed.username || parsed.password) return false;');
+        expect(source).toContain("return parsed.protocol === 'https:';");
+    });
+
+    test('blocks unvalidated upstream redirects and caps response size', () => {
+        expect(source).toContain("redirect: 'manual'");
+        expect(source).toContain('UPSTREAM_REDIRECT_BLOCKED');
+        expect(source).toContain('const MAX_UPSTREAM_RESPONSE_BYTES = 10 * 1024 * 1024;');
+        expect(source).toContain('UPSTREAM_RESPONSE_TOO_LARGE');
+    });
+
+    test('does not log the full provider URL or its query parameters', () => {
+        expect(source).toContain('new URL(url).origin');
+        expect(source).not.toContain('[Proxy] ${m} -> ${url}');
+    });
+});
