@@ -119,10 +119,49 @@ function isLocalNetworkUrl(url) {
 }
 
 function httpsOnly(url) {
-    const u = String(url || '');
-    // Allow HTTP for local network (OllaBridge, Ollama, HomePilot)
-    if (isLocalNetworkUrl(u)) return true;
-    return /^https:\/\//i.test(u);
+    try {
+        const parsed = new URL(String(url || ''));
+        if (parsed.username || parsed.password) return false;
+        // Allow HTTP only for local network services (OllaBridge, Ollama, HomePilot).
+        if (isLocalNetworkUrl(parsed.href)) return true;
+        return parsed.protocol === 'https:';
+    } catch {
+        return false;
+    }
+}
+
+function isAllowedProxyMethod(method) {
+    return ['GET', 'POST'].includes(String(method || 'POST').toUpperCase());
+}
+
+const MAX_UPSTREAM_RESPONSE_BYTES = 10 * 1024 * 1024;
+
+async function readLimitedText(response, maxBytes = MAX_UPSTREAM_RESPONSE_BYTES) {
+    const declaredLength = Number(response.headers.get('content-length'));
+    if (Number.isFinite(declaredLength) && declaredLength > maxBytes) {
+        throw new Error('Upstream response exceeds the proxy size limit.');
+    }
+    if (!response.body || typeof response.body.getReader !== 'function') return '';
+    const reader = response.body.getReader();
+    const chunks = [];
+    let total = 0;
+    while (true) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        total += value.byteLength;
+        if (total > maxBytes) {
+            await reader.cancel().catch(() => {});
+            throw new Error('Upstream response exceeds the proxy size limit.');
+        }
+        chunks.push(value);
+    }
+    const bytes = new Uint8Array(total);
+    let offset = 0;
+    for (const chunk of chunks) {
+        bytes.set(chunk, offset);
+        offset += chunk.byteLength;
+    }
+    return new TextDecoder().decode(bytes);
 }
 
 // Pass through only safe headers (but keep content-type)
@@ -229,6 +268,9 @@ async function handleProxy(req, res) {
         }
 
         const m = String(method || 'POST').toUpperCase();
+        if (!isAllowedProxyMethod(m)) {
+            return res.status(405).json({ error: 'Proxy method not allowed.' });
+        }
         const h = headers && typeof headers === 'object' ? headers : {};
         const fetchHeaders = new Headers(h);
 
@@ -238,8 +280,11 @@ async function handleProxy(req, res) {
         }
 
         const upstreamBody = !hasBody ? undefined : typeof body === 'string' ? body : JSON.stringify(body);
+        if (m === 'GET' && hasBody) {
+            return res.status(400).json({ error: 'GET proxy requests cannot include a body.' });
+        }
 
-        console.log(`[Proxy] ${m} -> ${url}`);
+        console.log(`[Proxy] ${m} -> ${new URL(url).origin}`);
 
         // Bound the upstream request so a stalled gateway surfaces as an
         // explicit 504 with a readable body instead of hanging the socket.
@@ -254,6 +299,7 @@ async function handleProxy(req, res) {
                 headers: fetchHeaders,
                 body: upstreamBody,
                 signal: ac.signal,
+                redirect: 'manual',
             });
         } catch (err) {
             clearTimeout(timer);
@@ -268,9 +314,25 @@ async function handleProxy(req, res) {
             }
             throw err;
         }
-        clearTimeout(timer);
+        if (upstream.status >= 300 && upstream.status < 400) {
+            clearTimeout(timer);
+            return res.status(502).json({
+                error: 'Upstream redirect blocked because redirect targets are not allowlisted.',
+                code: 'UPSTREAM_REDIRECT_BLOCKED',
+            });
+        }
 
-        const text = await upstream.text();
+        let text;
+        try {
+            text = await readLimitedText(upstream);
+        } catch (sizeError) {
+            clearTimeout(timer);
+            return res.status(502).json({
+                error: sizeError.message,
+                code: 'UPSTREAM_RESPONSE_TOO_LARGE',
+            });
+        }
+        clearTimeout(timer);
 
         res.status(upstream.status);
 
