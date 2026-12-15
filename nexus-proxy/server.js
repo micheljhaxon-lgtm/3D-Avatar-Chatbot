@@ -20,7 +20,7 @@ import express from 'express';
 import cors from 'cors';
 import path from 'path';
 import { fileURLToPath } from 'url';
-import { isAllowedUrl as isAllowedRemoteUrl } from '../api/_allowlist.js';
+import { isAllowedUrl as isAllowedRemoteUrl, sanitizeProxyHeaders } from '../api/_allowlist.js';
 // YouTube helpers (additive). NON-DESTRUCTIVE: delete this import, the mountYouTubeRoutes
 // call below, and nexus-proxy/youtube-routes.js to remove.
 import { mountYouTubeRoutes } from './youtube-routes.cjs';
@@ -363,8 +363,7 @@ async function handleProxy(req, res) {
         if (!isAllowedProxyMethod(m)) {
             return res.status(405).json({ error: 'Proxy method not allowed.' });
         }
-        const h = headers && typeof headers === 'object' ? headers : {};
-        const fetchHeaders = new Headers(h);
+        const fetchHeaders = new Headers(sanitizeProxyHeaders(headers));
 
         const hasBody = body !== undefined && body !== null;
         if (hasBody && !fetchHeaders.has('content-type')) {
