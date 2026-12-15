@@ -26,6 +26,13 @@ describe('native TTS session ordering', () => {
         expect(checkAfterVoices).toBeGreaterThan(voiceAwait);
     });
 
+    test('suppresses errors from stale interrupted speech so fallback cannot replay old text', () => {
+        const catchBlock = speakBody.slice(speakBody.indexOf('} catch (error) {'));
+        expect(catchBlock).toContain('if (session !== speechSession) return;');
+        expect(catchBlock.indexOf('if (session !== speechSession) return;')).toBeLessThan(catchBlock.indexOf('options.onError?.(error)'));
+        expect(catchBlock.indexOf('if (session !== speechSession) return;')).toBeLessThan(catchBlock.indexOf('throw error;'));
+    });
+
     test('native stop failures are contained instead of breaking chat', () => {
         const stopBody = source.slice(source.indexOf('async function stop()'), source.indexOf('window.LusyNativeTTS'));
         expect(stopBody).toContain('try {');
