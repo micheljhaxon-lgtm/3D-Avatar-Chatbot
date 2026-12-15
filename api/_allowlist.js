@@ -49,7 +49,7 @@ const ALLOW = [
 
 /**
  * Trusted hostname patterns, matched against the parsed hostname ONLY and
- * anchored at both ends.
+ * anchored at both ends. The exact Hugging Face relay is listed in ALLOW above.
  *
  * Anchoring is the whole point. The previous pattern
  * `/^https:\/\/([a-z-]+\.)*ollabridge\.com/` was applied to the full URL
@@ -59,7 +59,6 @@ const ALLOW = [
  * user's `Authorization: Bearer <pairing token>` to an attacker's host.
  */
 const TRUSTED_HOST_PATTERNS = [
-    /^[a-zA-Z0-9_-]+-[a-zA-Z0-9_-]+\.hf\.space$/, // HuggingFace Spaces
     /^([a-zA-Z0-9_-]+\.)*ollabridge\.com$/, // ollabridge.com and subdomains
 ];
 
@@ -140,7 +139,7 @@ function sanitizeProxyHeaders(headersObj) {
         if (!SAFE_PROXY_HEADERS.has(key)) continue;
         if (typeof value !== 'string' && typeof value !== 'number') continue;
         const text = String(value);
-        if (text.length > 8192 || /[\\r\\n]/.test(text)) continue;
+        if (text.length > 8192 || /[\r\n]/.test(text)) continue;
         out[key] = text;
     }
     return out;
