@@ -115,7 +115,9 @@ export default async function handler(req, res) {
     // Keep legacy deployments working, but allow production owners to restrict
     // browser origins without changing code. Native Capacitor requests may omit Origin.
     const allowedOrigins = (process.env.PROXY_ALLOWED_ORIGINS || '')
-        .split(',').map((origin) => origin.trim()).filter(Boolean);
+        .split(',')
+        .map((origin) => origin.trim())
+        .filter(Boolean);
     const requestOrigin = req.headers?.origin;
     if (allowedOrigins.length) {
         if (requestOrigin && allowedOrigins.includes(requestOrigin)) {
@@ -164,7 +166,10 @@ export default async function handler(req, res) {
         }
 
         const upstreamBody = !hasBody ? undefined : typeof body === 'string' ? body : JSON.stringify(body);
-        if (upstreamBody && new TextEncoder().encode(upstreamBody).byteLength > MAX_REQUEST_BODY_BYTES) {
+        if (
+            upstreamBody &&
+            new TextEncoder().encode(upstreamBody).byteLength > MAX_REQUEST_BODY_BYTES
+        ) {
             return res.status(413).json({ error: 'Proxy request body exceeds the 10 MB limit.' });
         }
         if (m === 'GET' && hasBody) {
@@ -215,7 +220,10 @@ export default async function handler(req, res) {
         try {
             text = await readLimitedText(upstream);
         } catch (sizeError) {
-            return res.status(502).json({ error: sizeError.message, code: 'UPSTREAM_RESPONSE_TOO_LARGE' });
+            return res.status(502).json({
+                error: sizeError.message,
+                code: 'UPSTREAM_RESPONSE_TOO_LARGE',
+            });
         }
 
         res.status(upstream.status);
@@ -230,6 +238,5 @@ export default async function handler(req, res) {
         return res.status(500).json({ error: err?.message || String(err) });
     }
 }
-
 
 export { httpsOnly, isAllowedProxyMethod, readLimitedText };
