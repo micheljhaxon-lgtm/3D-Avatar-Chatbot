@@ -106,9 +106,15 @@ Both proxy implementations only allow requests to:
 - ✅ `iam.cloud.ibm.com` (Watsonx IAM)
 - ✅ `*.ml.cloud.ibm.com` (Watsonx inference)
 
-Any other URL is blocked with HTTP 403.
+Any other URL is blocked with HTTP 403. The production proxy also accepts only GET/POST upstream methods, blocks upstream redirects, rejects embedded URL credentials, and caps request and response bodies at 10 MB. Set `PROXY_ALLOWED_ORIGINS` on Vercel to restrict browser origins.
 
 ### CORS Origins
+
+**Vercel Serverless Proxy** (`api/proxy.js`):
+
+- By default, `Access-Control-Allow-Origin: *` is retained for compatibility with existing web and Capacitor deployments.
+- For a restricted production deployment, set `PROXY_ALLOWED_ORIGINS` to a comma-separated list of exact frontend origins, for example `https://your-app.example.com,capacitor://localhost`.
+- When the variable is set, only matching browser origins receive CORS permission. Requests without an Origin header (common for native clients) remain supported.
 
 **Local Server** (`nexus-proxy/server.js`):
 
