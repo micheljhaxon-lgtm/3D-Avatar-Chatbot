@@ -40,6 +40,8 @@ const REPO_ROOT = path.resolve(__dirname, '..');
 // Config
 // -----------------------------
 const BASE_PORT = Number(process.env.PORT || 8080);
+// Keep this development proxy private by default; override only deliberately.
+const HOST = process.env.HOST || '127.0.0.1';
 
 // Optional strict frontend origins
 const allowedOriginsEnv = (process.env.NEXUS_ALLOWED_ORIGINS || '').trim();
@@ -105,15 +107,23 @@ function isAllowedUrl(url) {
 
 function isLocalNetworkUrl(url) {
     try {
-        const u = new URL(url);
-        const host = u.hostname;
+        const host = new URL(url).hostname.toLowerCase();
+        if (host === 'localhost') return true;
+
+        // Accept only valid IPv4 literals in private/loopback ranges.
+        // Prefix checks also match attacker-controlled DNS names such as
+        // 10.attacker.example, which must never be treated as LAN targets.
+        const octets = host.split('.');
+        if (octets.length !== 4 || octets.some((part) => !/^\\d{1,3}$/.test(part))) return false;
+        const numbers = octets.map(Number);
+        if (numbers.some((part) => part < 0 || part > 255)) return false;
+
+        const [a, b] = numbers;
         return (
-            host === 'localhost' ||
-            host === '127.0.0.1' ||
-            host === '0.0.0.0' ||
-            host.startsWith('192.168.') ||
-            host.startsWith('10.') ||
-            /^172\.(1[6-9]|2\d|3[01])\./.test(host)
+            a === 127 ||
+            a === 10 ||
+            (a === 192 && b === 168) ||
+            (a === 172 && b >= 16 && b <= 31)
         );
     } catch {
         return false;
@@ -307,7 +317,7 @@ async function handleProxy(req, res) {
             clearTimeout(timer);
             if (err && err.name === 'AbortError') {
                 const secs = Math.round((Date.now() - started) / 1000);
-                console.error(`[Proxy Timeout] ${m} -> ${url} after ${secs}s`);
+                console.error(`[Proxy Timeout] ${m} -> ${new URL(url).origin} after ${secs}s`);
                 return res.status(504).json({
                     error: `Upstream did not respond within ${secs}s.`,
                     code: 'UPSTREAM_TIMEOUT',
@@ -626,7 +636,7 @@ app.get('*', (req, res) => {
 function listenWithFallback(startPort, tries = 20) {
     let port = startPort;
 
-    const server = app.listen(port, () => {
+    const server = app.listen(port, HOST, () => {
         app.set('port', port);
         console.log(`🚀 Nexus (static + proxy) running: http://127.0.0.1:${port}`);
         console.log(`   Health:               http://127.0.0.1:${port}/health`);
