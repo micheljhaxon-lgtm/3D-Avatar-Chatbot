@@ -6,11 +6,12 @@ const vm = require('vm');
 const { TextEncoder, TextDecoder } = require('util');
 
 const source = fs.readFileSync(path.join(__dirname, '..', 'api', 'proxy.js'), 'utf8');
+const allowlistSource = fs.readFileSync(path.join(__dirname, '..', 'api', '_allowlist.js'), 'utf8');
 
 const security = (() => {
     const source = fs
         .readFileSync(path.join(__dirname, '..', 'api', 'proxy.js'), 'utf8')
-        .replace(/^import \{ isAllowedUrl \} from '\.\/\_allowlist\.js';\s*$/m, 'const isAllowedUrl = () => true; const sanitizeProxyHeaders = (headers) => headers || {};')
+        .replace(/^import \{ isAllowedUrl, sanitizeProxyHeaders \} from '\.\/\_allowlist\.js';\s*$/m, 'const isAllowedUrl = () => true; const sanitizeProxyHeaders = (headers) => headers || {};')
         .replace('export default async function handler(req, res)', 'async function handler(req, res)')
         .replace(
             'export { httpsOnly, isAllowedProxyMethod, readLimitedText };',
@@ -41,6 +42,14 @@ function mockResponse(content, declaredLength = null) {
 }
 
 describe('production proxy request hardening', () => {
+    test('shared header sanitizer rejects arbitrary and multiline headers', () => {
+        expect(allowlistSource).toContain('const SAFE_PROXY_HEADERS = new Set([');
+        expect(allowlistSource).toContain('if (!SAFE_PROXY_HEADERS.has(key)) continue;');
+        expect(allowlistSource).toContain('text.length > 8192');
+        expect(allowlistSource).toContain('/[\\\\r\\\\n]/.test(text)');
+        expect(allowlistSource).not.toContain("'cookie',");
+    });
+
     test('production proxy forwards only explicitly approved provider headers', () => {
         expect(source).toContain('sanitizeProxyHeaders(headers)');
         expect(source).not.toContain("const unsafe = new Set");
