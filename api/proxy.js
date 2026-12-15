@@ -192,21 +192,20 @@ export default async function handler(req, res) {
             clearTimeout(timer);
             if (err && err.name === 'AbortError') {
                 const secs = Math.round((Date.now() - started) / 1000);
-                console.error(`[api/proxy] upstream timeout after ${secs}s: ${url}`);
+                console.error(`[api/proxy] upstream timeout after ${secs}s (${new URL(url).origin})`);
                 return res.status(504).json({
                     error:
                         `Upstream did not respond within ${secs}s. If this is OllaBridge ` +
                         `Cloud with Device Pairing, your PC may be offline or the model is ` +
                         `still loading — check the connector and try a smaller model.`,
                     code: 'UPSTREAM_TIMEOUT',
-                    url,
+                    url: new URL(url).origin,
                 });
             }
             throw err;
         }
-        clearTimeout(timer);
-
         if (upstream.status >= 300 && upstream.status < 400) {
+            clearTimeout(timer);
             return res.status(502).json({
                 error: 'Upstream redirect blocked because redirect targets are not allowlisted.',
                 code: 'UPSTREAM_REDIRECT_BLOCKED',
@@ -216,12 +215,22 @@ export default async function handler(req, res) {
         let text;
         try {
             text = await readLimitedText(upstream);
-        } catch (sizeError) {
+        } catch (readError) {
+            clearTimeout(timer);
+            if (readError && readError.name === 'AbortError') {
+                const secs = Math.round((Date.now() - started) / 1000);
+                return res.status(504).json({
+                    error: `Upstream response body did not finish within ${secs}s.`,
+                    code: 'UPSTREAM_TIMEOUT',
+                    url: new URL(url).origin,
+                });
+            }
             return res.status(502).json({
-                error: sizeError.message,
+                error: readError.message,
                 code: 'UPSTREAM_RESPONSE_TOO_LARGE',
             });
         }
+        clearTimeout(timer);
 
         res.status(upstream.status);
 
