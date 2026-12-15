@@ -182,4 +182,11 @@ export default async function handler(req) {
     }
 }
 
-export { isAllowedHost, fetchAllowedAvatar, readLimitedArrayBuffer, MAX_AVATAR_BYTES, AVATAR_TIMEOUT_MS, MAX_AVATAR_REDIRECTS };
+export {
+    isAllowedHost,
+    fetchAllowedAvatar,
+    readLimitedArrayBuffer,
+    MAX_AVATAR_BYTES,
+    AVATAR_TIMEOUT_MS,
+    MAX_AVATAR_REDIRECTS,
+};
