@@ -1,21 +1,9 @@
 /**
- * Vercel Edge Avatar Proxy (streaming)
+ * Vercel Edge Avatar Proxy (bounded binary passthrough).
  *
- * Proxies binary avatar downloads (GLB/VRM) from external sources
- * that don't support browser CORS or are blocked by Cloudflare bot
- * protection (R2 r2.dev domains).
- *
- * Uses Edge runtime with streaming — no response body size limit,
- * handles 50 MB+ VRM files without buffering into memory.
- *
- * Usage:
- *   GET /api/avatar-proxy?url=https://pub-...r2.dev/vroid_hub/model.vrm
- *
- * Security:
- *   - HTTPS only
- *   - Domain allowlist (avatar CDNs only)
+ * Proxies avatar model downloads from approved CDN hosts while enforcing
+ * redirect, timeout, and response-size limits.
  */
-
 export const config = { runtime: 'edge' };
 
 const ALLOWED_HOSTS = [
@@ -37,19 +25,68 @@ const ALLOWED_HOSTS = [
     'cloudfront.net',
 ];
 
+const MAX_AVATAR_BYTES = 50 * 1024 * 1024;
+const AVATAR_TIMEOUT_MS = 30000;
+
 function isAllowedHost(urlStr) {
     try {
         const u = new URL(urlStr);
-        return u.protocol === 'https:' && ALLOWED_HOSTS.some((h) => u.hostname === h || u.hostname.endsWith('.' + h));
+        return (
+            u.protocol === 'https:' &&
+            !u.username &&
+            !u.password &&
+            ALLOWED_HOSTS.some((h) => u.hostname === h || u.hostname.endsWith('.' + h))
+        );
     } catch {
         return false;
     }
+}
+
+async function readLimitedArrayBuffer(response, maxBytes = MAX_AVATAR_BYTES) {
+    const declared = Number(response.headers.get('content-length'));
+    if (Number.isFinite(declared) && declared > maxBytes) {
+        const error = new Error('Avatar response exceeds the 50 MB limit.');
+        error.code = 'AVATAR_TOO_LARGE';
+        throw error;
+    }
+    if (!response.body || typeof response.body.getReader !== 'function') {
+        const bytes = await response.arrayBuffer();
+        if (bytes.byteLength > maxBytes) {
+            const error = new Error('Avatar response exceeds the 50 MB limit.');
+            error.code = 'AVATAR_TOO_LARGE';
+            throw error;
+        }
+        return bytes;
+    }
+    const reader = response.body.getReader();
+    const chunks = [];
+    let total = 0;
+    while (true) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        total += value.byteLength;
+        if (total > maxBytes) {
+            await reader.cancel().catch(() => {});
+            const error = new Error('Avatar response exceeds the 50 MB limit.');
+            error.code = 'AVATAR_TOO_LARGE';
+            throw error;
+        }
+        chunks.push(value);
+    }
+    const bytes = new Uint8Array(total);
+    let offset = 0;
+    for (const chunk of chunks) {
+        bytes.set(chunk, offset);
+        offset += chunk.byteLength;
+    }
+    return bytes.buffer;
 }
 
 const CORS_HEADERS = {
     'Access-Control-Allow-Origin': '*',
     'Access-Control-Allow-Methods': 'GET, OPTIONS',
     'Access-Control-Allow-Headers': 'Content-Type',
+    'X-Content-Type-Options': 'nosniff',
 };
 
 export default async function handler(req) {
@@ -70,32 +107,54 @@ export default async function handler(req) {
         return Response.json({ error: 'Host not in avatar proxy allowlist.' }, { status: 403, headers: CORS_HEADERS });
     }
 
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), AVATAR_TIMEOUT_MS);
     try {
-        const upstream = await fetch(targetUrl);
-        if (!upstream.ok) {
+        const upstream = await fetch(targetUrl, {
+            signal: controller.signal,
+            redirect: 'manual',
+        });
+        if (upstream.status >= 300 && upstream.status < 400) {
+            clearTimeout(timer);
             return Response.json(
-                { error: `Upstream: ${upstream.status} ${upstream.statusText}` },
+                { error: 'Avatar redirect blocked because the destination was not revalidated.', code: 'AVATAR_REDIRECT_BLOCKED' },
+                { status: 502, headers: CORS_HEADERS }
+            );
+        }
+        if (!upstream.ok) {
+            clearTimeout(timer);
+            return Response.json(
+                { error: `Avatar upstream returned ${upstream.status}.` },
                 { status: upstream.status, headers: CORS_HEADERS }
             );
         }
 
-        const ct = upstream.headers.get('content-type') || 'application/octet-stream';
-        const cl = upstream.headers.get('content-length');
-
-        const responseHeaders = {
-            ...CORS_HEADERS,
-            'Content-Type': ct,
-            'Cache-Control': 'public, max-age=86400',
-        };
-        if (cl) responseHeaders['Content-Length'] = cl;
-
-        // Stream the response body directly — no buffering, no size limit
-        return new Response(upstream.body, {
+        const contentType = upstream.headers.get('content-type') || 'application/octet-stream';
+        const bytes = await readLimitedArrayBuffer(upstream);
+        clearTimeout(timer);
+        return new Response(bytes, {
             status: 200,
-            headers: responseHeaders,
+            headers: {
+                ...CORS_HEADERS,
+                'Content-Type': contentType,
+                'Content-Length': String(bytes.byteLength),
+                'Cache-Control': 'public, max-age=86400',
+            },
         });
     } catch (err) {
+        clearTimeout(timer);
+        if (err && err.code === 'AVATAR_TOO_LARGE') {
+            return Response.json({ error: err.message, code: err.code }, { status: 413, headers: CORS_HEADERS });
+        }
+        if (err && err.name === 'AbortError') {
+            return Response.json(
+                { error: 'Avatar download timed out.', code: 'AVATAR_TIMEOUT' },
+                { status: 504, headers: CORS_HEADERS }
+            );
+        }
         console.error('[api/avatar-proxy] error:', err);
-        return Response.json({ error: err?.message || String(err) }, { status: 500, headers: CORS_HEADERS });
+        return Response.json({ error: 'Avatar download failed.' }, { status: 502, headers: CORS_HEADERS });
     }
 }
+
+export { isAllowedHost, readLimitedArrayBuffer, MAX_AVATAR_BYTES, AVATAR_TIMEOUT_MS };
