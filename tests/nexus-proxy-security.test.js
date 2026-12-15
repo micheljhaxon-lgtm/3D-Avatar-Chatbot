@@ -12,6 +12,16 @@ describe('local Nexus proxy security contract', () => {
         expect(source).not.toContain("req.get('host')");
     });
 
+    test('accepts only valid private IPv4 literals and binds to loopback by default', () => {
+        expect(source).toContain("const HOST = process.env.HOST || '127.0.0.1';");
+        expect(source).toContain('app.listen(port, HOST, () =>');
+        expect(source).toContain("if (host === 'localhost') return true;");
+        expect(source).toContain('octets.length !== 4');
+        expect(source).toContain('a === 127');
+        expect(source).not.toContain("host.startsWith('10.')");
+        expect(source).not.toContain("host.startsWith('192.168.')");
+    });
+
     test('allows only GET and POST for upstream requests', () => {
         expect(source).toContain('function isAllowedProxyMethod(method)');
         expect(source).toContain("['GET', 'POST'].includes(String(method || 'POST').toUpperCase())");
