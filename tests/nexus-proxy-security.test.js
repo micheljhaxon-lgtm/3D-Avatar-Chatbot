@@ -61,6 +61,8 @@ describe('local Nexus proxy security contract', () => {
         expect(source).toContain('const MAX_AVATAR_BYTES = 50 * 1024 * 1024;');
         expect(source).toContain('const AVATAR_TIMEOUT_MS = 30000;');
         expect(source).toContain('AVATAR_REDIRECT_BLOCKED');
+        expect(source).toContain('const MAX_AVATAR_REDIRECTS = 3;');
+        expect(source).toContain('if (!isAllowedAvatarHost(nextUrl))');
         expect(source).toContain('AVATAR_TOO_LARGE');
         expect(source).toContain('AVATAR_TIMEOUT');
         expect(source).toContain('!u.username');
