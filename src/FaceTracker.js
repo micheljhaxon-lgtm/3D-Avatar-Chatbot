@@ -1000,7 +1000,29 @@
             console.log('[FaceTracker] Face tracking started');
         } catch (err) {
             _initializing = false;
+            _active = false;
             _cleanup();
+
+            // Startup can fail after expression takeover or camera framing has begun.
+            // Roll every shared subsystem back so a denied/failed camera never leaves
+            // AI expressions, lip-sync, head tracking, or quality settings stuck.
+            if (_mode === 'imitate') {
+                if (global.NEXUS_PROCEDURAL_ANIMATOR?.setFaceTrackingHead) {
+                    global.NEXUS_PROCEDURAL_ANIMATOR.setFaceTrackingHead(null);
+                }
+                if (global.NEXUS_PROCEDURAL_ANIMATOR?.setFaceTrackingActive) {
+                    global.NEXUS_PROCEDURAL_ANIMATOR.setFaceTrackingActive(false);
+                }
+                _setExpressionOverride(false);
+            } else if (global.NEXUS_PROCEDURAL_ANIMATOR?.setGazeOverride) {
+                global.NEXUS_PROCEDURAL_ANIMATOR.setGazeOverride(null);
+            }
+            if (global.NEXUS_VIEWER?.perfMonitor?.setMinQualityLevel) {
+                global.NEXUS_VIEWER.perfMonitor.setMinQualityLevel(0);
+            }
+            if (global.NEXUS_CAMERA_PRESETS?.transitionToFullBody) {
+                global.NEXUS_CAMERA_PRESETS.transitionToFullBody();
+            }
             _dispatchEvent('facetracker-error', { reason: err.name || 'unknown', message: err.message });
 
             if (err.name === 'NotAllowedError') {
