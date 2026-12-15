@@ -11,7 +11,10 @@ const allowlistSource = fs.readFileSync(path.join(__dirname, '..', 'api', '_allo
 const security = (() => {
     const source = fs
         .readFileSync(path.join(__dirname, '..', 'api', 'proxy.js'), 'utf8')
-        .replace(/^import \{ isAllowedUrl, sanitizeProxyHeaders \} from '\.\/\_allowlist\.js';\s*$/m, 'const isAllowedUrl = () => true; const sanitizeProxyHeaders = (headers) => headers || {};')
+        .replace(
+            /^import \{ isAllowedUrl, sanitizeProxyHeaders \} from '\.\/\_allowlist\.js';\s*$/m,
+            'const isAllowedUrl = () => true; const sanitizeProxyHeaders = (headers) => headers || {};'
+        )
         .replace('export default async function handler(req, res)', 'async function handler(req, res)')
         .replace(
             'export { httpsOnly, isAllowedProxyMethod, readLimitedText };',
@@ -51,7 +54,7 @@ describe('production proxy request hardening', () => {
 
     test('production proxy forwards only explicitly approved provider headers', () => {
         expect(source).toContain('sanitizeProxyHeaders(headers)');
-        expect(source).not.toContain("const unsafe = new Set");
+        expect(source).not.toContain('const unsafe = new Set');
     });
 
     test('requires HTTPS and rejects embedded URL credentials', () => {
