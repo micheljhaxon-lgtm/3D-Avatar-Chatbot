@@ -54,25 +54,35 @@ export default async function handler(req, res) {
     const parsedMax = Number((req.query && req.query.max) || 4);
     const max = Number.isFinite(parsedMax) ? Math.max(1, Math.min(10, Math.floor(parsedMax))) : 4;
     const params = new URLSearchParams({
-        part: 'snippet', type: 'video', videoEmbeddable: 'true', safeSearch: 'moderate',
-        maxResults: String(max), q, key,
+        part: 'snippet',
+        type: 'video',
+        videoEmbeddable: 'true',
+        safeSearch: 'moderate',
+        maxResults: String(max),
+        q,
+        key,
     });
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), UPSTREAM_TIMEOUT_MS);
     try {
-        const upstream = await fetch(`https://www.googleapis.com/youtube/v3/search?${params.toString()}`, {
-            signal: controller.signal,
-            redirect: 'error',
-        });
+        const upstream = await fetch(
+            `https://www.googleapis.com/youtube/v3/search?${params.toString()}`,
+            {
+                signal: controller.signal,
+                redirect: 'error',
+            }
+        );
         if (!upstream.ok) {
-            return res.status(upstream.status === 403 || upstream.status === 429 ? 429 : 502)
+            return res
+                .status(upstream.status === 403 || upstream.status === 429 ? 429 : 502)
                 .json({ error: `Upstream: ${upstream.status}` });
         }
         const body = await readLimitedJson(upstream);
         const results = (Array.isArray(body.items) ? body.items : [])
             .filter((it) => it && it.id && ID_RE.test(it.id.videoId || ''))
             .map((it) => ({
-                id: it.id.videoId, start: 0,
+                id: it.id.videoId,
+                start: 0,
                 name: String((it.snippet && it.snippet.title) || '').slice(0, 300),
                 author: String((it.snippet && it.snippet.channelTitle) || '').slice(0, 200),
                 description: String((it.snippet && it.snippet.description) || '').slice(0, 1000),
