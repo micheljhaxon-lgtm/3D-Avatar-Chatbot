@@ -99,7 +99,11 @@ async function speak(text, options = {}) {
         });
         if (session === speechSession) options.onEnd?.();
     } catch (error) {
-        if (session === speechSession) options.onError?.(error);
+        // A newer turn intentionally interrupted this utterance. Do not rethrow it:
+        // the caller would mistake cancellation for a TTS failure and speak stale text
+        // again through the Web Speech fallback.
+        if (session !== speechSession) return;
+        options.onError?.(error);
         throw error;
     } finally {
         if (session === speechSession) activeCallbacks = {};
