@@ -27,6 +27,7 @@ const ALLOWED_HOSTS = [
 
 const MAX_AVATAR_BYTES = 50 * 1024 * 1024;
 const AVATAR_TIMEOUT_MS = 30000;
+const MAX_AVATAR_REDIRECTS = 3;
 
 function isAllowedHost(urlStr) {
     try {
@@ -40,6 +41,37 @@ function isAllowedHost(urlStr) {
     } catch {
         return false;
     }
+}
+
+async function fetchAllowedAvatar(targetUrl, signal) {
+    let currentUrl = targetUrl;
+    for (let redirects = 0; redirects <= MAX_AVATAR_REDIRECTS; redirects += 1) {
+        const response = await fetch(currentUrl, { signal, redirect: 'manual' });
+        if (response.status < 300 || response.status >= 400) return response;
+        const location = response.headers.get('location');
+        if (!location || redirects === MAX_AVATAR_REDIRECTS) {
+            const error = new Error('Avatar redirect is missing a safe destination or exceeds the redirect limit.');
+            error.code = 'AVATAR_REDIRECT_BLOCKED';
+            throw error;
+        }
+        let nextUrl;
+        try {
+            nextUrl = new URL(location, currentUrl).href;
+        } catch {
+            const error = new Error('Avatar redirect destination is invalid.');
+            error.code = 'AVATAR_REDIRECT_BLOCKED';
+            throw error;
+        }
+        if (!isAllowedHost(nextUrl)) {
+            const error = new Error('Avatar redirect destination is not allowlisted.');
+            error.code = 'AVATAR_REDIRECT_BLOCKED';
+            throw error;
+        }
+        currentUrl = nextUrl;
+    }
+    const error = new Error('Avatar redirect limit exceeded.');
+    error.code = 'AVATAR_REDIRECT_BLOCKED';
+    throw error;
 }
 
 async function readLimitedArrayBuffer(response, maxBytes = MAX_AVATAR_BYTES) {
@@ -110,17 +142,7 @@ export default async function handler(req) {
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), AVATAR_TIMEOUT_MS);
     try {
-        const upstream = await fetch(targetUrl, {
-            signal: controller.signal,
-            redirect: 'manual',
-        });
-        if (upstream.status >= 300 && upstream.status < 400) {
-            clearTimeout(timer);
-            return Response.json(
-                { error: 'Avatar redirect blocked because the destination was not revalidated.', code: 'AVATAR_REDIRECT_BLOCKED' },
-                { status: 502, headers: CORS_HEADERS }
-            );
-        }
+        const upstream = await fetchAllowedAvatar(targetUrl, controller.signal);
         if (!upstream.ok) {
             clearTimeout(timer);
             return Response.json(
@@ -143,6 +165,9 @@ export default async function handler(req) {
         });
     } catch (err) {
         clearTimeout(timer);
+        if (err && err.code === 'AVATAR_REDIRECT_BLOCKED') {
+            return Response.json({ error: err.message, code: err.code }, { status: 502, headers: CORS_HEADERS });
+        }
         if (err && err.code === 'AVATAR_TOO_LARGE') {
             return Response.json({ error: err.message, code: err.code }, { status: 413, headers: CORS_HEADERS });
         }
@@ -157,4 +182,4 @@ export default async function handler(req) {
     }
 }
 
-export { isAllowedHost, readLimitedArrayBuffer, MAX_AVATAR_BYTES, AVATAR_TIMEOUT_MS };
+export { isAllowedHost, fetchAllowedAvatar, readLimitedArrayBuffer, MAX_AVATAR_BYTES, AVATAR_TIMEOUT_MS, MAX_AVATAR_REDIRECTS };
