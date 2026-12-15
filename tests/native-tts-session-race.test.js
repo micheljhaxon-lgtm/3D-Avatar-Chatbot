@@ -13,6 +13,7 @@ describe('native TTS session ordering', () => {
         expect(sessionClaim).toBeGreaterThan(-1);
         expect(stopAwait).toBeGreaterThan(sessionClaim);
         expect(speakBody).not.toContain('await stop();');
+        expect(speakBody.indexOf('activeCallbacks = options;')).toBeGreaterThan(stopAwait);
     });
 
     test('checks session freshness after each asynchronous setup step', () => {
