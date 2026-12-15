@@ -126,8 +126,7 @@ function isLocalNetworkUrl(url) {
 }
 
 function httpsOnly(url) {
-    try {
-        const parsed = new URL(String(url || ''));
+    try {        const parsed = new URL(String(url || ''));
         if (parsed.username || parsed.password) return false;
         // Allow HTTP only for local network services (OllaBridge, Ollama, HomePilot).
         if (isLocalNetworkUrl(parsed.href)) return true;
@@ -219,39 +218,100 @@ function isAllowedAvatarHost(urlStr) {
     try {
         const u = new URL(urlStr);
         return (
-            u.protocol === 'https:' && AVATAR_PROXY_HOSTS.some((h) => u.hostname === h || u.hostname.endsWith('.' + h))
+            u.protocol === 'https:' &&
+            !u.username &&
+            !u.password &&
+            AVATAR_PROXY_HOSTS.some((h) => u.hostname === h || u.hostname.endsWith('.' + h))
         );
     } catch {
         return false;
     }
 }
 
+const MAX_AVATAR_BYTES = 50 * 1024 * 1024;
+const AVATAR_TIMEOUT_MS = 30000;
+
+async function readLimitedAvatarBuffer(response, maxBytes = MAX_AVATAR_BYTES) {
+    const declared = Number(response.headers.get('content-length'));
+    if (Number.isFinite(declared) && declared > maxBytes) {
+        const error = new Error('Avatar response exceeds the 50 MB limit.');
+        error.code = 'AVATAR_TOO_LARGE';
+        throw error;
+    }
+    if (!response.body || typeof response.body.getReader !== 'function') {
+        const bytes = Buffer.from(await response.arrayBuffer());
+        if (bytes.length > maxBytes) {
+            const error = new Error('Avatar response exceeds the 50 MB limit.');
+            error.code = 'AVATAR_TOO_LARGE';
+            throw error;
+        }
+        return bytes;
+    }
+    const reader = response.body.getReader();
+    const chunks = [];
+    let total = 0;
+    while (true) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        total += value.byteLength;
+        if (total > maxBytes) {
+            await reader.cancel().catch(() => {});
+            const error = new Error('Avatar response exceeds the 50 MB limit.');
+            error.code = 'AVATAR_TOO_LARGE';
+            throw error;
+        }
+        chunks.push(Buffer.from(value));
+    }
+    return Buffer.concat(chunks, total);
+}
+
 app.get('/api/avatar-proxy', async (req, res) => {
     const targetUrl = req.query.url;
-    if (!targetUrl) return res.status(400).json({ error: 'Missing "url" query parameter.' });
+    if (typeof targetUrl !== 'string' || !targetUrl) {
+        return res.status(400).json({ error: 'Missing "url" query parameter.' });
+    }
     if (!isAllowedAvatarHost(targetUrl)) {
         return res.status(403).json({ error: 'Host not in avatar proxy allowlist.' });
     }
 
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), AVATAR_TIMEOUT_MS);
     try {
-        console.log(`[Avatar Proxy] GET -> ${targetUrl}`);
-        const upstream = await fetch(targetUrl);
+        console.log(`[Avatar Proxy] GET -> ${new URL(targetUrl).origin}`);
+        const upstream = await fetch(targetUrl, {
+            signal: controller.signal,
+            redirect: 'manual',
+        });
+        if (upstream.status >= 300 && upstream.status < 400) {
+            clearTimeout(timer);
+            return res.status(502).json({
+                error: 'Avatar redirect blocked because the destination was not revalidated.',
+                code: 'AVATAR_REDIRECT_BLOCKED',
+            });
+        }
         if (!upstream.ok) {
-            return res.status(upstream.status).json({ error: `Upstream: ${upstream.status} ${upstream.statusText}` });
+            clearTimeout(timer);
+            return res.status(upstream.status).json({ error: `Avatar upstream returned ${upstream.status}.` });
         }
 
+        const buf = await readLimitedAvatarBuffer(upstream);
+        clearTimeout(timer);
         const ct = upstream.headers.get('content-type') || 'application/octet-stream';
-        const cl = upstream.headers.get('content-length');
-
         res.setHeader('Content-Type', ct);
-        if (cl) res.setHeader('Content-Length', cl);
+        res.setHeader('Content-Length', String(buf.length));
+        res.setHeader('X-Content-Type-Options', 'nosniff');
         res.setHeader('Cache-Control', 'public, max-age=86400');
-
-        const buf = Buffer.from(await upstream.arrayBuffer());
         return res.status(200).send(buf);
     } catch (err) {
+        clearTimeout(timer);
+        if (err && err.code === 'AVATAR_TOO_LARGE') {
+            return res.status(413).json({ error: err.message, code: err.code });
+        }
+        if (err && err.name === 'AbortError') {
+            return res.status(504).json({ error: 'Avatar download timed out.', code: 'AVATAR_TIMEOUT' });
+        }
         console.error('[Avatar Proxy Error]', err);
-        return res.status(500).json({ error: err?.message || String(err) });
+        return res.status(502).json({ error: 'Avatar download failed.' });
     }
 });
 
@@ -326,8 +386,7 @@ async function handleProxy(req, res) {
             return res.status(502).json({
                 error: 'Upstream redirect blocked because redirect targets are not allowlisted.',
                 code: 'UPSTREAM_REDIRECT_BLOCKED',
-            });
-        }
+            });        }
 
         let text;
         try {
@@ -648,6 +707,3 @@ function listenWithFallback(startPort, tries = 20) {
         console.error('❌ Server error:', err);
         process.exit(1);
     });
-}
-
-listenWithFallback(BASE_PORT);
