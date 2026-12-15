@@ -329,6 +329,7 @@
     let _initializing = false;
     let _videoEl = null;
     let _stream = null;
+    let _webcamInterrupted = false;
     let _faceLandmarker = null;
     let _detectTimer = null;
     let _currentBlendShapes = {};
@@ -451,6 +452,17 @@
     // ── Webcam ──────────────────────────────────────────────────────────
 
     async function _startWebcam(deviceId) {
+        if (global.isSecureContext === false) {
+            const error = new Error('Camera access requires a secure context (HTTPS or the native app).');
+            error.name = 'SecurityError';
+            throw error;
+        }
+        if (!global.navigator?.mediaDevices?.getUserMedia) {
+            const error = new Error('Camera access is not available in this browser or Android WebView.');
+            error.name = 'NotSupportedError';
+            throw error;
+        }
+
         const baseVideo = _isMobile() ? MOBILE_VIDEO : DESKTOP_VIDEO;
         const videoConstraints = { ...baseVideo };
 
@@ -466,7 +478,21 @@
             video: videoConstraints,
         };
 
-        _stream = await navigator.mediaDevices.getUserMedia(constraints);
+        _stream = await global.navigator.mediaDevices.getUserMedia(constraints);
+        const videoTracks = _stream.getVideoTracks ? _stream.getVideoTracks() : [];
+        if (!videoTracks.length) {
+            const error = new Error('The camera did not provide a video track.');
+            error.name = 'NotFoundError';
+            throw error;
+        }
+        for (const track of videoTracks) {
+            if (typeof track.addEventListener === 'function') {
+                track.addEventListener('ended', () => {
+                    _webcamInterrupted = true;
+                    if (_active) stop();
+                });
+            }
+        }
 
         // Create hidden video element (VRoid Hub style — no preview shown)
         _videoEl = document.createElement('video');
@@ -916,6 +942,7 @@
         }
 
         _initializing = true;
+        _webcamInterrupted = false;
         _dispatchEvent('facetracker-initializing');
 
         // Accept options from TrackingSettingsPanel
@@ -929,6 +956,11 @@
             // Step 2: MediaPipe (lazy init — cached after first call)
             if (!_faceLandmarker) {
                 await _initFaceLandmarker();
+            }
+            if (_webcamInterrupted) {
+                const cameraError = new Error('The camera stream ended during initialization.');
+                cameraError.name = 'NotReadableError';
+                throw cameraError;
             }
             _dispatchEvent('facetracker-model-ready');
 
@@ -954,6 +986,11 @@
             }
 
             // Step 6: Start loops
+            if (_webcamInterrupted) {
+                const cameraError = new Error('The camera stream ended before tracking could start.');
+                cameraError.name = 'NotReadableError';
+                throw cameraError;
+            }
             _startDetectionLoop();
             _startApplyLoop();
 
