@@ -16,7 +16,7 @@
  * - Copies only safe response headers (content-type)
  */
 
-import { isAllowedUrl } from './_allowlist.js';
+import { isAllowedUrl, sanitizeProxyHeaders } from './_allowlist.js';
 
 // Upstream request budget, in milliseconds.
 //
@@ -85,31 +85,7 @@ function copySafeHeaders(upstreamHeaders) {
 }
 
 // Remove hop-by-hop + unsafe headers from client to upstream
-function sanitizeRequestHeaders(headersObj) {
-    const unsafe = new Set([
-        'host',
-        'connection',
-        'content-length',
-        'transfer-encoding',
-        'keep-alive',
-        'proxy-authenticate',
-        'proxy-authorization',
-        'te',
-        'trailer',
-        'upgrade',
-        'origin', // let upstream decide; don't forward browser origin
-        'referer',
-    ]);
-
-    const out = {};
-    const h = headersObj && typeof headersObj === 'object' ? headersObj : {};
-    for (const [k, v] of Object.entries(h)) {
-        const key = String(k || '').toLowerCase();
-        if (!key || unsafe.has(key)) continue;
-        out[k] = v;
-    }
-    return out;
-}
+const sanitizeRequestHeaders = sanitizeProxyHeaders;
 
 export default async function handler(req, res) {
     // Keep legacy deployments working, but allow production owners to restrict
