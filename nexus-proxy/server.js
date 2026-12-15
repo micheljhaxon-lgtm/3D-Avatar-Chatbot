@@ -70,18 +70,10 @@ app.use(
             // Same-origin requests often have no Origin header
             if (!origin) return cb(null, true);
 
-            // With no explicit list, allow only same-origin browser requests.
-            // Capacitor/native requests commonly omit Origin and were allowed above.
-            if (!allowedOrigins) {
-                try {
-                    const parsedOrigin = new URL(origin);
-                    const sameOrigin =
-                        parsedOrigin.host === req.get('host') && parsedOrigin.protocol === `${req.protocol}:`;
-                    return cb(null, sameOrigin);
-                } catch {
-                    return cb(null, false);
-                }
-            }
+            // Without an explicit allowlist, deny browser CORS requests.
+            // Same-origin browser requests do not need CORS, and Capacitor/native
+            // requests commonly omit Origin (handled above).
+            if (!allowedOrigins) return cb(null, false);
 
             return allowedOrigins.includes(origin)
                 ? cb(null, true)
