@@ -27,6 +27,18 @@ describe('FaceTracker Android camera lifecycle', () => {
         expect(source).toContain('The camera stream ended during initialization.');
     });
 
+    test('rolls back expression, gaze, camera framing, and quality overrides when startup fails', () => {
+        const catchStart = source.indexOf('} catch (err) {', source.indexOf('async function start'));
+        const catchEnd = source.indexOf("            _dispatchEvent('facetracker-error'", catchStart);
+        const catchBody = source.slice(catchStart, catchEnd);
+        expect(catchBody).toContain('_active = false;');
+        expect(catchBody).toContain('_setExpressionOverride(false);');
+        expect(catchBody).toContain('setFaceTrackingActive(false)');
+        expect(catchBody).toContain('setGazeOverride(null)');
+        expect(catchBody).toContain('setMinQualityLevel(0)');
+        expect(catchBody).toContain('transitionToFullBody()');
+    });
+
     test('does not mark tracking active after the camera stream is interrupted', () => {
         const interruptedCheck = source.indexOf('if (_webcamInterrupted)', source.indexOf('async function start'));
         const activeAssignment = source.indexOf('_active = true;', interruptedCheck);
