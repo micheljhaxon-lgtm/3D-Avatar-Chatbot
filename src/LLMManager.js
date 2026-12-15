@@ -1885,7 +1885,7 @@
             // Validate key format
             if (!api_key.startsWith('sk-') || api_key.startsWith('sk-ant-')) {
                 console.warn(
-                    '[LLMManager] ⚠️ OpenAI API key has an invalid format (expected an sk- prefix, not sk-ant-).',
+                    '[LLMManager] ⚠️ OpenAI API key has an invalid format (expected an sk- prefix, not sk-ant-).'
                 );
                 return {
                     models: fallback,
@@ -1959,9 +1959,7 @@
 
             // Validate key format (Anthropic keys start with sk-ant-)
             if (!api_key.startsWith('sk-ant-')) {
-                console.warn(
-                    '[LLMManager] ⚠️ Claude API key has an invalid format (expected an sk-ant- prefix).',
-                );
+                console.warn('[LLMManager] ⚠️ Claude API key has an invalid format (expected an sk-ant- prefix).');
                 return {
                     models: fallback,
                     error: 'Invalid API key format. Anthropic keys should start with "sk-ant-". Please check your API key in Settings.',
