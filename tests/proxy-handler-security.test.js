@@ -5,6 +5,8 @@ const path = require('path');
 const vm = require('vm');
 const { TextEncoder, TextDecoder } = require('util');
 
+const source = fs.readFileSync(path.join(__dirname, '..', 'api', 'proxy.js'), 'utf8');
+
 const security = (() => {
     const source = fs
         .readFileSync(path.join(__dirname, '..', 'api', 'proxy.js'), 'utf8')
@@ -59,6 +61,16 @@ describe('production proxy request hardening', () => {
         await expect(security.readLimitedText(mockResponse('too large'), 3)).rejects.toThrow(
             'exceeds the proxy size limit'
         );
+    });
+
+    test('keeps the upstream timeout active while reading the response body', () => {
+        const fetchEnd = source.indexOf('upstream = await fetch');
+        const bodyRead = source.indexOf('text = await readLimitedText(upstream)');
+        const timeoutClear = source.indexOf('clearTimeout(timer);', fetchEnd);
+        expect(fetchEnd).toBeGreaterThanOrEqual(0);
+        expect(bodyRead).toBeGreaterThan(fetchEnd);
+        expect(timeoutClear).toBeGreaterThan(bodyRead);
+        expect(source).toContain("readError.name === 'AbortError'");
     });
 
     test('rejects an upstream response whose declared length is too large', async () => {
