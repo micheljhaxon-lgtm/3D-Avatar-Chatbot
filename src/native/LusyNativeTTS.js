@@ -46,7 +46,7 @@ async function speak(text, options = {}) {
     // Claim the new session before awaiting native work. If two replies arrive close
     // together, the older request must never win merely because its stop() resolves later.
     const session = ++speechSession;
-    activeCallbacks = options;
+    activeCallbacks = {};
     try {
         await TextToSpeech.stop();
     } catch (error) {
@@ -54,6 +54,7 @@ async function speak(text, options = {}) {
     }
     if (session !== speechSession) return;
 
+    activeCallbacks = options;
     await ensureRangeListener();
     if (session !== speechSession) return;
 
