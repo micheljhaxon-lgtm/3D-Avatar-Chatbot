@@ -9,7 +9,7 @@ describe('local Nexus proxy security contract', () => {
     test('defaults browser CORS to same-origin while allowing native requests without Origin', () => {
         expect(source).toContain('if (!origin) return cb(null, true);');
         expect(source).toContain('if (!allowedOrigins)');
-        expect(source).toContain('parsedOrigin.host === req.get(\'host\')');
+        expect(source).toContain("parsedOrigin.host === req.get('host')");
         expect(source).toContain('parsedOrigin.protocol === `${req.protocol}:`');
         expect(source).toContain('return cb(null, sameOrigin);');
     });

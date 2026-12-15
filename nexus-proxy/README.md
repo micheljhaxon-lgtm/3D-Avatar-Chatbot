@@ -15,7 +15,9 @@ Server runs on http://localhost:3001
 ## Environment Variables
 
 - `PORT=3001` - Server port (default: 3001, avoids conflict with frontend)
-- `NEXUS_ALLOWED_ORIGINS=https://yourdomain.com` - Optional comma-separated list of exact allowed browser origins. If unset, only same-origin and requests without an Origin header (native clients) are allowed.
+- `NEXUS_ALLOWED_ORIGINS=https://yourdomain.com` - Optional comma-separated list
+  of exact allowed browser origins. If unset, only same-origin and requests
+  without an Origin header (native clients) are allowed.
 
 ## Supported Providers
 

@@ -28,7 +28,7 @@ describe('FaceTracker Android camera lifecycle', () => {
     });
 
     test('does not mark tracking active after the camera stream is interrupted', () => {
-        const interruptedCheck = source.indexOf('if (_webcamInterrupted)', source.indexOf('async function start'))
+        const interruptedCheck = source.indexOf('if (_webcamInterrupted)', source.indexOf('async function start'));
         const activeAssignment = source.indexOf('_active = true;', interruptedCheck);
         expect(interruptedCheck).toBeGreaterThan(-1);
         expect(activeAssignment).toBeGreaterThan(interruptedCheck);

@@ -29,8 +29,12 @@ describe('native TTS session ordering', () => {
     test('suppresses errors from stale interrupted speech so fallback cannot replay old text', () => {
         const catchBlock = speakBody.slice(speakBody.lastIndexOf('} catch (error) {'));
         expect(catchBlock).toContain('if (session !== speechSession) return;');
-        expect(catchBlock.indexOf('if (session !== speechSession) return;')).toBeLessThan(catchBlock.indexOf('options.onError?.(error)'));
-        expect(catchBlock.indexOf('if (session !== speechSession) return;')).toBeLessThan(catchBlock.indexOf('throw error;'));
+        expect(catchBlock.indexOf('if (session !== speechSession) return;')).toBeLessThan(
+            catchBlock.indexOf('options.onError?.(error)')
+        );
+        expect(catchBlock.indexOf('if (session !== speechSession) return;')).toBeLessThan(
+            catchBlock.indexOf('throw error;')
+        );
     });
 
     test('native stop failures are contained instead of breaking chat', () => {
