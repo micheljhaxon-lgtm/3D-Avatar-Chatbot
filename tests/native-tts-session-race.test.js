@@ -16,9 +16,13 @@ describe('native TTS session ordering', () => {
     });
 
     test('checks session freshness after each asynchronous setup step', () => {
-        expect(speakBody).toContain('if (session !== speechSession) return;');
-        expect(speakBody.indexOf('if (session !== speechSession) return;')).toBeLessThan(speakBody.indexOf('await ensureRangeListener();'));
-        expect(speakBody.lastIndexOf('if (session !== speechSession) return;')).toBeLessThan(speakBody.indexOf('const voices = await getVoices();'));
+        const listenerAwait = speakBody.indexOf('await ensureRangeListener();');
+        const checkAfterListener = speakBody.indexOf('if (session !== speechSession) return;', listenerAwait);
+        const voiceAwait = speakBody.indexOf('const voices = await getVoices();');
+        const checkAfterVoices = speakBody.indexOf('if (session !== speechSession) return;', voiceAwait);
+        expect(checkAfterListener).toBeGreaterThan(listenerAwait);
+        expect(checkAfterListener).toBeLessThan(voiceAwait);
+        expect(checkAfterVoices).toBeGreaterThan(voiceAwait);
     });
 
     test('native stop failures are contained instead of breaking chat', () => {
