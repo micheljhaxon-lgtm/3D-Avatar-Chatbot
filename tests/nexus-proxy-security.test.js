@@ -25,6 +25,16 @@ describe('local Nexus proxy security contract', () => {
         expect(source).toContain('UPSTREAM_RESPONSE_TOO_LARGE');
     });
 
+    test('keeps the timeout active until the response body has been read', () => {
+        const fetchEnd = source.indexOf('upstream = await fetch');
+        const bodyRead = source.indexOf('text = await readLimitedText(upstream)');
+        const timeoutClear = source.indexOf('clearTimeout(timer);', fetchEnd);
+        expect(fetchEnd).toBeGreaterThanOrEqual(0);
+        expect(bodyRead).toBeGreaterThan(fetchEnd);
+        expect(timeoutClear).toBeGreaterThan(bodyRead);
+        expect(source).toContain("readError.name === 'AbortError'");
+    });
+
     test('does not log the full provider URL or its query parameters', () => {
         expect(source).toContain('new URL(url).origin');
         expect(source).not.toContain('[Proxy] ${m} -> ${url}');
