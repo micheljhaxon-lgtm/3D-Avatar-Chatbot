@@ -15,7 +15,8 @@ Server runs on http://localhost:3001
 ## Environment Variables
 
 - `PORT=3001` - Server port (default: 3001, avoids conflict with frontend)
-- `HOST=127.0.0.1` - Bind address (loopback only by default; do not expose publicly without separate access controls)
+- `HOST=127.0.0.1` - Bind address (loopback only by default; do not expose
+  publicly without separate access controls)
 - `NEXUS_ALLOWED_ORIGINS=https://yourdomain.com` - Optional comma-separated list
   of exact allowed browser origins. If unset, browser CORS requests are denied;
   same-origin browser requests need no CORS, and requests without an Origin
@@ -57,8 +58,11 @@ Content-Type: application/json
 - Allowlist-based: Only configured AI provider URLs are proxied
 - CORS protection: Frontend origins can be restricted via env
 - No open relay: Blocks arbitrary URL proxying
-- Local-network targets: Only valid private/loopback IPv4 literals are accepted; lookalike DNS hostnames are rejected
-- Network exposure: Binds to 127.0.0.1 by default. Setting HOST to a LAN/public interface is an explicit operator risk and requires firewall/authentication controls
+- Local-network targets: Only valid private/loopback IPv4 literals are accepted;
+  lookalike DNS hostnames are rejected
+- Network exposure: Binds to 127.0.0.1 by default. Setting HOST to a LAN/public
+  interface is an explicit operator risk and requires firewall/authentication
+  controls
 
 ## Production Deployment
 

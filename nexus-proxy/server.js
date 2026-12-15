@@ -119,12 +119,7 @@ function isLocalNetworkUrl(url) {
         if (numbers.some((part) => part < 0 || part > 255)) return false;
 
         const [a, b] = numbers;
-        return (
-            a === 127 ||
-            a === 10 ||
-            (a === 192 && b === 168) ||
-            (a === 172 && b >= 16 && b <= 31)
-        );
+        return a === 127 || a === 10 || (a === 192 && b === 168) || (a === 172 && b >= 16 && b <= 31);
     } catch {
         return false;
     }
