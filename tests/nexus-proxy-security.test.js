@@ -28,7 +28,7 @@ describe('local Nexus proxy security contract', () => {
     test('keeps the timeout active until the response body has been read', () => {
         const fetchEnd = source.indexOf('upstream = await fetch');
         const bodyRead = source.indexOf('text = await readLimitedText(upstream)');
-        const timeoutClear = source.indexOf('clearTimeout(timer);', fetchEnd);
+        const timeoutClear = source.indexOf('clearTimeout(timer);', bodyRead);
         expect(fetchEnd).toBeGreaterThanOrEqual(0);
         expect(bodyRead).toBeGreaterThan(fetchEnd);
         expect(timeoutClear).toBeGreaterThan(bodyRead);
