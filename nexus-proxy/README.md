@@ -15,7 +15,7 @@ Server runs on http://localhost:3001
 ## Environment Variables
 
 - `PORT=3001` - Server port (default: 3001, avoids conflict with frontend)
-- `ALLOWED_ORIGINS=*` - Comma-separated list of allowed origins (default: \*)
+- `NEXUS_ALLOWED_ORIGINS=https://yourdomain.com` - Optional comma-separated list of exact allowed browser origins. If unset, only same-origin and requests without an Origin header (native clients) are allowed.
 
 ## Supported Providers
 
@@ -59,5 +59,5 @@ Content-Type: application/json
 For production, set specific allowed origins:
 
 ```bash
-ALLOWED_ORIGINS=https://yourdomain.com,https://www.yourdomain.com npm start
+NEXUS_ALLOWED_ORIGINS=https://yourdomain.com,https://www.yourdomain.com npm start
 ```
