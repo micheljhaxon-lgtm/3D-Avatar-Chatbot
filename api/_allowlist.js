@@ -114,6 +114,38 @@ function matchesAllowEntry(candidate, entry) {
  * @param {string} url
  * @returns {boolean}
  */
+const SAFE_PROXY_HEADERS = new Set([
+    'accept',
+    'anthropic-beta',
+    'anthropic-version',
+    'authorization',
+    'content-type',
+    'http-referer',
+    'x-api-key',
+    'x-goog-api-key',
+    'x-include-persona-context',
+    'x-subscription-token',
+    'x-title',
+]);
+
+/**
+ * Keep only provider headers required by supported integrations.
+ * In particular, never forward browser cookies, host, forwarding, or proxy headers.
+ */
+function sanitizeProxyHeaders(headersObj) {
+    const out = {};
+    const input = headersObj && typeof headersObj === 'object' ? headersObj : {};
+    for (const [name, value] of Object.entries(input)) {
+        const key = String(name || '').toLowerCase();
+        if (!SAFE_PROXY_HEADERS.has(key)) continue;
+        if (typeof value !== 'string' && typeof value !== 'number') continue;
+        const text = String(value);
+        if (text.length > 8192 || /[\\r\\n]/.test(text)) continue;
+        out[key] = text;
+    }
+    return out;
+}
+
 function isAllowedUrl(url) {
     let candidate;
     try {
@@ -128,4 +160,4 @@ function isAllowedUrl(url) {
     return false;
 }
 
-export { ALLOW, TRUSTED_HOST_PATTERNS, getAllowlist, matchesAllowEntry, isAllowedUrl };
+export { ALLOW, TRUSTED_HOST_PATTERNS, SAFE_PROXY_HEADERS, sanitizeProxyHeaders, getAllowlist, matchesAllowEntry, isAllowedUrl };
