@@ -59,7 +59,10 @@ const allowedOrigins = allowedOriginsEnv
 // Upstream request budget. OllaBridge Cloud relays chat completions to the
 // user's own PC and waits up to RELAY_TIMEOUT_SECONDS (120s) for it, so a
 // shorter budget here would abort a request the gateway is still serving.
-const UPSTREAM_TIMEOUT_MS = Number(process.env.PROXY_TIMEOUT_MS || 120000);
+const configuredUpstreamTimeout = Number(process.env.PROXY_TIMEOUT_MS || 120000);
+const UPSTREAM_TIMEOUT_MS = Number.isFinite(configuredUpstreamTimeout)
+    ? Math.min(120000, Math.max(1000, configuredUpstreamTimeout))
+    : 120000;
 
 // -----------------------------
 // Middleware
@@ -401,7 +404,7 @@ async function handleProxy(req, res) {
                 return res.status(504).json({
                     error: `Upstream did not respond within ${secs}s.`,
                     code: 'UPSTREAM_TIMEOUT',
-                    url,
+                    url: new URL(url).origin,
                 });
             }
             throw err;
@@ -440,8 +443,8 @@ async function handleProxy(req, res) {
 
         return res.send(text);
     } catch (err) {
-        console.error('[Proxy Error]', err);
-        return res.status(500).json({ error: err?.message || String(err) });
+        console.error('[Proxy Error]', err?.name || 'Error');
+        return res.status(502).json({ error: 'Proxy request failed.' });
     }
 }
 
