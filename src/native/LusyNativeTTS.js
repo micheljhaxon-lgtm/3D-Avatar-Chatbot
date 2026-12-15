@@ -43,10 +43,19 @@ async function speak(text, options = {}) {
     const cleanText = String(text || '').trim();
     if (!cleanText) return;
 
-    await stop();
+    // Claim the new session before awaiting native work. If two replies arrive close
+    // together, the older request must never win merely because its stop() resolves later.
     const session = ++speechSession;
     activeCallbacks = options;
+    try {
+        await TextToSpeech.stop();
+    } catch (error) {
+        console.warn('[LusyNativeTTS] Could not interrupt previous speech:', error);
+    }
+    if (session !== speechSession) return;
+
     await ensureRangeListener();
+    if (session !== speechSession) return;
 
     const voices = await getVoices();
     if (session !== speechSession) return;
@@ -99,7 +108,13 @@ async function speak(text, options = {}) {
 async function stop() {
     speechSession += 1;
     activeCallbacks = {};
-    if (isAndroid()) await TextToSpeech.stop();
+    if (!isAndroid()) return;
+    try {
+        await TextToSpeech.stop();
+    } catch (error) {
+        // A stop failure must not break message handling or the next speech attempt.
+        console.warn('[LusyNativeTTS] Could not stop native speech:', error);
+    }
 }
 
 window.LusyNativeTTS = { isAvailable: isAndroid, getVoices, speak, stop };
