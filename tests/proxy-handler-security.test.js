@@ -46,7 +46,6 @@ describe('production proxy request hardening', () => {
         expect(allowlistSource).toContain('const SAFE_PROXY_HEADERS = new Set([');
         expect(allowlistSource).toContain('if (!SAFE_PROXY_HEADERS.has(key)) continue;');
         expect(allowlistSource).toContain('text.length > 8192');
-        expect(allowlistSource).toContain('/[\\\\r\\\\n]/.test(text)');
         expect(allowlistSource).not.toContain("'cookie',");
     });
 

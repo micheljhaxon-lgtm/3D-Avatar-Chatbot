@@ -85,7 +85,6 @@ function copySafeHeaders(upstreamHeaders) {
 }
 
 // Remove hop-by-hop + unsafe headers from client to upstream
-const sanitizeRequestHeaders = sanitizeProxyHeaders;
 
 export default async function handler(req, res) {
     // Keep legacy deployments working, but allow production owners to restrict
@@ -131,7 +130,7 @@ export default async function handler(req, res) {
         }
 
         // Build upstream request headers
-        const upstreamHeadersObj = sanitizeRequestHeaders(headers);
+        const upstreamHeadersObj = sanitizeProxyHeaders(headers);
         const upstreamHeaders = new Headers(upstreamHeadersObj);
 
         const hasBody = body !== undefined && body !== null;

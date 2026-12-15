@@ -102,17 +102,6 @@ function matchesAllowEntry(candidate, entry) {
     return candidate.pathname === basePath || candidate.pathname.startsWith(basePath + '/');
 }
 
-/**
- * Is this URL an allowed proxy target?
- *
- * Requires https. Callers that additionally permit LAN hosts (the local dev
- * server does, so users can reach OllaBridge or Ollama on their own network)
- * layer that on top of this result rather than inside it — production must
- * never gain that behaviour by accident.
- *
- * @param {string} url
- * @returns {boolean}
- */
 const SAFE_PROXY_HEADERS = new Set([
     'accept',
     'anthropic-beta',
@@ -145,6 +134,17 @@ function sanitizeProxyHeaders(headersObj) {
     return out;
 }
 
+/**
+ * Is this URL an allowed proxy target?
+ *
+ * Requires https. Callers that additionally permit LAN hosts (the local dev
+ * server does, so users can reach OllaBridge or Ollama on their own network)
+ * layer that on top of this result rather than inside it — production must
+ * never gain that behaviour by accident.
+ *
+ * @param {string} url
+ * @returns {boolean}
+ */
 function isAllowedUrl(url) {
     let candidate;
     try {
