@@ -6,12 +6,10 @@ const path = require('path');
 const source = fs.readFileSync(path.resolve(__dirname, '../nexus-proxy/server.js'), 'utf8');
 
 describe('local Nexus proxy security contract', () => {
-    test('defaults browser CORS to same-origin while allowing native requests without Origin', () => {
+    test('denies browser CORS by default while allowing native requests without Origin', () => {
         expect(source).toContain('if (!origin) return cb(null, true);');
-        expect(source).toContain('if (!allowedOrigins)');
-        expect(source).toContain("parsedOrigin.host === req.get('host')");
-        expect(source).toContain('parsedOrigin.protocol === `${req.protocol}:`');
-        expect(source).toContain('return cb(null, sameOrigin);');
+        expect(source).toContain('if (!allowedOrigins) return cb(null, false);');
+        expect(source).not.toContain('req.get(\'host\')');
     });
 
     test('allows only GET and POST for upstream requests', () => {
