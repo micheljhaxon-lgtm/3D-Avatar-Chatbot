@@ -126,7 +126,8 @@ function isLocalNetworkUrl(url) {
 }
 
 function httpsOnly(url) {
-    try {        const parsed = new URL(String(url || ''));
+    try {
+        const parsed = new URL(String(url || ''));
         if (parsed.username || parsed.password) return false;
         // Allow HTTP only for local network services (OllaBridge, Ollama, HomePilot).
         if (isLocalNetworkUrl(parsed.href)) return true;
@@ -410,7 +411,8 @@ async function handleProxy(req, res) {
             return res.status(502).json({
                 error: 'Upstream redirect blocked because redirect targets are not allowlisted.',
                 code: 'UPSTREAM_REDIRECT_BLOCKED',
-            });        }
+            });
+        }
 
         let text;
         try {
@@ -731,3 +733,6 @@ function listenWithFallback(startPort, tries = 20) {
         console.error('❌ Server error:', err);
         process.exit(1);
     });
+}
+
+listenWithFallback(BASE_PORT);
