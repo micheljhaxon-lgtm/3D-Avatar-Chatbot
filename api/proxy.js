@@ -29,10 +29,52 @@ import { isAllowedUrl } from './_allowlist.js';
 // completions to the user's own PC and waits up to 120s for it, so a very
 // slow local model can still exceed this; the error body says so explicitly
 // instead of failing silently.
-const UPSTREAM_TIMEOUT_MS = Number(process.env.PROXY_TIMEOUT_MS || 55000);
+const configuredTimeout = Number(process.env.PROXY_TIMEOUT_MS || 55000);
+const UPSTREAM_TIMEOUT_MS = Number.isFinite(configuredTimeout)
+    ? Math.min(55000, Math.max(1000, configuredTimeout))
+    : 55000;
+const MAX_REQUEST_BODY_BYTES = 10 * 1024 * 1024;
+const MAX_UPSTREAM_RESPONSE_BYTES = 10 * 1024 * 1024;
 
 function httpsOnly(url) {
-    return /^https:\/\//i.test(String(url || ''));
+    try {
+        const parsed = new URL(String(url || ''));
+        return parsed.protocol === 'https:' && !parsed.username && !parsed.password;
+    } catch (_) {
+        return false;
+    }
+}
+
+function isAllowedProxyMethod(method) {
+    return ['GET', 'POST'].includes(String(method || 'POST').toUpperCase());
+}
+
+async function readLimitedText(response, maxBytes = MAX_UPSTREAM_RESPONSE_BYTES) {
+    const declaredLength = Number(response.headers.get('content-length'));
+    if (Number.isFinite(declaredLength) && declaredLength > maxBytes) {
+        throw new Error('Upstream response exceeds the proxy size limit.');
+    }
+    if (!response.body || typeof response.body.getReader !== 'function') return '';
+    const reader = response.body.getReader();
+    const chunks = [];
+    let total = 0;
+    while (true) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        total += value.byteLength;
+        if (total > maxBytes) {
+            await reader.cancel().catch(() => {});
+            throw new Error('Upstream response exceeds the proxy size limit.');
+        }
+        chunks.push(value);
+    }
+    const bytes = new Uint8Array(total);
+    let offset = 0;
+    for (const chunk of chunks) {
+        bytes.set(chunk, offset);
+        offset += chunk.byteLength;
+    }
+    return new TextDecoder().decode(bytes);
 }
 
 function copySafeHeaders(upstreamHeaders) {
@@ -70,8 +112,19 @@ function sanitizeRequestHeaders(headersObj) {
 }
 
 export default async function handler(req, res) {
-    // CORS: in production you can set this to your domain instead of "*"
-    res.setHeader('Access-Control-Allow-Origin', '*');
+    // Keep legacy deployments working, but allow production owners to restrict
+    // browser origins without changing code. Native Capacitor requests may omit Origin.
+    const allowedOrigins = (process.env.PROXY_ALLOWED_ORIGINS || '')
+        .split(',').map((origin) => origin.trim()).filter(Boolean);
+    const requestOrigin = req.headers?.origin;
+    if (allowedOrigins.length) {
+        if (requestOrigin && allowedOrigins.includes(requestOrigin)) {
+            res.setHeader('Access-Control-Allow-Origin', requestOrigin);
+            res.setHeader('Vary', 'Origin');
+        }
+    } else {
+        res.setHeader('Access-Control-Allow-Origin', '*');
+    }
     res.setHeader('Access-Control-Allow-Methods', 'POST,OPTIONS');
     res.setHeader(
         'Access-Control-Allow-Headers',
@@ -95,6 +148,9 @@ export default async function handler(req, res) {
         }
 
         const m = String(method || 'POST').toUpperCase();
+        if (!isAllowedProxyMethod(m)) {
+            return res.status(405).json({ error: 'Proxy method not allowed.' });
+        }
 
         // Build upstream request headers
         const upstreamHeadersObj = sanitizeRequestHeaders(headers);
@@ -108,6 +164,12 @@ export default async function handler(req, res) {
         }
 
         const upstreamBody = !hasBody ? undefined : typeof body === 'string' ? body : JSON.stringify(body);
+        if (upstreamBody && new TextEncoder().encode(upstreamBody).byteLength > MAX_REQUEST_BODY_BYTES) {
+            return res.status(413).json({ error: 'Proxy request body exceeds the 10 MB limit.' });
+        }
+        if (m === 'GET' && hasBody) {
+            return res.status(400).json({ error: 'GET proxy requests cannot include a body.' });
+        }
 
         const ac = new AbortController();
         const started = Date.now();
@@ -120,6 +182,9 @@ export default async function handler(req, res) {
                 headers: upstreamHeaders,
                 body: upstreamBody,
                 signal: ac.signal,
+                // Do not follow redirects: the destination has not been checked
+                // against the upstream allowlist and may receive sensitive headers.
+                redirect: 'manual',
             });
         } catch (err) {
             clearTimeout(timer);
@@ -139,7 +204,19 @@ export default async function handler(req, res) {
         }
         clearTimeout(timer);
 
-        const text = await upstream.text();
+        if (upstream.status >= 300 && upstream.status < 400) {
+            return res.status(502).json({
+                error: 'Upstream redirect blocked because redirect targets are not allowlisted.',
+                code: 'UPSTREAM_REDIRECT_BLOCKED',
+            });
+        }
+
+        let text;
+        try {
+            text = await readLimitedText(upstream);
+        } catch (sizeError) {
+            return res.status(502).json({ error: sizeError.message, code: 'UPSTREAM_RESPONSE_TOO_LARGE' });
+        }
 
         res.status(upstream.status);
 
