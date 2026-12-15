@@ -55,4 +55,16 @@ describe('local Nexus proxy security contract', () => {
         expect(source).toContain('new URL(url).origin');
         expect(source).not.toContain('[Proxy] ${m} -> ${url}');
     });
+
+    test('avatar proxy rejects redirects, limits downloads, and times out', () => {
+        expect(source).toContain("redirect: 'manual'");
+        expect(source).toContain('const MAX_AVATAR_BYTES = 50 * 1024 * 1024;');
+        expect(source).toContain('const AVATAR_TIMEOUT_MS = 30000;');
+        expect(source).toContain('AVATAR_REDIRECT_BLOCKED');
+        expect(source).toContain('AVATAR_TOO_LARGE');
+        expect(source).toContain('AVATAR_TIMEOUT');
+        expect(source).toContain('!u.username');
+        expect(source).toContain('new URL(targetUrl).origin');
+        expect(source).not.toContain('console.log(`[Avatar Proxy] GET -> ${targetUrl}`)');
+    });
 });
