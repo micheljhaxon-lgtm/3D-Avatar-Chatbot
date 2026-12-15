@@ -230,6 +230,38 @@ function isAllowedAvatarHost(urlStr) {
 
 const MAX_AVATAR_BYTES = 50 * 1024 * 1024;
 const AVATAR_TIMEOUT_MS = 30000;
+const MAX_AVATAR_REDIRECTS = 3;
+
+async function fetchAllowedAvatar(targetUrl, signal) {
+    let currentUrl = targetUrl;
+    for (let redirects = 0; redirects <= MAX_AVATAR_REDIRECTS; redirects += 1) {
+        const response = await fetch(currentUrl, { signal, redirect: 'manual' });
+        if (response.status < 300 || response.status >= 400) return response;
+        const location = response.headers.get('location');
+        if (!location || redirects === MAX_AVATAR_REDIRECTS) {
+            const error = new Error('Avatar redirect is missing a safe destination or exceeds the redirect limit.');
+            error.code = 'AVATAR_REDIRECT_BLOCKED';
+            throw error;
+        }
+        let nextUrl;
+        try {
+            nextUrl = new URL(location, currentUrl).href;
+        } catch {
+            const error = new Error('Avatar redirect destination is invalid.');
+            error.code = 'AVATAR_REDIRECT_BLOCKED';
+            throw error;
+        }
+        if (!isAllowedAvatarHost(nextUrl)) {
+            const error = new Error('Avatar redirect destination is not allowlisted.');
+            error.code = 'AVATAR_REDIRECT_BLOCKED';
+            throw error;
+        }
+        currentUrl = nextUrl;
+    }
+    const error = new Error('Avatar redirect limit exceeded.');
+    error.code = 'AVATAR_REDIRECT_BLOCKED';
+    throw error;
+}
 
 async function readLimitedAvatarBuffer(response, maxBytes = MAX_AVATAR_BYTES) {
     const declared = Number(response.headers.get('content-length'));
@@ -278,17 +310,7 @@ app.get('/api/avatar-proxy', async (req, res) => {
     const timer = setTimeout(() => controller.abort(), AVATAR_TIMEOUT_MS);
     try {
         console.log(`[Avatar Proxy] GET -> ${new URL(targetUrl).origin}`);
-        const upstream = await fetch(targetUrl, {
-            signal: controller.signal,
-            redirect: 'manual',
-        });
-        if (upstream.status >= 300 && upstream.status < 400) {
-            clearTimeout(timer);
-            return res.status(502).json({
-                error: 'Avatar redirect blocked because the destination was not revalidated.',
-                code: 'AVATAR_REDIRECT_BLOCKED',
-            });
-        }
+        const upstream = await fetchAllowedAvatar(targetUrl, controller.signal);
         if (!upstream.ok) {
             clearTimeout(timer);
             return res.status(upstream.status).json({ error: `Avatar upstream returned ${upstream.status}.` });
@@ -304,6 +326,9 @@ app.get('/api/avatar-proxy', async (req, res) => {
         return res.status(200).send(buf);
     } catch (err) {
         clearTimeout(timer);
+        if (err && err.code === 'AVATAR_REDIRECT_BLOCKED') {
+            return res.status(502).json({ error: err.message, code: err.code });
+        }
         if (err && err.code === 'AVATAR_TOO_LARGE') {
             return res.status(413).json({ error: err.message, code: err.code });
         }
