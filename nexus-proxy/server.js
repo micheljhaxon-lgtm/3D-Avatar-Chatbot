@@ -325,10 +325,17 @@ async function handleProxy(req, res) {
         let text;
         try {
             text = await readLimitedText(upstream);
-        } catch (sizeError) {
+        } catch (readError) {
             clearTimeout(timer);
+            if (readError && readError.name === 'AbortError') {
+                const secs = Math.round((Date.now() - started) / 1000);
+                return res.status(504).json({
+                    error: `Upstream response body did not finish within ${secs}s.`,
+                    code: 'UPSTREAM_TIMEOUT',
+                });
+            }
             return res.status(502).json({
-                error: sizeError.message,
+                error: readError.message,
                 code: 'UPSTREAM_RESPONSE_TOO_LARGE',
             });
         }
