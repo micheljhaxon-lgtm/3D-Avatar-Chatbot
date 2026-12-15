@@ -10,7 +10,7 @@ const source = fs.readFileSync(path.join(__dirname, '..', 'api', 'proxy.js'), 'u
 const security = (() => {
     const source = fs
         .readFileSync(path.join(__dirname, '..', 'api', 'proxy.js'), 'utf8')
-        .replace(/^import \{ isAllowedUrl \} from '\.\/\_allowlist\.js';\s*$/m, 'const isAllowedUrl = () => true;')
+        .replace(/^import \{ isAllowedUrl \} from '\.\/\_allowlist\.js';\s*$/m, 'const isAllowedUrl = () => true; const sanitizeProxyHeaders = (headers) => headers || {};')
         .replace('export default async function handler(req, res)', 'async function handler(req, res)')
         .replace(
             'export { httpsOnly, isAllowedProxyMethod, readLimitedText };',
@@ -41,6 +41,11 @@ function mockResponse(content, declaredLength = null) {
 }
 
 describe('production proxy request hardening', () => {
+    test('production proxy forwards only explicitly approved provider headers', () => {
+        expect(source).toContain('sanitizeProxyHeaders(headers)');
+        expect(source).not.toContain("const unsafe = new Set");
+    });
+
     test('requires HTTPS and rejects embedded URL credentials', () => {
         expect(security.httpsOnly('https://api.openai.com/v1/chat/completions')).toBe(true);
         expect(security.httpsOnly('http://api.openai.com/v1/chat/completions')).toBe(false);
