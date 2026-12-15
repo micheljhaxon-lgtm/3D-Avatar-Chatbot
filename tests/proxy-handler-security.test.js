@@ -3,6 +3,7 @@
 const fs = require('fs');
 const path = require('path');
 const vm = require('vm');
+const { TextEncoder, TextDecoder } = require('util');
 
 const security = (() => {
     const source = fs.readFileSync(path.join(__dirname, '..', 'api', 'proxy.js'), 'utf8')
@@ -10,11 +11,29 @@ const security = (() => {
         .replace('export default async function handler(req, res)', 'async function handler(req, res)')
         .replace('export { httpsOnly, isAllowedProxyMethod, readLimitedText };',
             'exports = { httpsOnly, isAllowedProxyMethod, readLimitedText };');
-    const sandbox = { process, URL, TextEncoder, Uint8Array, Response, exports: {} };
+    const sandbox = { process, URL, TextEncoder, TextDecoder, Uint8Array, exports: {} };
     vm.createContext(sandbox);
     vm.runInContext(source, sandbox);
     return sandbox.exports;
 })();
+
+function mockResponse(content, declaredLength = null) {
+    const bytes = Uint8Array.from(Array.from(content, (char) => char.charCodeAt(0)));
+    let read = false;
+    return {
+        headers: { get: () => declaredLength },
+        body: {
+            getReader: () => ({
+                read: async () => {
+                    if (read) return { done: true };
+                    read = true;
+                    return { done: false, value: bytes };
+                },
+                cancel: async () => {},
+            }),
+        },
+    };
+}
 
 describe('production proxy request hardening', () => {
     test('requires HTTPS and rejects embedded URL credentials', () => {
@@ -33,8 +52,8 @@ describe('production proxy request hardening', () => {
     });
 
     test('reads a bounded upstream response', async () => {
-        await expect(security.readLimitedText(new Response('safe'), 20)).resolves.toBe('safe');
-        await expect(security.readLimitedText(new Response('too large'), 3))
+        await expect(security.readLimitedText(mockResponse('safe'), 20)).resolves.toBe('safe');
+        await expect(security.readLimitedText(mockResponse('too large'), 3))
             .rejects.toThrow('exceeds the proxy size limit');
     });
 
