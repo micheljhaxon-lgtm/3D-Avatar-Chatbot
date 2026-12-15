@@ -6,11 +6,14 @@ const vm = require('vm');
 const { TextEncoder, TextDecoder } = require('util');
 
 const security = (() => {
-    const source = fs.readFileSync(path.join(__dirname, '..', 'api', 'proxy.js'), 'utf8')
+    const source = fs
+        .readFileSync(path.join(__dirname, '..', 'api', 'proxy.js'), 'utf8')
         .replace(/^import \{ isAllowedUrl \} from '\.\/\_allowlist\.js';\s*$/m, 'const isAllowedUrl = () => true;')
         .replace('export default async function handler(req, res)', 'async function handler(req, res)')
-        .replace('export { httpsOnly, isAllowedProxyMethod, readLimitedText };',
-            'exports = { httpsOnly, isAllowedProxyMethod, readLimitedText };');
+        .replace(
+            'export { httpsOnly, isAllowedProxyMethod, readLimitedText };',
+            'exports = { httpsOnly, isAllowedProxyMethod, readLimitedText };'
+        );
     const sandbox = { process, URL, TextEncoder, TextDecoder, Uint8Array, exports: {} };
     vm.createContext(sandbox);
     vm.runInContext(source, sandbox);
@@ -53,8 +56,9 @@ describe('production proxy request hardening', () => {
 
     test('reads a bounded upstream response', async () => {
         await expect(security.readLimitedText(mockResponse('safe'), 20)).resolves.toBe('safe');
-        await expect(security.readLimitedText(mockResponse('too large'), 3))
-            .rejects.toThrow('exceeds the proxy size limit');
+        await expect(security.readLimitedText(mockResponse('too large'), 3)).rejects.toThrow(
+            'exceeds the proxy size limit'
+        );
     });
 
     test('rejects an upstream response whose declared length is too large', async () => {
@@ -62,7 +66,6 @@ describe('production proxy request hardening', () => {
             headers: { get: () => '1000' },
             body: null,
         };
-        await expect(security.readLimitedText(response, 10))
-            .rejects.toThrow('exceeds the proxy size limit');
+        await expect(security.readLimitedText(response, 10)).rejects.toThrow('exceeds the proxy size limit');
     });
 });

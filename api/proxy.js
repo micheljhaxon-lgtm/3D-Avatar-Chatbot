@@ -166,10 +166,7 @@ export default async function handler(req, res) {
         }
 
         const upstreamBody = !hasBody ? undefined : typeof body === 'string' ? body : JSON.stringify(body);
-        if (
-            upstreamBody &&
-            new TextEncoder().encode(upstreamBody).byteLength > MAX_REQUEST_BODY_BYTES
-        ) {
+        if (upstreamBody && new TextEncoder().encode(upstreamBody).byteLength > MAX_REQUEST_BODY_BYTES) {
             return res.status(413).json({ error: 'Proxy request body exceeds the 10 MB limit.' });
         }
         if (m === 'GET' && hasBody) {
