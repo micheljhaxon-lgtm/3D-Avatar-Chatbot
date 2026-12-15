@@ -38,8 +38,13 @@ window.dispatchEvent = jest.fn((ev) => {
 });
 
 // Mock navigator.mediaDevices.getUserMedia
+const mockVideoTrack = {
+    stop: jest.fn(),
+    addEventListener: jest.fn(),
+};
 const mockStream = {
-    getTracks: () => [{ stop: jest.fn() }],
+    getTracks: () => [mockVideoTrack],
+    getVideoTracks: () => [mockVideoTrack],
 };
 global.navigator.mediaDevices = {
     getUserMedia: jest.fn().mockResolvedValue(mockStream),
