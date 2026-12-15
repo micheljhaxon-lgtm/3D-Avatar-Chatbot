@@ -1885,8 +1885,7 @@
             // Validate key format
             if (!api_key.startsWith('sk-') || api_key.startsWith('sk-ant-')) {
                 console.warn(
-                    '[LLMManager] ⚠️ OpenAI API key should start with "sk-" (not "sk-ant-"), got:',
-                    api_key.substring(0, 10) + '...'
+                    '[LLMManager] ⚠️ OpenAI API key has an invalid format (expected an sk- prefix, not sk-ant-).',
                 );
                 return {
                     models: fallback,
@@ -1961,8 +1960,7 @@
             // Validate key format (Anthropic keys start with sk-ant-)
             if (!api_key.startsWith('sk-ant-')) {
                 console.warn(
-                    '[LLMManager] ⚠️ Claude API key should start with "sk-ant-", got:',
-                    api_key.substring(0, 10) + '...'
+                    '[LLMManager] ⚠️ Claude API key has an invalid format (expected an sk-ant- prefix).',
                 );
                 return {
                     models: fallback,
@@ -1980,10 +1978,7 @@
                     'anthropic-version': '2023-06-01',
                 };
 
-                console.log(
-                    '[LLMManager] 🔑 Using Claude API key:',
-                    api_key.substring(0, 12) + '...' + api_key.substring(api_key.length - 4)
-                );
+                console.log('[LLMManager] Claude API key is configured; fetching available models.');
 
                 let response;
                 if (this._hasProxy()) {
