@@ -159,4 +159,12 @@ function isAllowedUrl(url) {
     return false;
 }
 
-export { ALLOW, TRUSTED_HOST_PATTERNS, SAFE_PROXY_HEADERS, sanitizeProxyHeaders, getAllowlist, matchesAllowEntry, isAllowedUrl };
+export {
+    ALLOW,
+    TRUSTED_HOST_PATTERNS,
+    SAFE_PROXY_HEADERS,
+    sanitizeProxyHeaders,
+    getAllowlist,
+    matchesAllowEntry,
+    isAllowedUrl,
+};
