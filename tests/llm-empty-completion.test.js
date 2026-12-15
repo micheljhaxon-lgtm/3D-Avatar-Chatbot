@@ -238,6 +238,60 @@ describe('Android secure storage and Gemini authentication', () => {
         expect(global.fetch).not.toHaveBeenCalled();
     });
 
+    test('migrates legacy Android credentials into secure storage and strips local copies', async () => {
+        global.LusyIsNative = true;
+        const secureSet = jest.fn().mockResolvedValue(undefined);
+        global.LusySecureStorage = {
+            get: jest.fn().mockResolvedValue(null),
+            set: secureSet,
+        };
+        mgr._settings.openai = {
+            api_key: 'legacy-openai-secret',
+            model: 'gpt-test',
+            base_url: 'https://api.openai.com',
+        };
+        localStorage.clear();
+
+        await mgr._hydrateSecureSettings();
+
+        expect(secureSet).toHaveBeenCalledWith(
+            'llm_settings',
+            expect.objectContaining({
+                openai: expect.objectContaining({ api_key: 'legacy-openai-secret' }),
+            })
+        );
+        const persisted = JSON.parse(localStorage.getItem('nexus_llm_settings'));
+        expect(persisted.openai.api_key).toBe('');
+        expect(persisted.openai.model).toBe('gpt-test');
+    });
+
+    test('uses secure credentials instead of stale localStorage secrets on Android', async () => {
+        global.LusyIsNative = true;
+        const secureSettings = {
+            provider: 'openai',
+            openai: { api_key: 'keystore-secret', model: 'gpt-secure', base_url: 'https://api.openai.com' },
+        };
+        global.LusySecureStorage = {
+            get: jest.fn().mockResolvedValue(secureSettings),
+            set: jest.fn().mockResolvedValue(undefined),
+        };
+        mgr._settings.openai = {
+            api_key: 'stale-local-secret',
+            model: 'gpt-stale',
+            base_url: 'https://api.openai.com',
+        };
+        localStorage.setItem(
+            'nexus_llm_settings',
+            JSON.stringify({ openai: { api_key: 'stale-local-secret', model: 'gpt-stale' } })
+        );
+
+        await mgr._hydrateSecureSettings();
+
+        expect(mgr._settings.openai.api_key).toBe('keystore-secret');
+        const persisted = JSON.parse(localStorage.getItem('nexus_llm_settings'));
+        expect(persisted.openai.api_key).toBe('');
+    });
+
     test('sends the Gemini API key in x-goog-api-key, never in the URL', async () => {
         mgr._settings.gemini = {
             api_key: 'gemini-test-key',
