@@ -30,7 +30,7 @@ describe('serverless search and image endpoint hardening', () => {
 
     test('web search normalizes actual whitespace in provider text', () => {
         const source = read('api/research/search.js');
-        expect(source).toMatch(/\\.replace\\(\\/\\\\s\\+\\/g, ' '\\)/);
+        expect(source).toContain(".replace(/\\s+/g, ' ')");
     });
 
     test('image generation enforces a streaming byte cap and keeps timeout through body read', () => {
