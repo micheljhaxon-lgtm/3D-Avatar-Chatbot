@@ -1,6 +1,8 @@
 /**
  * Vercel Serverless — YouTube search using the deployment's private key.
  */
+import { applyRateLimit } from './_rate-limit.js';
+
 const ID_RE = /^[A-Za-z0-9_-]{11}$/;
 const MAX_QUERY = 240;
 const UPSTREAM_TIMEOUT_MS = 15000;
@@ -49,6 +51,7 @@ export default async function handler(req, res) {
     }
     if (rawQuery.length > MAX_QUERY) return res.status(400).json({ error: 'Search query is too long.' });
     if (!key) return res.status(503).json({ error: 'This deployment has no YouTube key configured.' });
+    if (!(await applyRateLimit(req, res, { bucket: 'youtube-search', limit: 20, windowMs: 60000 }))) return;
 
     const q = rawQuery;
     const parsedMax = Number((req.query && req.query.max) || 4);
