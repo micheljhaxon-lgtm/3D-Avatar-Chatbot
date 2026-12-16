@@ -1,6 +1,8 @@
 /**
  * Web search gateway using a deployment-owned provider key.
  */
+import { applyRateLimit } from '../_rate-limit.js';
+
 const MAX_RESULTS = 8;
 const MAX_QUERY = 240;
 const UPSTREAM_TIMEOUT_MS = 15000;
@@ -102,6 +104,7 @@ export default async function handler(req, res) {
     }
     if (q.length > MAX_QUERY) return res.status(400).json({ error: 'Search query is too long.' });
     if (!key) return res.status(503).json({ error: 'This deployment has no web search key configured.' });
+    if (!(await applyRateLimit(req, res, { bucket: 'web-search', limit: 30, windowMs: 60000 }))) return;
 
     const parsedMax = Number((req.query && req.query.max) || 4);
     const max = Number.isFinite(parsedMax) ? Math.max(1, Math.min(MAX_RESULTS, Math.floor(parsedMax))) : 4;
