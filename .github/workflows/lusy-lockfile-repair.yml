@@ -72,7 +72,11 @@ jobs:
             tests/facetracker-camera-lifecycle.test.js \
             tests/face-tracker.test.js \
             src/native/LusyNativeTTS.js \
-            tests/native-tts-session-race.test.js
+            tests/native-tts-session-race.test.js \
+            api/images/search.js \
+            api/research/search.js \
+            api/yt-search.js \
+            tests/serverless-search-image-security.test.js
 
       - name: Remove generated web assets before source-only tests
         run: rm -rf www
@@ -98,7 +102,7 @@ jobs:
           EOF
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add package-lock.json validation/ci-status.txt index.html src/AppLanguage.js src/LLMManager.js src/main.js src/MobileChatOverlay.js src/native/LusyNativeTTS.js src/native/LusySecureStorage.js src/features/chat/ChatErrorText.js src/MobileDrawerWiring.js tests/llm-empty-completion.test.js tests/behavior-engine-facetrack.test.js tests/viewer-resize-stability.test.js scripts/patch-android-manifest.mjs tests/native-tts-interruption.test.js api/proxy.js tests/proxy-handler-security.test.js docs/proxy-setup.md nexus-proxy/README.md nexus-proxy/server.js tests/nexus-proxy-security.test.js src/FaceTracker.js tests/facetracker-camera-lifecycle.test.js tests/face-tracker.test.js src/native/LusyNativeTTS.js tests/native-tts-session-race.test.js package.json
+          git add package-lock.json validation/ci-status.txt index.html src/AppLanguage.js src/LLMManager.js src/main.js src/MobileChatOverlay.js src/native/LusyNativeTTS.js src/native/LusySecureStorage.js src/features/chat/ChatErrorText.js src/MobileDrawerWiring.js tests/llm-empty-completion.test.js tests/behavior-engine-facetrack.test.js tests/viewer-resize-stability.test.js scripts/patch-android-manifest.mjs tests/native-tts-interruption.test.js api/proxy.js tests/proxy-handler-security.test.js docs/proxy-setup.md nexus-proxy/README.md nexus-proxy/server.js tests/nexus-proxy-security.test.js src/FaceTracker.js tests/facetracker-camera-lifecycle.test.js tests/face-tracker.test.js src/native/LusyNativeTTS.js tests/native-tts-session-race.test.js api/images/search.js api/research/search.js api/yt-search.js tests/serverless-search-image-security.test.js package.json
           if git diff --cached --quiet; then
             echo "No generated changes to commit."
             exit 0
