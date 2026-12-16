@@ -1,6 +1,7 @@
 /**
  * Same-origin image provider gateway. Secrets stay on the server.
  */
+import { applyRateLimit } from '../_rate-limit.js';
 const MAX_PEXELS_RESULTS = 12;
 const MAX_PROMPT = 1200;
 const MAX_IMAGE_BYTES = 12 * 1024 * 1024;
@@ -203,6 +204,7 @@ export default async function handler(req, res) {
             });
         }
         const max = clampInteger(req.query && req.query.max, 1, MAX_PEXELS_RESULTS, 4);
+        if (!(await applyRateLimit(req, res, { bucket: 'pexels-search', limit: 30, windowMs: 60000 }))) return;
         try {
             const output = await searchPexels(query, max);
             if (output.error) return res.status(output.error).json({ error: output.message });
@@ -218,6 +220,7 @@ export default async function handler(req, res) {
             return res.status(405).json({ error: 'POST is only used for AI image generation.' });
         const prompt = cleanText(req.body && req.body.prompt, MAX_PROMPT);
         if (!prompt) return res.status(400).json({ error: 'prompt is required' });
+        if (!(await applyRateLimit(req, res, { bucket: 'image-generation', limit: 5, windowMs: 60000 }))) return;
         const width = clampInteger(req.body && req.body.width, 256, 2048, 1024);
         const height = clampInteger(req.body && req.body.height, 256, 2048, 1024);
         const seed = clampInteger(req.body && req.body.seed, 0, 2147483647, Math.floor(Math.random() * 1000000));
