@@ -6,6 +6,22 @@ const path = require('path');
 const read = (file) => fs.readFileSync(path.join(__dirname, '..', file), 'utf8');
 
 describe('serverless search and image endpoint hardening', () => {
+    test('serverless API routes use the shared Redis rate limiter', () => {
+        const limiter = read('api/_rate-limit.js');
+        expect(limiter).toContain("from 'node:crypto'");
+        expect(limiter).toContain("from 'node:net'");
+        expect(limiter).toContain('UPSTASH_REDIS_REST_URL');
+        expect(limiter).toContain('UPSTASH_REDIS_REST_TOKEN');
+        expect(limiter).toContain("req.headers['x-real-ip']");
+        expect(limiter).toContain("redis.call('INCR', KEYS[1])");
+        expect(limiter).toContain("redis.call('PEXPIRE', KEYS[1], ARGV[1])");
+        expect(limiter).toContain('Request protection is temporarily unavailable.');
+        expect(read('api/proxy.js')).toContain("bucket: 'proxy'");
+        expect(read('api/research/search.js')).toContain("bucket: 'web-search'");
+        expect(read('api/images/search.js')).toContain("bucket: 'image-generation'");
+        expect(read('api/yt-search.js')).toContain("bucket: 'youtube-search'");
+    });
+
     test('YouTube search bounds user input and keeps timeout active through JSON parsing', () => {
         const source = read('api/yt-search.js');
         expect(source).toContain('const MAX_QUERY = 240;');
