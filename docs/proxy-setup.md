@@ -131,6 +131,42 @@ ALLOWED_ORIGINS=https://yourdomain.com npm start
 - Currently allows all origins (`*`)
 - For production, edit `/api/proxy.js` to restrict origins
 
+## 🛡️ Shared API rate limiting (Vercel)
+
+The production API routes use a shared, atomic Upstash Redis counter. This works
+across serverless instances; an in-memory counter would not. The limiter uses
+Vercel's `x-real-ip` client-address header and deliberately ignores
+`X-Forwarded-For`, which callers can supply themselves.
+
+Add these variables to the Vercel project's Environment Variables for every
+environment that serves the API:
+
+- `UPSTASH_REDIS_REST_URL`: the HTTPS REST URL from your Upstash Redis database.
+- `UPSTASH_REDIS_REST_TOKEN`: the database's REST token. Keep it private; never
+  put it in frontend settings, the Android app, or GitHub source.
+- `RATE_LIMIT_REQUIRED=true`: optional strict mode. Requests fail closed with
+  HTTP 503 if the Redis configuration or service is unavailable.
+
+After adding the variables, redeploy the Vercel project. With Redis configured,
+the limits are shared across instances and return HTTP 429 when exceeded.
+Current per-IP limits (per rolling fixed window of 60 seconds):
+
+| Endpoint | Limit |
+| --- | ---: |
+| AI provider proxy | 60 requests |
+| Web search | 30 requests |
+| Pexels search | 30 requests |
+| YouTube search | 20 requests |
+| AI image generation | 5 requests |
+
+For backward compatibility, if both Upstash variables are absent and strict
+mode is not enabled, the limiter is inactive. Therefore the repository code
+alone does **not** mean the deployed service is protected: add the Vercel
+variables and redeploy before treating rate limiting as enabled. If only one
+credential is present, the endpoint fails closed with HTTP 503. Redis errors
+also fail closed; no request is forwarded upstream when the limiter cannot
+verify the counter.
+
 ## 🧪 Testing
 
 ### Test Proxy Health
