@@ -8,7 +8,7 @@ const MAX_UPSTREAM_BYTES = 1024 * 1024;
 
 function text(value, max) {
     return String(value || '')
-        .replace(/\\s+/g, ' ')
+        .replace(/\s+/g, ' ')
         .trim()
         .slice(0, max);
 }
