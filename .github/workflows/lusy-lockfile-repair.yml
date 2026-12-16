@@ -62,7 +62,8 @@ jobs:
             tests/behavior-engine-facetrack.test.js \
             tests/viewer-resize-stability.test.js \
             tests/native-tts-interruption.test.js \
-            api/proxy.js \
+            api/proxy.js
+            api/_rate-limit.js \
             tests/proxy-handler-security.test.js \
             docs/proxy-setup.md \
             nexus-proxy/server.js \
