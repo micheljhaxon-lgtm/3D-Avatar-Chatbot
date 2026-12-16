@@ -28,6 +28,11 @@ describe('serverless search and image endpoint hardening', () => {
         expect(source).toContain('Search timed out.');
     });
 
+    test('web search normalizes actual whitespace in provider text', () => {
+        const source = read('api/research/search.js');
+        expect(source).toMatch(/\\.replace\\(\\/\\\\s\\+\\/g, ' '\\)/);
+    });
+
     test('image generation enforces a streaming byte cap and keeps timeout through body read', () => {
         const source = read('api/images/search.js');
         expect(source).toContain('const MAX_IMAGE_BYTES = 12 * 1024 * 1024;');
