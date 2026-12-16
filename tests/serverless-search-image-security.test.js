@@ -12,7 +12,7 @@ describe('serverless search and image endpoint hardening', () => {
         expect(source).toContain('rawQuery.length > MAX_QUERY');
         expect(source).toContain('const UPSTREAM_TIMEOUT_MS = 15000;');
         expect(source).toContain('readLimitedJson(upstream)');
-        expect(source).toContain('redirect: \'error\'');
+        expect(source).toContain("redirect: 'error'");
         expect(source).toContain('clearTimeout(timer)');
         expect(source).toContain('YouTube search timed out.');
     });
@@ -24,7 +24,7 @@ describe('serverless search and image endpoint hardening', () => {
         expect(source).toContain('const MAX_UPSTREAM_BYTES = 1024 * 1024;');
         expect(source).toContain('const UPSTREAM_TIMEOUT_MS = 15000;');
         expect(source).toContain('readLimitedJson(response)');
-        expect(source).toContain('redirect: \'error\'');
+        expect(source).toContain("redirect: 'error'");
         expect(source).toContain('Search timed out.');
     });
 

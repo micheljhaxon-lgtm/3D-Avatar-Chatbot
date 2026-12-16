@@ -65,13 +65,10 @@ export default async function handler(req, res) {
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), UPSTREAM_TIMEOUT_MS);
     try {
-        const upstream = await fetch(
-            `https://www.googleapis.com/youtube/v3/search?${params.toString()}`,
-            {
-                signal: controller.signal,
-                redirect: 'error',
-            }
-        );
+        const upstream = await fetch(`https://www.googleapis.com/youtube/v3/search?${params.toString()}`, {
+            signal: controller.signal,
+            redirect: 'error',
+        });
         if (!upstream.ok) {
             return res
                 .status(upstream.status === 403 || upstream.status === 429 ? 429 : 502)

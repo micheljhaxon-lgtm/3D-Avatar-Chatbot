@@ -7,18 +7,24 @@ const UPSTREAM_TIMEOUT_MS = 15000;
 const MAX_UPSTREAM_BYTES = 1024 * 1024;
 
 function text(value, max) {
-    return String(value || '').replace(/\\s+/g, ' ').trim().slice(0, max);
+    return String(value || '')
+        .replace(/\\s+/g, ' ')
+        .trim()
+        .slice(0, max);
 }
 
 function normalise(items) {
-    return items.filter((it) => it && (it.title || it.description || it.snippet)).slice(0, MAX_RESULTS).map((it, index) => ({
-        title: text(it.title, 200),
-        snippet: text(it.description || it.snippet, 600),
-        url: text(it.url || it.link, 600),
-        siteName: text(it.siteName || it.source || (it.profile && it.profile.long_name), 100),
-        published: text(it.published || it.date || it.age || it.page_age, 80),
-        rank: Number(it.position || it.rank || index + 1) || index + 1,
-    }));
+    return items
+        .filter((it) => it && (it.title || it.description || it.snippet))
+        .slice(0, MAX_RESULTS)
+        .map((it, index) => ({
+            title: text(it.title, 200),
+            snippet: text(it.description || it.snippet, 600),
+            url: text(it.url || it.link, 600),
+            siteName: text(it.siteName || it.source || (it.profile && it.profile.long_name), 100),
+            published: text(it.published || it.date || it.age || it.page_age, 80),
+            rank: Number(it.position || it.rank || index + 1) || index + 1,
+        }));
 }
 
 async function readLimitedJson(response) {
@@ -102,7 +108,9 @@ export default async function handler(req, res) {
     try {
         const out = braveKey ? await brave(braveKey, q, max) : await serper(serperKey, q, max);
         if (out.error) {
-            return res.status(out.error === 403 || out.error === 429 ? 429 : 502).json({ error: `Upstream: ${out.error}` });
+            return res
+                .status(out.error === 403 || out.error === 429 ? 429 : 502)
+                .json({ error: `Upstream: ${out.error}` });
         }
         return res.status(200).json({ results: out.results });
     } catch (error) {

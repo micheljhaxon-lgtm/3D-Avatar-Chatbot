@@ -10,7 +10,10 @@ const SEARCH_TIMEOUT_MS = 15000;
 const MAX_PERSONAL_KEY = 512;
 
 function cleanText(value, max) {
-    return String(value === undefined || value === null ? '' : value).replace(/\s+/g, ' ').trim().slice(0, max);
+    return String(value === undefined || value === null ? '' : value)
+        .replace(/\s+/g, ' ')
+        .trim()
+        .slice(0, max);
 }
 
 function clampInteger(value, min, max, fallback) {
@@ -32,12 +35,17 @@ function normalizePexels(photo, query) {
     const url = cleanText(src.large2x || src.large || src.original, 1200);
     if (!url) return null;
     return {
-        id: String(photo.id), provider: 'pexels', kind: 'image', type: 'real',
+        id: String(photo.id),
+        provider: 'pexels',
+        kind: 'image',
+        type: 'real',
         title: cleanText(photo.alt || query || 'Pexels photo', 220),
         creator: cleanText(photo.photographer || 'Pexels contributor', 160),
         alt: cleanText(photo.alt || query || 'Pexels photo', 300),
-        width: Number(photo.width) || null, height: Number(photo.height) || null,
-        url, thumbnail: cleanText(src.medium || src.small || url, 1200),
+        width: Number(photo.width) || null,
+        height: Number(photo.height) || null,
+        url,
+        thumbnail: cleanText(src.medium || src.small || url, 1200),
         sourceUrl: cleanText(photo.url, 1200),
         photographerUrl: cleanText(photo.photographer_url, 1200),
     };
@@ -80,22 +88,29 @@ async function searchPexels(query, max) {
         const url = `https://api.pexels.com/v1/search?query=${encodeURIComponent(query)}&per_page=${max}`;
         const response = await fetch(url, {
             headers: { Authorization: key, Accept: 'application/json' },
-            signal: controller.signal, redirect: 'error',
+            signal: controller.signal,
+            redirect: 'error',
         });
         if (!response.ok) {
             return {
-                error: response.status === 401 || response.status === 403 || response.status === 429 ? response.status : 502,
+                error:
+                    response.status === 401 || response.status === 403 || response.status === 429
+                        ? response.status
+                        : 502,
                 message: `Pexels upstream returned ${response.status}.`,
             };
         }
         const raw = await readLimitedBytes(response, MAX_PEXELS_RESPONSE_BYTES);
         const body = JSON.parse(raw.toString('utf8'));
         const results = (Array.isArray(body && body.photos) ? body.photos : [])
-            .slice(0, max).map((photo) => normalizePexels(photo, query)).filter(Boolean);
+            .slice(0, max)
+            .map((photo) => normalizePexels(photo, query))
+            .filter(Boolean);
         return { results };
     } catch (error) {
         if (controller.signal.aborted) return { error: 504, message: 'Pexels search timed out.' };
-        if (error && error.message === 'response too large') return { error: 502, message: 'Pexels response is too large.' };
+        if (error && error.message === 'response too large')
+            return { error: 502, message: 'Pexels response is too large.' };
         throw error;
     } finally {
         clearTimeout(timer);
@@ -119,16 +134,22 @@ async function generatePollinations(prompt, width, height, seed, personalKey = '
         const response = await fetch(target, {
             method: 'GET',
             headers: { Authorization: `Bearer ${key}`, Accept: 'image/*' },
-            signal: controller.signal, redirect: 'error',
+            signal: controller.signal,
+            redirect: 'error',
         });
         if (!response.ok) {
             return {
-                error: response.status === 401 || response.status === 403 || response.status === 429 ? response.status : 502,
+                error:
+                    response.status === 401 || response.status === 403 || response.status === 429
+                        ? response.status
+                        : 502,
                 message: `Pollinations upstream returned ${response.status}.`,
             };
         }
         const contentType = String(response.headers.get('content-type') || '')
-            .split(';')[0].trim().toLowerCase();
+            .split(';')[0]
+            .trim()
+            .toLowerCase();
         if (!contentType.startsWith('image/')) {
             return { error: 502, message: 'AI provider returned a non-image response.' };
         }
@@ -163,13 +184,23 @@ export default async function handler(req, res) {
         if (provider === 'pollinations') {
             res.setHeader('Cache-Control', 'private, no-store');
             const configured = Boolean(pollinationsKey());
-            return res.status(200).json({ provider, configured, reason: configured ? 'deployment' : 'no-key', supportsPersonalKey: true });
+            return res.status(200).json({
+                provider,
+                configured,
+                reason: configured ? 'deployment' : 'no-key',
+                supportsPersonalKey: true,
+            });
         }
         const query = cleanText(req.query && req.query.q, 240);
         if (!query) {
             res.setHeader('Cache-Control', 'private, no-store');
             const configured = Boolean(pexelsKey());
-            return res.status(200).json({ provider, configured, reason: configured ? 'deployment' : 'no-key', supportsPersonalKey: true });
+            return res.status(200).json({
+                provider,
+                configured,
+                reason: configured ? 'deployment' : 'no-key',
+                supportsPersonalKey: true,
+            });
         }
         const max = clampInteger(req.query && req.query.max, 1, MAX_PEXELS_RESULTS, 4);
         try {
@@ -183,7 +214,8 @@ export default async function handler(req, res) {
     }
 
     if (req.method === 'POST') {
-        if (provider !== 'pollinations') return res.status(405).json({ error: 'POST is only used for AI image generation.' });
+        if (provider !== 'pollinations')
+            return res.status(405).json({ error: 'POST is only used for AI image generation.' });
         const prompt = cleanText(req.body && req.body.prompt, MAX_PROMPT);
         if (!prompt) return res.status(400).json({ error: 'prompt is required' });
         const width = clampInteger(req.body && req.body.width, 256, 2048, 1024);
