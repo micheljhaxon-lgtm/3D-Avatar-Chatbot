@@ -17,6 +17,7 @@
  */
 
 import { isAllowedUrl, sanitizeProxyHeaders } from './_allowlist.js';
+import { applyRateLimit } from './_rate-limit.js';
 
 // Upstream request budget, in milliseconds.
 //
@@ -110,6 +111,7 @@ export default async function handler(req, res) {
 
     if (req.method === 'OPTIONS') return res.status(204).end();
     if (req.method !== 'POST') return res.status(405).json({ error: 'Method Not Allowed' });
+    if (!(await applyRateLimit(req, res, { bucket: 'proxy', limit: 60, windowMs: 60000 }))) return;
 
     try {
         const { url, method, headers, body } = req.body || {};
