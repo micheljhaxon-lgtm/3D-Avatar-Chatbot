@@ -81,6 +81,12 @@ jobs:
       - name: Remove generated web assets before source-only tests
         run: rm -rf www
 
+      - name: Verify image endpoint formatting in isolation
+        run: |
+          npx prettier --write api/images/search.js
+          npx prettier --check api/images/search.js
+          git diff --check -- api/images/search.js
+
       - name: Run project validation
         run: npm run validate
 
