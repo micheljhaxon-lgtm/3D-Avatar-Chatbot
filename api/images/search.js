@@ -10,7 +10,7 @@ const SEARCH_TIMEOUT_MS = 15000;
 const MAX_PERSONAL_KEY = 512;
 
 function cleanText(value, max) {
-    return String(value === undefined || value === null ? '' : value).replace(/\\s+/g, ' ').trim().slice(0, max);
+    return String(value === undefined || value === null ? '' : value).replace(/\s+/g, ' ').trim().slice(0, max);
 }
 
 function clampInteger(value, min, max, fallback) {
