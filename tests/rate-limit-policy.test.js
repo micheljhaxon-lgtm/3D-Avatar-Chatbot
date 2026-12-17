@@ -21,8 +21,8 @@ function loadPolicy() {
 describe('production rate-limit policy', () => {
     const { isRateLimitRequired } = loadPolicy();
 
-    test('requires Redis on Vercel even if the optional flag is false', () => {
-        expect(isRateLimitRequired({ VERCEL: '1', RATE_LIMIT_REQUIRED: 'false' })).toBe(true);
+    test('requires Redis on Vercel production even if the optional flag is false', () => {
+        expect(isRateLimitRequired({ VERCEL: '1', VERCEL_ENV: 'production', RATE_LIMIT_REQUIRED: 'false' })).toBe(true);
     });
 
     test('requires Redis for any production Node deployment', () => {
@@ -30,7 +30,7 @@ describe('production rate-limit policy', () => {
     });
 
     test('allows local development without Redis by default', () => {
-        expect(isRateLimitRequired({ NODE_ENV: 'development', VERCEL: '0' })).toBe(false);
+        expect(isRateLimitRequired({ NODE_ENV: 'development', VERCEL: '1', VERCEL_ENV: 'development' })).toBe(false);
     });
 
     test('allows explicitly requiring Redis during local development', () => {
