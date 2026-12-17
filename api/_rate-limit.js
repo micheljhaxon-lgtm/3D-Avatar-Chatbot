@@ -24,11 +24,15 @@ function getClientIp(req) {
 
 function makeKey(bucket, ip) {
     const digest = createHash('sha256').update(ip).digest('hex');
-    return `lusy:rate:${String(bucket).replace(/[^a-z0-9:_-]/gi, '').slice(0, 48)}:${digest}`;
+    return `lusy:rate:${String(bucket)
+        .replace(/[^a-z0-9:_-]/gi, '')
+        .slice(0, 48)}:${digest}`;
 }
 
 async function applyRateLimit(req, res, options = {}) {
-    const url = String(process.env.UPSTASH_REDIS_REST_URL || '').trim().replace(/\/$/, '');
+    const url = String(process.env.UPSTASH_REDIS_REST_URL || '')
+        .trim()
+        .replace(/\/$/, '');
     const token = String(process.env.UPSTASH_REDIS_REST_TOKEN || '').trim();
     const required = String(process.env.RATE_LIMIT_REQUIRED || '').toLowerCase() === 'true';
 
