@@ -24,9 +24,9 @@ function getClientIp(req) {
 
 function makeKey(bucket, ip) {
     const digest = createHash('sha256').update(ip).digest('hex');
-    return \`lusy:rate:\${String(bucket)
+    return 'lusy:rate:' + String(bucket)
         .replace(/[^a-z0-9:_-]/gi, '')
-        .slice(0, 48)}:\${digest}\`;
+        .slice(0, 48) + ':' + digest;
 }
 
 function isRateLimitRequired(env = process.env) {
