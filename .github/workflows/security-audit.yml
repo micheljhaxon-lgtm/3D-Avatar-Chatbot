@@ -8,7 +8,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   security:
@@ -23,6 +23,17 @@ jobs:
           cache: npm
       - name: Install locked dependencies
         run: npm ci --ignore-scripts
+      - name: Apply non-breaking dependency security updates
+        if: github.event_name == 'push' && startsWith(github.ref, 'refs/heads/security/')
+        run: |
+          npm audit fix
+          if ! git diff --quiet -- package.json package-lock.json; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add package.json package-lock.json
+            git commit -m "security: remediate npm audit findings"
+            git push
+          fi
       - name: Audit dependency vulnerabilities
         run: npm audit --audit-level=moderate
       - name: Run security regression tests
