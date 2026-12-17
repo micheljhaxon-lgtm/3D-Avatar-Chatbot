@@ -13,7 +13,7 @@ const SCRIPT = [
     "if count == 1 then redis.call('PEXPIRE', KEYS[1], ARGV[1]) end",
     "local ttl = redis.call('PTTL', KEYS[1])",
     'return {count, ttl}',
-].join('\\n');
+].join('\n');
 
 function getClientIp(req) {
     const value = req && req.headers && req.headers['x-real-ip'];
@@ -24,9 +24,9 @@ function getClientIp(req) {
 
 function makeKey(bucket, ip) {
     const digest = createHash('sha256').update(ip).digest('hex');
-    return `lusy:rate:${String(bucket)
+    return \`lusy:rate:\${String(bucket)
         .replace(/[^a-z0-9:_-]/gi, '')
-        .slice(0, 48)}:${digest}`;
+        .slice(0, 48)}:\${digest}\`;
 }
 
 function isRateLimitRequired(env = process.env) {
@@ -40,7 +40,7 @@ function isRateLimitRequired(env = process.env) {
 async function applyRateLimit(req, res, options = {}) {
     const url = String(process.env.UPSTASH_REDIS_REST_URL || '')
         .trim()
-        .replace(/\\/$/, '');
+        .replace(/\/$/, '');
     const token = String(process.env.UPSTASH_REDIS_REST_TOKEN || '').trim();
     const required = isRateLimitRequired();
 
@@ -51,7 +51,7 @@ async function applyRateLimit(req, res, options = {}) {
         res.status(503).json({ error: 'Rate limiting is not configured.' });
         return false;
     }
-    if (!url || !token || !/^https:\\/\\//i.test(url)) {
+    if (!url || !token || !/^https:\/\//i.test(url)) {
         res.setHeader('Cache-Control', 'no-store');
         res.status(503).json({ error: 'Rate limiting is unavailable.' });
         return false;
@@ -72,7 +72,7 @@ async function applyRateLimit(req, res, options = {}) {
         const response = await fetch(url, {
             method: 'POST',
             headers: {
-                Authorization: `Bearer ${token}`,
+                Authorization: \`Bearer \${token}\`,
                 'Content-Type': 'application/json',
             },
             body: JSON.stringify(['EVAL', SCRIPT, '1', key, String(windowMs)]),
