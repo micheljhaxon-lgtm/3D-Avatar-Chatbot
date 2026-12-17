@@ -1,9 +1,9 @@
 /**
  * Shared, atomic rate limiting for Vercel serverless endpoints.
  *
- * Configure UPSTASH_REDIS_REST_URL and UPSTASH_REDIS_REST_TOKEN to enable it.
- * Vercel's x-real-ip header is used as the client identity; arbitrary
- * X-Forwarded-For values are deliberately ignored.
+ * Production deployments require UPSTASH_REDIS_REST_URL and
+ * UPSTASH_REDIS_REST_TOKEN. Local development can run without Redis unless
+ * RATE_LIMIT_REQUIRED=true is explicitly set.
  */
 import { createHash } from 'node:crypto';
 import { isIP } from 'node:net';
@@ -13,7 +13,7 @@ const SCRIPT = [
     "if count == 1 then redis.call('PEXPIRE', KEYS[1], ARGV[1]) end",
     "local ttl = redis.call('PTTL', KEYS[1])",
     'return {count, ttl}',
-].join('\n');
+].join('\\n');
 
 function getClientIp(req) {
     const value = req && req.headers && req.headers['x-real-ip'];
@@ -29,22 +29,29 @@ function makeKey(bucket, ip) {
         .slice(0, 48)}:${digest}`;
 }
 
+function isRateLimitRequired(env = process.env) {
+    return (
+        String(env.RATE_LIMIT_REQUIRED || '').toLowerCase() === 'true' ||
+        env.VERCEL === '1' ||
+        String(env.NODE_ENV || '').toLowerCase() === 'production'
+    );
+}
+
 async function applyRateLimit(req, res, options = {}) {
     const url = String(process.env.UPSTASH_REDIS_REST_URL || '')
         .trim()
-        .replace(/\/$/, '');
+        .replace(/\\/$/, '');
     const token = String(process.env.UPSTASH_REDIS_REST_TOKEN || '').trim();
-    const required = String(process.env.RATE_LIMIT_REQUIRED || '').toLowerCase() === 'true';
+    const required = isRateLimitRequired();
 
-    // Preserve compatibility for existing deployments until the owner adds
-    // Redis credentials. Set RATE_LIMIT_REQUIRED=true to fail closed.
+    // Never run a production endpoint without its shared atomic limiter.
     if (!url && !token) {
         if (!required) return true;
         res.setHeader('Cache-Control', 'no-store');
         res.status(503).json({ error: 'Rate limiting is not configured.' });
         return false;
     }
-    if (!url || !token || !/^https:\/\//i.test(url)) {
+    if (!url || !token || !/^https:\\/\\//i.test(url)) {
         res.setHeader('Cache-Control', 'no-store');
         res.status(503).json({ error: 'Rate limiting is unavailable.' });
         return false;
@@ -99,4 +106,4 @@ async function applyRateLimit(req, res, options = {}) {
     }
 }
 
-export { SCRIPT, getClientIp, makeKey, applyRateLimit };
+export { SCRIPT, getClientIp, makeKey, isRateLimitRequired, applyRateLimit };
