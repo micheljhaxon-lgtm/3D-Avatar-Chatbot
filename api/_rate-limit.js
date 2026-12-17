@@ -1,9 +1,9 @@
 /**
  * Shared, atomic rate limiting for Vercel serverless endpoints.
  *
- * Configure UPSTASH_REDIS_REST_URL and UPSTASH_REDIS_REST_TOKEN to enable it.
- * Vercel's x-real-ip header is used as the client identity; arbitrary
- * X-Forwarded-For values are deliberately ignored.
+ * Production deployments require UPSTASH_REDIS_REST_URL and
+ * UPSTASH_REDIS_REST_TOKEN. Local development can run without Redis unless
+ * RATE_LIMIT_REQUIRED=true is explicitly set.
  */
 import { createHash } from 'node:crypto';
 import { isIP } from 'node:net';
@@ -24,9 +24,17 @@ function getClientIp(req) {
 
 function makeKey(bucket, ip) {
     const digest = createHash('sha256').update(ip).digest('hex');
-    return `lusy:rate:${String(bucket)
+    return 'lusy:rate:' + String(bucket)
         .replace(/[^a-z0-9:_-]/gi, '')
-        .slice(0, 48)}:${digest}`;
+        .slice(0, 48) + ':' + digest;
+}
+
+function isRateLimitRequired(env = process.env) {
+    return (
+        String(env.RATE_LIMIT_REQUIRED || '').toLowerCase() === 'true' ||
+        String(env.VERCEL_ENV || '').toLowerCase() === 'production' ||
+        String(env.NODE_ENV || '').toLowerCase() === 'production'
+    );
 }
 
 async function applyRateLimit(req, res, options = {}) {
@@ -34,10 +42,9 @@ async function applyRateLimit(req, res, options = {}) {
         .trim()
         .replace(/\/$/, '');
     const token = String(process.env.UPSTASH_REDIS_REST_TOKEN || '').trim();
-    const required = String(process.env.RATE_LIMIT_REQUIRED || '').toLowerCase() === 'true';
+    const required = isRateLimitRequired();
 
-    // Preserve compatibility for existing deployments until the owner adds
-    // Redis credentials. Set RATE_LIMIT_REQUIRED=true to fail closed.
+    // Never run a production endpoint without its shared atomic limiter.
     if (!url && !token) {
         if (!required) return true;
         res.setHeader('Cache-Control', 'no-store');
@@ -65,7 +72,7 @@ async function applyRateLimit(req, res, options = {}) {
         const response = await fetch(url, {
             method: 'POST',
             headers: {
-                Authorization: `Bearer ${token}`,
+                Authorization: 'Bearer ' + token,
                 'Content-Type': 'application/json',
             },
             body: JSON.stringify(['EVAL', SCRIPT, '1', key, String(windowMs)]),
@@ -99,4 +106,4 @@ async function applyRateLimit(req, res, options = {}) {
     }
 }
 
-export { SCRIPT, getClientIp, makeKey, applyRateLimit };
+export { SCRIPT, getClientIp, makeKey, isRateLimitRequired, applyRateLimit };
