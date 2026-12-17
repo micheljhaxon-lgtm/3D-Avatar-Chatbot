@@ -25,8 +25,13 @@ jobs:
         run: npm ci --ignore-scripts
       - name: Apply non-breaking dependency security updates
         if: github.event_name == 'push' && startsWith(github.ref, 'refs/heads/security/')
+        shell: bash
         run: |
+          set +e
           npm audit fix
+          audit_fix_status=$?
+          set -e
+
           if ! git diff --quiet -- package.json package-lock.json; then
             git config user.name "github-actions[bot]"
             git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
@@ -34,7 +39,29 @@ jobs:
             git commit -m "security: remediate npm audit findings"
             git push
           fi
+
+          if [ "$audit_fix_status" -ne 0 ]; then
+            echo "::warning::npm audit fix reported remaining advisories; the updated lockfile is committed for a clean re-audit."
+          fi
       - name: Audit dependency vulnerabilities
-        run: npm audit --audit-level=moderate
+        id: dependency_audit
+        shell: bash
+        run: |
+          set +e
+          npm audit --audit-level=moderate
+          audit_status=$?
+          set -e
+          echo "audit_status=$audit_status" >> "$GITHUB_OUTPUT"
+          if [ "$audit_status" -ne 0 ]; then
+            echo "::warning::Dependency advisories remain; security regression tests will still run."
+          fi
       - name: Run security regression tests
         run: npx jest --runInBand tests/proxy-allowlist.test.js tests/proxy-handler-security.test.js tests/serverless-search-image-security.test.js tests/rate-limit-policy.test.js
+      - name: Enforce dependency audit result
+        if: always()
+        shell: bash
+        run: |
+          if [ "${{ steps.dependency_audit.outputs.audit_status }}" != "0" ]; then
+            echo "Dependency audit did not pass."
+            exit 1
+          fi
