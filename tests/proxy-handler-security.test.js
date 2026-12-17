@@ -18,7 +18,7 @@ const security = (() => {
         // The handler is evaluated as a CommonJS-style script in this VM harness.
         // Stub the imported limiter here; its own behavior belongs in module-level tests.
         .replace(
-            /^import \\{ applyRateLimit \\} from '\\.\\/\\_rate-limit\\.js';\\s*$/m,
+            /^import \{ applyRateLimit \} from '\.\/\_rate-limit\.js';\s*$/m,
             'const applyRateLimit = async () => true;'
         )
         .replace('export default async function handler(req, res)', 'async function handler(req, res)')
