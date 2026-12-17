@@ -72,7 +72,7 @@ async function applyRateLimit(req, res, options = {}) {
         const response = await fetch(url, {
             method: 'POST',
             headers: {
-                Authorization: \`Bearer \${token}\`,
+                Authorization: 'Bearer ' + token,
                 'Content-Type': 'application/json',
             },
             body: JSON.stringify(['EVAL', SCRIPT, '1', key, String(windowMs)]),
