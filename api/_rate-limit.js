@@ -32,7 +32,7 @@ function makeKey(bucket, ip) {
 function isRateLimitRequired(env = process.env) {
     return (
         String(env.RATE_LIMIT_REQUIRED || '').toLowerCase() === 'true' ||
-        env.VERCEL === '1' ||
+        String(env.VERCEL_ENV || '').toLowerCase() === 'production' ||
         String(env.NODE_ENV || '').toLowerCase() === 'production'
     );
 }
